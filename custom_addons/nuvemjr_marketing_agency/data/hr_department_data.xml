@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!-- 6 Diretorias da Nuvem Jr. -->
+    <record id="hr_dept_presidencia" model="hr.department">
+        <field name="name">Presidência</field>
+    </record>
+    <record id="hr_dept_comercial" model="hr.department">
+        <field name="name">Comercial</field>
+    </record>
+    <record id="hr_dept_marketing" model="hr.department">
+        <field name="name">Marketing</field>
+    </record>
+    <record id="hr_dept_projetos" model="hr.department">
+        <field name="name">Projetos</field>
+    </record>
+    <record id="hr_dept_gestao_pessoas" model="hr.department">
+        <field name="name">Gestão de Pessoas</field>
+    </record>
+    <record id="hr_dept_adm_fin" model="hr.department">
+        <field name="name">Administrativo-Financeiro</field>
+    </record>
+
+    <!-- Hierarquia de Cargos:
+         - Trainee: sem diretoria designada
+         - Com diretoria (selecionada no cadastro do membro): Diretor -> Gerente -> Assessor -->
+    <record id="hr_job_diretor" model="hr.job">
+        <field name="name">Diretor</field>
+        <field name="department_id" eval="False"/>
+        <field name="description"><![CDATA[<p>Cargo de liderança executiva vinculado a uma Diretoria da Nuvem Jr. (Comercial, Marketing, Projetos, Gestão de Pessoas, Administrativo-Financeiro ou Presidência).</p>]]></field>
+    </record>
+    <record id="hr_job_gerente" model="hr.job">
+        <field name="name">Gerente</field>
+        <field name="department_id" eval="False"/>
+        <field name="description"><![CDATA[<p>Cargo de gestão tática/operacional vinculado a uma Diretoria da Nuvem Jr., responsável pela coordenação de frentes e acompanhamento dos assessores.</p>]]></field>
+    </record>
+    <record id="hr_job_assessor" model="hr.job">
+        <field name="name">Assessor</field>
+        <field name="department_id" eval="False"/>
+        <field name="description"><![CDATA[<p>Membro efetivo vinculado a uma Diretoria da Nuvem Jr., atuando na execução de projetos de consultoria e rotinas da área.</p>]]></field>
+    </record>
+    <record id="hr_job_trainee" model="hr.job">
+        <field name="name">Trainee</field>
+        <field name="department_id" eval="False"/>
+        <field name="description"><![CDATA[<p>Membro em processo trainee da Nuvem Jr., ainda sem diretoria designada.</p>]]></field>
+    </record>
+</odoo>

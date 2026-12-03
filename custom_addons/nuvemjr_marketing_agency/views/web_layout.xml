@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Carrega fontes institucionais Sora (Headings/Display) e Poppins (UI/Corpo) -->
+    <template id="nuvemjr_web_layout_fonts" inherit_id="web.layout" name="Nuvem Jr. Typography (Sora &amp; Poppins)">
+        <xpath expr="//head" position="inside">
+            <link rel="preconnect" href="https://fonts.googleapis.com"/>
+            <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous"/>
+            <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&amp;family=Sora:wght@600;700;800;900&amp;display=swap" rel="stylesheet"/>
+        </xpath>
+    </template>
+
+    <!-- Estiliza /web/login, /web/signup e /web/reset_password no padrão do cartão escuro Stitch -->
+    <template id="nuvemjr_website_login_layout" inherit_id="website.login_layout" name="Nuvem Jr. Website Login Card" priority="30">
+        <xpath expr="//div[hasclass('oe_website_login_container')]" position="replace">
+            <div class="oe_website_login_container">
+                <div class="container">
+                    <div class="nuvemjr-login-page-card">
+                        <div class="text-center pb-3 mb-4 border-bottom" style="border-color: #27272A !important;">
+                            <img src="/nuvemjr_marketing_agency/static/src/img/wordmark_white.png"
+                                alt="Nuvem Jr."
+                                style="max-height: 38px; width: auto;"/>
+                            <p class="nuvemjr-login-slogan mb-0 mt-2">
+                                Viva o novo. Experimente o inusitado!
+                            </p>
+                        </div>
+                        <t t-out="0"/>
+                    </div>
+                </div>
+            </div>
+        </xpath>
+    </template>
+</odoo>

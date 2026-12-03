@@ -1,0 +1,252 @@
+// =============================================================================
+// Design System Nuvem Jr. — Backend UI
+// Tokens: #FFFFFF | #3080F9 | #4172BC | #000000 | #F52A95 | #FFE327
+// Tipografia: Sora (Headings) + Poppins (UI / Corpo)
+// =============================================================================
+
+body.o_web_client {
+    font-family: 'Poppins', 'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+
+    h1, h2, h3, h4,
+    .o_breadcrumb .active,
+    .o_kanban_header_title,
+    .modal-title,
+    .o_form_label.o_form_label_readonly,
+    .mk_app_name {
+        font-family: 'Sora', 'Poppins', system-ui, sans-serif;
+    }
+
+    h1, h2, h3, .modal-title {
+        font-weight: 700;
+    }
+}
+
+// -----------------------------------------------------------------------------
+// Navbar Superior (Preto Profundo #000000 + Linha de Acento Tri-Color)
+// -----------------------------------------------------------------------------
+.o_main_navbar {
+    background-color: #000000 !important;
+    color: #FFFFFF !important;
+    position: relative;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+
+    &::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 2px;
+        background: linear-gradient(90deg, #3080F9 0%, #F52A95 62%, #FFE327 100%);
+        pointer-events: none;
+    }
+
+    .o_menu_brand,
+    .o_menu_sections .o-dropdown > button,
+    .o_menu_sections .dropdown-toggle,
+    .o_menu_sections .o_nav_entry,
+    .o_menu_systray > * > button,
+    .o_menu_systray > * > a,
+    .o_navbar_apps_menu > button {
+        background-color: transparent !important;
+        border: none !important;
+        box-shadow: none !important;
+        color: #FFFFFF !important;
+        border-radius: 8px;
+        transition: background-color 0.15s ease, color 0.15s ease;
+
+        &:hover,
+        &:focus-visible {
+            background-color: rgba(255, 255, 255, 0.10) !important;
+            border: none !important;
+            box-shadow: none !important;
+            color: #FFE327 !important;
+        }
+    }
+
+    .badge {
+        background-color: #F52A95 !important;
+        color: #FFFFFF !important;
+    }
+}
+
+// -----------------------------------------------------------------------------
+// AppsBar Lateral (Preto Profundo #000000 + Halftone sutil + Ativo #3080F9)
+// -----------------------------------------------------------------------------
+.mk_apps_sidebar_panel {
+    background-color: #000000 !important;
+    background-image: radial-gradient(rgba(48, 128, 249, 0.16) 1px, transparent 1px);
+    background-size: 14px 14px;
+    border-right: 1px solid rgba(255, 255, 255, 0.10);
+
+    .mk_apps_sidebar {
+        .mk_apps_sidebar_menu {
+            > li > a {
+                border-radius: 8px !important;
+                color: #FFFFFF !important;
+                font-weight: 500;
+                transition: background-color 0.15s ease, transform 0.15s ease;
+
+                .mk_apps_sidebar_icon {
+                    border-radius: 4px;
+                }
+            }
+
+            > li.active > a {
+                background-color: #3080F9 !important;
+                color: #FFFFFF !important;
+                box-shadow: inset 3px 0 0 #FFE327, 0 4px 12px rgba(48, 128, 249, 0.35);
+            }
+
+            > li:not(.active):hover > a {
+                background-color: rgba(48, 128, 249, 0.22) !important;
+                color: #FFFFFF !important;
+            }
+        }
+
+        .mk_apps_sidebar_logo {
+            padding: 12px 10px 14px !important;
+            border-top: 1px solid rgba(255, 255, 255, 0.10);
+
+            img {
+                max-height: 26px;
+                width: auto;
+                opacity: 0.95;
+            }
+        }
+    }
+}
+
+// -----------------------------------------------------------------------------
+// Menu Fullscreen de Apps (Fundo appsmenu_bg.png + Ícones com Contraste)
+// -----------------------------------------------------------------------------
+.o-dropdown--menu.mk_app_menu {
+    background-color: #000000 !important;
+
+    .o_app {
+        > a {
+            .mk_app_icon {
+                border-radius: 14px !important;
+                background-color: #FFFFFF !important;
+                box-shadow:
+                    0 0 0 1px rgba(255, 255, 255, 0.18),
+                    0 8px 20px rgba(0, 0, 0, 0.45) !important;
+                transition: transform 0.16s ease, box-shadow 0.16s ease !important;
+            }
+
+            .mk_app_name {
+                color: #FFFFFF !important;
+                font-weight: 600;
+                margin-top: 8px;
+                text-shadow: 0 2px 6px rgba(0, 0, 0, 0.85);
+            }
+        }
+
+        &:hover,
+        &.focus {
+            .mk_app_icon {
+                transform: translateY(-3px) scale(1.03);
+                box-shadow:
+                    0 0 0 2px #3080F9,
+                    0 10px 24px rgba(48, 128, 249, 0.40) !important;
+            }
+
+            .mk_app_name {
+                color: #FFE327 !important;
+            }
+        }
+    }
+}
+
+// -----------------------------------------------------------------------------
+// Botões, Inputs, Cards e Badges (Seção 8 — Padrões de Interface Web)
+// -----------------------------------------------------------------------------
+.o_web_client {
+    .btn {
+        border-radius: 8px;
+        font-weight: 500;
+    }
+
+    .btn-primary {
+        background-color: #3080F9;
+        border-color: #3080F9;
+        color: #FFFFFF;
+
+        &:hover,
+        &:focus,
+        &:active {
+            background-color: #4172BC;
+            border-color: #4172BC;
+            color: #FFFFFF;
+        }
+    }
+
+    .btn-outline-primary {
+        color: #3080F9;
+        border-color: #3080F9;
+
+        &:hover,
+        &:focus {
+            background-color: #3080F9;
+            border-color: #3080F9;
+            color: #FFFFFF;
+        }
+    }
+
+    .o_input,
+    .form-control,
+    .form-select {
+        border-radius: 8px;
+
+        &:focus {
+            border-color: #3080F9;
+            box-shadow: 0 0 0 0.2rem rgba(48, 128, 249, 0.20);
+        }
+    }
+
+    .o_control_panel {
+        .o_control_panel_breadcrumbs {
+            min-width: 0;
+            position: relative;
+            z-index: 2;
+        }
+
+        .o_control_panel_actions {
+            min-width: 0;
+            max-width: 100%;
+            flex-shrink: 1;
+        }
+
+        .o_cp_searchview {
+            min-width: 0;
+            max-width: 100%;
+
+            .o_searchview {
+                min-width: 0;
+                flex-wrap: wrap;
+            }
+        }
+    }
+
+    .o_kanban_record {
+        border-radius: 10px;
+    }
+
+    .modal-content {
+        border-radius: 16px;
+        overflow: hidden;
+    }
+
+    .text-bg-warning,
+    .badge.bg-warning {
+        background-color: #FFE327 !important;
+        color: #000000 !important;
+        font-weight: 600;
+    }
+
+    .text-bg-danger,
+    .badge.bg-danger {
+        background-color: #F52A95 !important;
+        color: #FFFFFF !important;
+    }
+}

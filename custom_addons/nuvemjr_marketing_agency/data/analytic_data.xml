@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="analytic_plan_diretorias" model="account.analytic.plan">
+        <field name="name">Diretorias Nuvem Jr.</field>
+        <field name="default_applicability">optional</field>
+    </record>
+
+    <record id="analytic_acc_presidencia" model="account.analytic.account">
+        <field name="name">Presidência</field>
+        <field name="code">DIR-PRES</field>
+        <field name="plan_id" ref="analytic_plan_diretorias"/>
+    </record>
+    <record id="analytic_acc_comercial" model="account.analytic.account">
+        <field name="name">Comercial</field>
+        <field name="code">DIR-COM</field>
+        <field name="plan_id" ref="analytic_plan_diretorias"/>
+    </record>
+    <record id="analytic_acc_marketing" model="account.analytic.account">
+        <field name="name">Marketing</field>
+        <field name="code">DIR-MKT</field>
+        <field name="plan_id" ref="analytic_plan_diretorias"/>
+    </record>
+    <record id="analytic_acc_projetos" model="account.analytic.account">
+        <field name="name">Projetos</field>
+        <field name="code">DIR-PROJ</field>
+        <field name="plan_id" ref="analytic_plan_diretorias"/>
+    </record>
+    <record id="analytic_acc_gestao_pessoas" model="account.analytic.account">
+        <field name="name">Gestão de Pessoas</field>
+        <field name="code">DIR-GP</field>
+        <field name="plan_id" ref="analytic_plan_diretorias"/>
+    </record>
+    <record id="analytic_acc_adm_fin" model="account.analytic.account">
+        <field name="name">Administrativo-Financeiro</field>
+        <field name="code">DIR-AF</field>
+        <field name="plan_id" ref="analytic_plan_diretorias"/>
+    </record>
+</odoo>

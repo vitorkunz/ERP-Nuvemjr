@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!-- 1. Cliente de Demonstração -->
+    <record id="demo_partner_cafe_serra" model="res.partner">
+        <field name="name">[Exemplo] Café Serra Gaúcha Ltda.</field>
+        <field name="is_company" eval="True"/>
+        <field name="email">contato@cafeserragaucha.exemplo.br</field>
+        <field name="phone">(54) 99999-0001</field>
+        <field name="city">Caxias do Sul</field>
+        <field name="country_id" ref="base.br"/>
+        <field name="website">https://cafeserragaucha.exemplo.br</field>
+    </record>
+
+    <!-- 2. Oportunidade CRM de Exemplo -->
+    <record id="demo_crm_lead_cafe_serra" model="crm.lead">
+        <field name="name">[Exemplo] Branding + Gestão de Redes Sociais — Café Serra Gaúcha</field>
+        <field name="type">opportunity</field>
+        <field name="partner_id" ref="demo_partner_cafe_serra"/>
+        <field name="expected_revenue">3600.0</field>
+        <field name="probability">75.0</field>
+        <field name="stage_id" ref="crm.stage_lead3"/>
+        <field name="tag_ids" eval="[(6, 0, [ref('crm_tag_branding'), ref('crm_tag_redes_sociais')])]"/>
+        <field name="description"><![CDATA[<p><strong>[Exemplo]</strong> Oportunidade demonstrativa do funil comercial da Nuvem Jr.: cliente interessado em rebranding completo seguido de retainer mensal de redes sociais.</p>]]></field>
+    </record>
+
+    <!-- 3. Proposta / Orçamento de Exemplo -->
+    <record id="demo_sale_order_cafe_serra" model="sale.order">
+        <field name="partner_id" ref="demo_partner_cafe_serra"/>
+        <field name="opportunity_id" ref="demo_crm_lead_cafe_serra"/>
+        <field name="sale_order_template_id" ref="sale_tmpl_branding"/>
+        <field name="payment_term_id" ref="payment_term_50_50"/>
+        <field name="client_order_ref">[Exemplo] Proposta Branding 2026</field>
+        <field name="order_line" eval="[
+            (0, 0, {
+                'product_id': ref('product_prod_branding'),
+                'product_uom_qty': 1.0,
+                'price_unit': 2400.0,
+            })
+        ]"/>
+    </record>
+
+    <!-- 4. Projeto Ativo de Exemplo -->
+    <record id="demo_project_cafe_serra" model="project.project" context="{'mail_auto_subscribe_no_notify': True}">
+        <field name="name">[Exemplo] Branding — Café Serra Gaúcha</field>
+        <field name="partner_id" ref="demo_partner_cafe_serra"/>
+        <field name="is_template" eval="False"/>
+        <field name="allow_billable" eval="True"/>
+        <field name="allow_timesheets" eval="True"/>
+        <field name="allow_milestones" eval="True"/>
+        <field name="allow_task_dependencies" eval="True"/>
+        <field name="stage_id" ref="project_stage_em_andamento"/>
+        <field name="tag_ids" eval="[(6, 0, [ref('proj_tag_branding'), ref('proj_tag_design')])]"/>
+        <field name="type_ids" eval="[(6, 0, [ref('task_stage_aguardando'), ref('task_stage_a_fazer'), ref('task_stage_em_execucao'), ref('task_stage_aprovacao'), ref('task_stage_concluido')])]"/>
+    </record>
+    <record id="demo_proj_task_1" model="project.task">
+        <field name="name">[Exemplo] Imersão e Pesquisa de Posicionamento</field>
+        <field name="project_id" ref="demo_project_cafe_serra"/>
+        <field name="stage_id" ref="task_stage_concluido"/>
+        <field name="sequence">1</field>
+        <field name="allocated_hours">6.0</field>
+    </record>
+    <record id="demo_proj_task_2" model="project.task">
+        <field name="name">[Exemplo] Conceito Criativo e Moodboard</field>
+        <field name="project_id" ref="demo_project_cafe_serra"/>
+        <field name="stage_id" ref="task_stage_em_execucao"/>
+        <field name="sequence">2</field>
+        <field name="allocated_hours">6.0</field>
+    </record>
+    <record id="demo_proj_task_3" model="project.task">
+        <field name="name">[Exemplo] Logotipo, Paleta e Brandbook</field>
+        <field name="project_id" ref="demo_project_cafe_serra"/>
+        <field name="stage_id" ref="task_stage_a_fazer"/>
+        <field name="sequence">3</field>
+        <field name="allocated_hours">14.0</field>
+    </record>
+
+    <!-- 5. Contrato Recorrente (Retainer) de Exemplo -->
+    <record id="demo_contract_cafe_serra" model="contract.contract">
+        <field name="name">[Exemplo] Retainer Gestão de Redes Sociais — Café Serra Gaúcha</field>
+        <field name="partner_id" ref="demo_partner_cafe_serra"/>
+        <field name="contract_type">sale</field>
+        <field name="contract_template_id" ref="contract_tmpl_redes_sociais"/>
+        <field name="payment_term_id" ref="payment_term_retainer_10d"/>
+        <field name="recurring_rule_type">monthly</field>
+        <field name="recurring_interval">1</field>
+        <field name="recurring_invoicing_type">pre-paid</field>
+        <field name="tag_ids" eval="[(6, 0, [ref('contract_tag_retainer'), ref('contract_tag_social')])]"/>
+        <field name="contract_line_ids" eval="[
+            (0, 0, {
+                'product_id': ref('product_prod_redes_sociais'),
+                'name': 'Gestão Mensal de Redes Sociais — Café Serra Gaúcha (#START# a #END#)',
+                'quantity': 1.0,
+                'automatic_price': True,
+                'uom_id': ref('uom.product_uom_unit'),
+            })
+        ]"/>
+    </record>
+
+    <!-- 6. Pesquisa de Satisfação (NPS) Pós-Projeto -->
+    <record id="survey_nps_nuvemjr" model="survey.survey">
+        <field name="title">Pesquisa de Satisfação (NPS) — Nuvem Jr.</field>
+        <field name="description"><![CDATA[<p>Sua avaliação ajuda a Nuvem Jr. a evoluir continuamente a qualidade das nossas entregas e projetos de consultoria.</p>]]></field>
+        <field name="description_done"><![CDATA[<p>Muito obrigado pelo feedback! Conte sempre com a Nuvem Jr.</p>]]></field>
+        <field name="question_and_page_ids" eval="[
+            (0, 0, {
+                'title': 'De 0 a 10, qual a probabilidade de você recomendar a Nuvem Jr. para outro negócio?',
+                'question_type': 'scale',
+                'scale_min': 0,
+                'scale_max': 10,
+                'scale_min_label': 'Nada provável',
+                'scale_max_label': 'Muito provável',
+                'sequence': 10,
+                'constr_mandatory': True,
+            }),
+            (0, 0, {
+                'title': 'O que mais te agradou ou o que podemos melhorar na nossa entrega?',
+                'question_type': 'text_box',
+                'sequence': 20,
+            })
+        ]"/>
+    </record>
+</odoo>

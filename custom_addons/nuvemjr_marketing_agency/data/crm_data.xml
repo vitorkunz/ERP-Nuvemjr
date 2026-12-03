@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!-- Tags de CRM para Consultoria em Marketing -->
+    <record id="crm_tag_redes_sociais" model="crm.tag">
+        <field name="name">Gestão de Redes Sociais</field>
+    </record>
+    <record id="crm_tag_trafego_pago" model="crm.tag">
+        <field name="name">Tráfego Pago (Ads)</field>
+    </record>
+    <record id="crm_tag_cobertura_realtime" model="crm.tag">
+        <field name="name">Cobertura Real Time</field>
+    </record>
+    <record id="crm_tag_gestao_eventos" model="crm.tag">
+        <field name="name">Gestão de Eventos</field>
+    </record>
+    <record id="crm_tag_branding" model="crm.tag">
+        <field name="name">Branding &amp; Identidade Visual</field>
+    </record>
+    <record id="crm_tag_design_grafico" model="crm.tag">
+        <field name="name">Design Gráfico Avulso</field>
+    </record>
+    <record id="crm_tag_capacitacao_foto_video" model="crm.tag">
+        <field name="name">Capacitação Foto e Vídeo</field>
+    </record>
+    <record id="crm_tag_indicacao_mej" model="crm.tag">
+        <field name="name">Indicação MEJ / FEJERS</field>
+    </record>
+
+    <!-- Motivos de Perda -->
+    <record id="crm_lost_orcamento" model="crm.lost.reason">
+        <field name="name">Orçamento / Preço</field>
+    </record>
+    <record id="crm_lost_escopo" model="crm.lost.reason">
+        <field name="name">Sem Fit de Escopo</field>
+    </record>
+    <record id="crm_lost_concorrencia" model="crm.lost.reason">
+        <field name="name">Concorrência</field>
+    </record>
+    <record id="crm_lost_sem_retorno" model="crm.lost.reason">
+        <field name="name">Sem Retorno do Lead</field>
+    </record>
+    <record id="crm_lost_adiado" model="crm.lost.reason">
+        <field name="name">Projeto Adiado</field>
+    </record>
+</odoo>

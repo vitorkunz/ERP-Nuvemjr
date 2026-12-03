@@ -1,0 +1,84 @@
+// =============================================================================
+// Design System Nuvem Jr. — Variáveis Nativas do Configurador Website (Odoo 20)
+// =============================================================================
+
+// Registra as fontes institucionais no seletor nativo do Website Builder
+$o-theme-font-configs: map-merge($o-theme-font-configs, (
+    'Sora': (
+        'family': ('Sora', sans-serif),
+        'url': 'Sora:400,600,700,800,900',
+    ),
+    'Poppins': (
+        'family': ('Poppins', sans-serif),
+        'url': 'Poppins:400,500,600,700',
+    ),
+));
+
+// Registra a paleta escura Nuvem Jr. no sistema de cores do Website
+$o-dark-color-palette-names: append($o-dark-color-palette-names, 'nuvemjr-dark');
+
+$o-color-palettes: map-merge($o-color-palettes, (
+    'nuvemjr-dark': (
+        'o-color-1': #F52A95, // Nuvem Pink (CTAs principais)
+        'o-color-2': #4172BC, // Nuvem Blue Dark (Header & Footer)
+        'o-color-3': #181A20, // Surface Card
+        'o-color-4': #000000, // Deep Black Canvas
+        'o-color-5': #FFFFFF, // Crisp White Text
+
+        'body': 'o-color-4',
+        'menu': 3,
+        'footer': 3,
+        'copyright': 3,
+        'portal-card': 2,
+
+        // Preset 1: Canvas Preto Profundo (#000000)
+        'o-cc1-bg': 'o-color-4',
+        'o-cc1-text': 'o-color-5',
+        'o-cc1-headings': 'o-color-5',
+        'o-cc1-link': 'o-color-1',
+        'o-cc1-btn-primary': 'o-color-1',
+        'o-cc1-btn-primary-border': 'o-color-1',
+        'o-cc1-btn-secondary': 'o-color-3',
+        'o-cc1-btn-secondary-border': #3080F9,
+
+        // Preset 2: Surface Card Escuro (#181A20)
+        'o-cc2-bg': 'o-color-3',
+        'o-cc2-text': 'o-color-5',
+        'o-cc2-headings': 'o-color-5',
+        'o-cc2-link': 'o-color-1',
+        'o-cc2-btn-primary': 'o-color-1',
+        'o-cc2-btn-primary-border': 'o-color-1',
+        'o-cc2-btn-secondary': 'o-color-4',
+        'o-cc2-btn-secondary-border': #3080F9,
+
+        // Preset 3: Cabeçalho e Rodapé (#4172BC)
+        'o-cc3-bg': 'o-color-2',
+        'o-cc3-text': 'o-color-5',
+        'o-cc3-headings': 'o-color-5',
+        'o-cc3-link': 'o-color-5',
+        'o-cc3-btn-primary': 'o-color-1',
+        'o-cc3-btn-primary-border': 'o-color-1',
+        'o-cc3-btn-secondary': 'o-color-4',
+        'o-cc3-btn-secondary-border': 'o-color-5',
+
+        // Preset 4: Destaque Rosa (#F52A95)
+        'o-cc4-bg': 'o-color-1',
+        'o-cc4-text': 'o-color-5',
+        'o-cc4-headings': 'o-color-5',
+        'o-cc4-link': 'o-color-5',
+        'o-cc4-btn-primary': 'o-color-4',
+        'o-cc4-btn-primary-border': 'o-color-4',
+        'o-cc4-btn-secondary': 'o-color-2',
+        'o-cc4-btn-secondary-border': 'o-color-4',
+
+        // Preset 5: Destaque Azul Nuvem (#3080F9)
+        'o-cc5-bg': #3080F9,
+        'o-cc5-text': 'o-color-5',
+        'o-cc5-headings': 'o-color-5',
+        'o-cc5-link': 'o-color-1',
+        'o-cc5-btn-primary': 'o-color-1',
+        'o-cc5-btn-primary-border': 'o-color-1',
+        'o-cc5-btn-secondary': 'o-color-4',
+        'o-cc5-btn-secondary-border': 'o-color-5',
+    ),
+));

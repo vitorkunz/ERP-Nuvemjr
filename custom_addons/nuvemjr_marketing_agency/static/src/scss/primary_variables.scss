@@ -1,0 +1,20 @@
+// Design System Tokens — Nuvem Jr. (UFSM)
+$nuvem-white: #FFFFFF;
+$nuvem-blue: #3080F9;
+$nuvem-blue-dark: #4172BC;
+$nuvem-black: #000000;
+$nuvem-pink: #F52A95;
+$nuvem-yellow: #FFE327;
+
+// Overrides para muk_web_theme e muk_web_appsbar
+$mk_color_appsmenu_text: $nuvem-white;
+$mk_color_appbar_text: $nuvem-white;
+$mk_color_appbar_active: $nuvem-blue;
+$mk_color_appbar_background: $nuvem-black;
+
+$mk-appsmenu-color: $nuvem-white;
+$mk-appbar-color: $nuvem-white;
+$mk-appbar-active: $nuvem-blue;
+$mk-appbar-background: $nuvem-black;
+$mk-appbar-hover: rgba(48, 128, 249, 0.22);
+$mk-appbar-border: rgba(255, 255, 255, 0.14);

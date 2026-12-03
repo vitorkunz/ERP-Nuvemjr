@@ -1,0 +1,871 @@
+// =============================================================================
+// Design System Nuvem Jr. — Frontend, Website, Login, Eventos & Recrutamento
+// Tokens Stitch: #000000 | #121316 | #181A20 | #3080F9 | #4172BC | #FFE327 | #F52A95
+// =============================================================================
+
+:root {
+    --nuvem-white: #FFFFFF;
+    --nuvem-blue: #3080F9;
+    --nuvem-blue-dark: #4172BC;
+    --nuvem-black: #000000;
+    --nuvem-pink: #F52A95;
+    --nuvem-yellow: #FFE327;
+    --nuvem-surface: #000000;
+    --nuvem-surface-elevated: #121316;
+    --nuvem-surface-card: #181A20;
+    --nuvem-muted: #A1A1AA;
+    --nuvem-border-subtle: #27272A;
+    --nuvem-focus-ring: #BFDBFE;
+    --nuvem-input-text: #18181B;
+    --nuvem-input-placeholder: #527FB8;
+    --nuvem-error: #EF4444;
+}
+
+body:has(#wrapwrap) {
+    color-scheme: dark;
+    background-color: var(--nuvem-black);
+    color: var(--nuvem-white);
+    font-family: 'Poppins', 'Inter', system-ui, -apple-system, sans-serif;
+
+    h1, h2, h3, h4, h5, h6,
+    .font-display,
+    .font-headline {
+        font-family: 'Sora', 'Poppins', system-ui, sans-serif;
+    }
+
+    #wrapwrap {
+        min-height: 100dvh;
+        display: flex;
+        flex-direction: column;
+        background-color: var(--nuvem-black);
+        color: var(--nuvem-white);
+
+        > main {
+            flex: 1 0 auto;
+            background-color: var(--nuvem-black);
+            background-image: radial-gradient(rgba(48, 128, 249, 0.16) 1.5px, transparent 1.5px);
+            background-size: 20px 20px;
+            color: var(--nuvem-white);
+        }
+    }
+}
+
+:where(#wrapwrap > main) a:not(.btn):not(.nav-link):not(.dropdown-item):not([class*="nuvemjr-"]):not([class*="o_"]):not(.badge):not(.stretched-link) {
+    color: var(--nuvem-pink);
+
+    &:hover,
+    &:focus-visible {
+        color: #FF6BB8;
+    }
+}
+
+.nuvemjr-text-yellow {
+    color: var(--nuvem-pink) !important;
+}
+
+.nuvemjr-text-pink {
+    color: var(--nuvem-yellow) !important;
+}
+
+.nuvemjr-text-muted {
+    color: var(--nuvem-muted) !important;
+}
+
+.nuvemjr-tabular {
+    font-variant-numeric: tabular-nums;
+}
+
+// -----------------------------------------------------------------------------
+// Cabeçalho Nuvem Jr. (#4172BC + Links Sora + Sublinhado Amarelo + CTA Amarelo)
+// -----------------------------------------------------------------------------
+header#top {
+    .navbar,
+    .o_header_mobile {
+        background-color: var(--nuvem-blue-dark) !important;
+        color: var(--nuvem-white) !important;
+        border-bottom: none !important;
+        box-shadow: none !important;
+        padding-block: 0.9rem;
+    }
+
+    .navbar-brand.logo img {
+        max-height: 40px;
+        width: auto;
+    }
+
+    .navbar-nav#top_menu > .nav-item > .nav-link,
+    .o_header_mobile .nav-link {
+        font-family: 'Sora', 'Poppins', sans-serif;
+        font-size: 1.05rem;
+        font-weight: 600;
+        color: var(--nuvem-white) !important;
+        border-bottom: 2px solid transparent;
+        border-radius: 4px 4px 0 0;
+        padding-inline: 0.45rem;
+        padding-block: 0.35rem;
+        margin-inline: 0.35rem;
+        transition: border-color 150ms ease-out, color 150ms ease-out;
+
+        &:hover,
+        &:focus-visible,
+        &.active {
+            color: var(--nuvem-white) !important;
+            border-bottom-color: var(--nuvem-yellow) !important;
+            background-color: transparent !important;
+        }
+    }
+
+    .btn_cta,
+    .o_nav_link_btn {
+        background-color: var(--nuvem-yellow) !important;
+        border-color: var(--nuvem-yellow) !important;
+        color: var(--nuvem-black) !important;
+        font-family: 'Poppins', sans-serif;
+        font-weight: 600;
+        font-size: 0.95rem;
+        border-radius: 8px !important;
+        padding: 0.45rem 1rem !important;
+        min-block-size: 40px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        text-decoration: none;
+
+        &:hover,
+        &:focus-visible {
+            opacity: 0.92;
+            color: var(--nuvem-black) !important;
+            background-color: var(--nuvem-yellow) !important;
+        }
+    }
+
+    .navbar-toggler {
+        background-color: var(--nuvem-blue);
+        border: 1px solid rgba(255, 255, 255, 0.22);
+        border-radius: 8px;
+        color: var(--nuvem-white);
+        min-width: 44px;
+        min-height: 44px;
+
+        .navbar-toggler-icon {
+            filter: brightness(0) invert(1);
+        }
+    }
+
+    .js_usermenu > a,
+    .o_header_mobile_buttons_wrap .nav-link {
+        color: var(--nuvem-white) !important;
+        font-weight: 600;
+    }
+
+    .dropdown-menu {
+        background-color: var(--nuvem-surface-card);
+        border: 1px solid var(--nuvem-border-subtle);
+        border-radius: 12px;
+
+        .dropdown-item,
+        .btn {
+            color: var(--nuvem-white);
+
+            &:hover,
+            &:focus-visible {
+                background-color: rgba(48, 128, 249, 0.22);
+                color: var(--nuvem-yellow);
+            }
+        }
+    }
+}
+
+// Em telas menores que lg, o offcanvas mobile herda fundo escuro legível
+.o_navbar_mobile {
+    background-color: var(--nuvem-blue-dark) !important;
+    color: var(--nuvem-white) !important;
+
+    .nav-link {
+        color: var(--nuvem-white) !important;
+        font-family: 'Sora', sans-serif;
+        font-weight: 600;
+    }
+}
+
+// -----------------------------------------------------------------------------
+// Rodapé Nuvem Jr. (#4172BC + Links com Hover Amarelo)
+// -----------------------------------------------------------------------------
+footer#bottom.o_footer {
+    background-color: var(--nuvem-blue-dark) !important;
+    color: var(--nuvem-white) !important;
+    border-top: none !important;
+
+    #footer {
+        background-color: var(--nuvem-blue-dark) !important;
+        border: none !important;
+    }
+
+    h5, h6, .nuvemjr-footer-heading {
+        font-family: 'Sora', sans-serif;
+        font-size: 1.05rem;
+        font-weight: 600;
+        color: var(--nuvem-white) !important;
+        margin-bottom: 0.5rem;
+    }
+
+    p, span, li {
+        color: var(--nuvem-white);
+    }
+
+    a {
+        color: var(--nuvem-white) !important;
+        text-decoration: none;
+        transition: color 150ms ease-out;
+
+        &:hover,
+        &:focus-visible {
+            color: #FF8AD0 !important;
+            text-decoration: underline;
+            text-underline-offset: 4px;
+        }
+    }
+
+    .o_footer_copyright {
+        background-color: var(--nuvem-blue-dark) !important;
+        border-top: 1px solid rgba(255, 255, 255, 0.22);
+        color: var(--nuvem-white) !important;
+
+        .text-muted {
+            color: rgba(255, 255, 255, 0.88) !important;
+        }
+
+        a {
+            color: var(--nuvem-white) !important;
+            text-decoration: underline;
+            text-underline-offset: 3px;
+
+            &:hover,
+            &:focus-visible {
+                color: #FF8AD0 !important;
+            }
+        }
+    }
+}
+
+// -----------------------------------------------------------------------------
+// Componentes Stitch Compartilhados (Cards, Pills, Inputs, Botões, Foco)
+// -----------------------------------------------------------------------------
+.nuvemjr-surface-card {
+    background-color: var(--nuvem-surface-card) !important;
+    border: 1px solid var(--nuvem-border-subtle) !important;
+    border-radius: 24px !important;
+    color: var(--nuvem-white);
+}
+
+.nuvemjr-login-feedback {
+    background-color: #2A1215;
+    border: 1px solid var(--nuvem-error);
+    color: var(--nuvem-white) !important;
+
+    &.is-info {
+        background-color: #10203A;
+        border-color: var(--nuvem-blue);
+    }
+}
+
+.nuvemjr-btn-yellow {
+    background-color: var(--nuvem-pink) !important;
+    border: 2px solid var(--nuvem-pink) !important;
+    color: var(--nuvem-white) !important;
+    font-family: 'Poppins', sans-serif;
+    font-weight: 600;
+    font-size: 1rem;
+    border-radius: 8px !important;
+    min-block-size: 48px;
+    padding: 0.625rem 1.25rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    text-decoration: none;
+    transition: opacity 150ms ease-out, transform 150ms ease-out;
+
+    &:hover,
+    &:focus-visible {
+        opacity: 0.92;
+        color: var(--nuvem-white) !important;
+        background-color: var(--nuvem-pink) !important;
+        border-color: var(--nuvem-pink) !important;
+    }
+
+    &:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+}
+
+.nuvemjr-btn-outline {
+    background-color: var(--nuvem-surface-elevated);
+    border: 2px solid var(--nuvem-blue);
+    color: var(--nuvem-white) !important;
+    font-family: 'Poppins', sans-serif;
+    font-weight: 600;
+    border-radius: 8px !important;
+    min-block-size: 44px;
+    padding: 0.5rem 1rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    text-decoration: none;
+    transition: border-color 150ms ease-out, background-color 150ms ease-out;
+
+    &:hover,
+    &:focus-visible {
+        border-color: var(--nuvem-pink);
+        background-color: rgba(48, 128, 249, 0.14);
+        color: var(--nuvem-white) !important;
+    }
+}
+
+.nuvemjr-input-group {
+    color-scheme: light;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    background-color: var(--nuvem-white);
+    border: 1.5px solid var(--nuvem-blue);
+    border-radius: 8px;
+    padding-inline: 0.875rem;
+    min-block-size: 48px;
+
+    &:focus-within {
+        outline: 2px solid var(--nuvem-focus-ring);
+        outline-offset: 1px;
+    }
+
+    .nuvemjr-input-icon {
+        color: var(--nuvem-blue);
+        font-size: 1.2rem;
+        flex-shrink: 0;
+    }
+
+    .form-control {
+        border: 0 !important;
+        box-shadow: none !important;
+        background: transparent !important;
+        color: var(--nuvem-input-text) !important;
+        font-size: unquote("max(1rem, 1em)");
+        padding-inline: 0;
+        padding-block: 0.625rem;
+        min-block-size: 44px;
+
+        &::placeholder {
+            color: var(--nuvem-input-placeholder);
+            opacity: 1;
+        }
+
+        &:focus {
+            outline: none;
+            box-shadow: none !important;
+        }
+    }
+
+    .o_show_password,
+    .nuvemjr-password-toggle {
+        border: 0 !important;
+        background: transparent !important;
+        color: var(--nuvem-input-text) !important;
+        min-width: 36px;
+        min-height: 36px;
+        border-radius: 6px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+
+        &:hover,
+        &:focus-visible {
+            color: var(--nuvem-blue) !important;
+            background-color: rgba(48, 128, 249, 0.08) !important;
+        }
+    }
+}
+
+// Foco visível de alto contraste (WCAG 2.4.7 / 1.4.11)
+#wrapwrap :where(a, button, input, select, textarea):focus-visible {
+    outline: 2px solid var(--nuvem-focus-ring);
+    outline-offset: 2px;
+}
+
+@media (forced-colors: active) {
+    #wrapwrap :where(a, button, input, select, textarea):focus-visible {
+        outline: 2px solid Highlight;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #wrapwrap *,
+    #wrapwrap *::before,
+    #wrapwrap *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+    }
+}
+
+// -----------------------------------------------------------------------------
+// Página Inicial (/) — Landing Page Portal Nuvem Jr.
+// -----------------------------------------------------------------------------
+.nuvemjr-portal-hero {
+    padding-block: clamp(2.5rem, 5vw, 4.5rem);
+
+    .nuvemjr-display-title {
+        font-family: 'Sora', sans-serif;
+        font-weight: 900;
+        font-size: clamp(2rem, 4.2vw, 3rem);
+        line-height: 1.15;
+        letter-spacing: -0.02em;
+        color: var(--nuvem-white);
+        text-wrap: balance;
+    }
+
+    .nuvemjr-lead {
+        max-width: 60ch;
+        font-size: 1rem;
+        line-height: 1.65;
+        color: var(--nuvem-muted);
+        text-wrap: pretty;
+    }
+
+    .nuvemjr-feature-icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        inline-size: 42px;
+        block-size: 42px;
+        border-radius: 12px;
+        font-size: 1.25rem;
+    }
+
+    .nuvemjr-feature-icon-yellow {
+        background-color: rgba(245, 42, 149, 0.16);
+        border: 1px solid rgba(245, 42, 149, 0.42);
+        color: var(--nuvem-pink);
+    }
+
+    .nuvemjr-feature-icon-blue {
+        background-color: rgba(48, 128, 249, 0.18);
+        border: 1px solid rgba(48, 128, 249, 0.4);
+        color: #93C5FD;
+    }
+
+    .nuvemjr-landing-card {
+        transition: border-color 180ms ease-out, transform 180ms ease-out;
+
+        &:hover,
+        &:focus-within {
+            border-color: var(--nuvem-blue) !important;
+            transform: translateY(-2px);
+        }
+    }
+}
+
+// -----------------------------------------------------------------------------
+// Páginas /web/login, /web/signup e /web/reset_password
+// -----------------------------------------------------------------------------
+.oe_website_login_container {
+    padding-block: clamp(2.5rem, 5vw, 4rem);
+    padding-inline: 1rem;
+
+    .nuvemjr-login-page-card {
+        max-width: 28rem;
+        margin-inline: auto;
+        background-color: var(--nuvem-surface-card);
+        border: 1px solid var(--nuvem-border-subtle);
+        border-radius: 24px;
+        padding: clamp(1.5rem, 3vw, 2rem);
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+        color: var(--nuvem-white);
+    }
+
+    .nuvemjr-login-slogan {
+        color: var(--nuvem-pink);
+        font-family: 'Sora', sans-serif;
+        font-weight: 600;
+        font-size: 0.875rem;
+    }
+
+    .oe_login_form,
+    .oe_signup_form,
+    .oe_reset_password_form {
+        max-width: 100% !important;
+        margin: 0 !important;
+        color: var(--nuvem-white);
+
+        label,
+        .form-label {
+            color: var(--nuvem-white);
+            font-weight: 600;
+            font-size: 0.875rem;
+        }
+
+        .form-control {
+            color-scheme: light;
+            background-color: var(--nuvem-white) !important;
+            color: var(--nuvem-input-text) !important;
+            border: 1.5px solid var(--nuvem-blue) !important;
+            border-radius: 8px !important;
+            min-block-size: 46px;
+            font-size: unquote("max(1rem, 1em)");
+
+            &::placeholder {
+                color: var(--nuvem-input-placeholder);
+            }
+        }
+
+        .input-group {
+            .form-control {
+                border-inline-end: 0 !important;
+                border-start-end-radius: 0 !important;
+                border-end-end-radius: 0 !important;
+            }
+
+            .o_show_password {
+                background-color: var(--nuvem-white) !important;
+                color: var(--nuvem-input-text) !important;
+                border: 1.5px solid var(--nuvem-blue) !important;
+                border-inline-start: 0 !important;
+                border-start-end-radius: 8px !important;
+                border-end-end-radius: 8px !important;
+            }
+        }
+
+        .oe_login_buttons .btn-primary,
+        button[type="submit"].btn-primary {
+            background-color: var(--nuvem-pink) !important;
+            border-color: var(--nuvem-pink) !important;
+            color: var(--nuvem-white) !important;
+            font-weight: 600;
+            min-block-size: 46px;
+            border-radius: 8px !important;
+
+            &:hover,
+            &:focus-visible {
+                opacity: 0.92;
+            }
+        }
+
+        .btn-link,
+        a:not(.btn-primary) {
+            color: var(--nuvem-pink);
+            text-decoration: none;
+
+            &:hover {
+                text-decoration: underline;
+            }
+        }
+
+        .o_user_switch .list-group-item {
+            background-color: var(--nuvem-surface-elevated);
+            border-color: var(--nuvem-border-subtle);
+            color: var(--nuvem-white);
+        }
+    }
+}
+
+// -----------------------------------------------------------------------------
+// Eventos (/event) & Processo Seletivo (/jobs) — Template Stitch + Nativos Odoo
+// -----------------------------------------------------------------------------
+.nuvemjr-section-hero {
+    padding-block-start: clamp(2rem, 4vw, 3rem);
+    padding-block-end: 1.5rem;
+
+    h1 {
+        font-family: 'Sora', sans-serif;
+        font-weight: 900;
+        font-size: clamp(2rem, 4vw, 3rem);
+        line-height: 1.15;
+        letter-spacing: -0.02em;
+        color: var(--nuvem-white);
+    }
+
+    p {
+        max-width: 62ch;
+        color: var(--nuvem-muted);
+        font-size: 1rem;
+    }
+}
+
+.nuvemjr-badge-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    border-radius: 9999px;
+    background-color: var(--nuvem-surface-elevated);
+    padding: 0.25rem 0.75rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    border: 1px solid var(--nuvem-pink);
+    color: var(--nuvem-pink);
+
+    &.nuvemjr-badge-pink {
+        border-color: var(--nuvem-yellow);
+        color: var(--nuvem-yellow);
+    }
+
+    &.nuvemjr-badge-muted {
+        border-color: var(--nuvem-border-subtle);
+        color: var(--nuvem-muted);
+    }
+}
+
+.o_wevent_index,
+.o_wevent_event {
+    color: var(--nuvem-white);
+
+    .o_wevent_index_topbar_filters {
+        background-color: transparent;
+
+        .btn-light,
+        .btn-outline-secondary {
+            background-color: var(--nuvem-surface-card) !important;
+            border: 1px solid var(--nuvem-border-subtle) !important;
+            color: var(--nuvem-white) !important;
+            border-radius: 8px;
+        }
+
+        .o_searchbar_form .form-control {
+            color-scheme: light;
+            background-color: var(--nuvem-white);
+            color: var(--nuvem-input-text);
+            border: 1px solid var(--nuvem-blue);
+            border-radius: 8px 0 0 8px;
+        }
+
+        .o_searchbar_form .oe_search_button {
+            background-color: var(--nuvem-blue);
+            border-color: var(--nuvem-blue);
+            color: var(--nuvem-white);
+            border-radius: 0 8px 8px 0;
+        }
+    }
+
+    .nuvemjr-event-card {
+        background-color: var(--nuvem-surface-card) !important;
+        border: 1px solid var(--nuvem-border-subtle) !important;
+        border-radius: 24px !important;
+        color: var(--nuvem-white);
+        transition: border-color 150ms ease-out, transform 150ms ease-out;
+
+        &:hover {
+            border-color: rgba(48, 128, 249, 0.7) !important;
+            transform: translateY(-2px);
+        }
+
+        .card-header {
+            border-radius: 24px 24px 0 0 !important;
+            overflow: hidden;
+        }
+
+        .card-body {
+            background-color: transparent !important;
+            color: var(--nuvem-white);
+        }
+
+        .card-title,
+        .card-title span {
+            font-family: 'Sora', sans-serif;
+            font-weight: 700;
+            color: var(--nuvem-white);
+        }
+
+        .nuvemjr-card-meta {
+            border-top: 1px solid var(--nuvem-border-subtle);
+            padding-top: 0.875rem;
+            color: var(--nuvem-white);
+            font-size: 0.875rem;
+        }
+    }
+
+    #o_wevent_event_submenu,
+    .o_wevent_bordered_block,
+    .modal-content {
+        background-color: var(--nuvem-surface-card);
+        color: var(--nuvem-white);
+        border-color: var(--nuvem-border-subtle) !important;
+    }
+
+    .o_wevent_bordered_block {
+        border-radius: 16px;
+        padding: 1.25rem;
+    }
+
+    .breadcrumb-item,
+    .breadcrumb-item a,
+    .nav-link {
+        color: var(--nuvem-white);
+    }
+
+    .modal-content {
+        border-radius: 24px;
+        border: 1px solid var(--nuvem-border-subtle);
+
+        .btn-close {
+            filter: invert(1);
+        }
+
+        .form-control,
+        .form-select {
+            color-scheme: light;
+            background-color: var(--nuvem-white);
+            color: var(--nuvem-input-text);
+            border: 1px solid var(--nuvem-blue);
+        }
+
+        .btn-primary {
+            background-color: var(--nuvem-pink) !important;
+            border-color: var(--nuvem-pink) !important;
+            color: var(--nuvem-white) !important;
+            font-weight: 600;
+        }
+    }
+}
+
+.o_website_hr_recruitment_jobs_list,
+.js_hr_recruitment,
+#wrap:has(#hr_recruitment_form) {
+    color: var(--nuvem-white);
+
+    .o_wevent_index_topbar_filters {
+        .btn-light {
+            background-color: var(--nuvem-surface-card) !important;
+            border: 1px solid var(--nuvem-border-subtle) !important;
+            color: var(--nuvem-white) !important;
+            border-radius: 8px;
+        }
+
+        .o_searchbar_form .form-control {
+            color-scheme: light;
+            background-color: var(--nuvem-white);
+            color: var(--nuvem-input-text);
+            border: 1px solid var(--nuvem-blue);
+            border-radius: 8px 0 0 8px;
+        }
+
+        .o_searchbar_form .oe_search_button {
+            background-color: var(--nuvem-blue);
+            border-color: var(--nuvem-blue);
+            color: var(--nuvem-white);
+            border-radius: 0 8px 8px 0;
+        }
+    }
+
+    .nuvemjr-job-card {
+        background-color: var(--nuvem-surface-card) !important;
+        border: 1px solid var(--nuvem-border-subtle) !important;
+        border-radius: 24px !important;
+        color: var(--nuvem-white);
+        transition: border-color 150ms ease-out, transform 150ms ease-out;
+
+        &:hover {
+            border-color: rgba(245, 42, 149, 0.75) !important;
+            transform: translateY(-2px);
+        }
+
+        h2, h3, .card-title {
+            font-family: 'Sora', sans-serif;
+            font-weight: 700;
+            color: var(--nuvem-white);
+        }
+
+        .o_job_card_description,
+        .text-muted {
+            color: var(--nuvem-muted) !important;
+        }
+
+        .nuvemjr-card-meta {
+            border-top: 1px solid var(--nuvem-border-subtle);
+            padding-top: 0.875rem;
+            font-size: 0.875rem;
+            color: var(--nuvem-white);
+        }
+    }
+
+    #hr_recruitment_form {
+        background-color: var(--nuvem-surface-card);
+        border: 1px solid var(--nuvem-border-subtle);
+        border-radius: 24px;
+        padding: clamp(1.25rem, 3vw, 2rem);
+
+        label,
+        .s_website_form_label_content {
+            color: var(--nuvem-white);
+            font-weight: 600;
+        }
+
+        .form-control,
+        .form-select,
+        textarea {
+            color-scheme: light;
+            background-color: var(--nuvem-white) !important;
+            color: var(--nuvem-input-text) !important;
+            border: 1.5px solid var(--nuvem-blue) !important;
+            border-radius: 8px !important;
+        }
+
+        .s_website_form_send {
+            background-color: var(--nuvem-pink) !important;
+            border-color: var(--nuvem-pink) !important;
+            color: var(--nuvem-white) !important;
+            font-weight: 600;
+            border-radius: 8px !important;
+        }
+    }
+
+    .btn-primary {
+        background-color: var(--nuvem-pink) !important;
+        border-color: var(--nuvem-pink) !important;
+        color: var(--nuvem-white) !important;
+        font-weight: 600;
+        border-radius: 8px !important;
+    }
+
+    .text-muted {
+        color: var(--nuvem-muted) !important;
+    }
+}
+
+// Portal do Cliente (/my/*) & Formulário de Contato (/contactus) no tema escuro
+.o_portal_wrap,
+#wrap:has(.s_website_form) {
+    color: var(--nuvem-white);
+
+    .card,
+    .list-group-item {
+        background-color: var(--nuvem-surface-card);
+        border-color: var(--nuvem-border-subtle);
+        color: var(--nuvem-white);
+    }
+
+    .o_portal_submenu.breadcrumb {
+        background-color: transparent;
+        color: var(--nuvem-muted);
+
+        a {
+            color: var(--nuvem-pink);
+        }
+    }
+
+    .btn-primary {
+        background-color: var(--nuvem-pink) !important;
+        border-color: var(--nuvem-pink) !important;
+        color: var(--nuvem-white) !important;
+        border-radius: 8px;
+        font-weight: 600;
+    }
+
+    .form-control,
+    .form-select {
+        color-scheme: light;
+        background-color: var(--nuvem-white);
+        color: var(--nuvem-input-text);
+        border: 1.5px solid var(--nuvem-blue);
+        border-radius: 8px;
+    }
+}

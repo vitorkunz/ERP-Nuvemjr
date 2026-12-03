@@ -1,0 +1,423 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!-- Etapas de Projeto -->
+    <record id="project_stage_kickoff" model="project.project.stage">
+        <field name="name">Kick-off</field>
+        <field name="sequence">1</field>
+    </record>
+    <record id="project_stage_em_andamento" model="project.project.stage">
+        <field name="name">Em Andamento</field>
+        <field name="sequence">2</field>
+    </record>
+    <record id="project_stage_revisao" model="project.project.stage">
+        <field name="name">Revisão / Aprovação Cliente</field>
+        <field name="sequence">3</field>
+    </record>
+    <record id="project_stage_concluido" model="project.project.stage">
+        <field name="name">Concluído</field>
+        <field name="sequence">4</field>
+        <field name="fold" eval="True"/>
+    </record>
+    <record id="project_stage_templates" model="project.project.stage">
+        <field name="name">Templates</field>
+        <field name="sequence">5</field>
+        <field name="fold" eval="True"/>
+    </record>
+    <record id="project_stage_cancelado" model="project.project.stage">
+        <field name="name">Cancelado</field>
+        <field name="sequence">6</field>
+        <field name="fold" eval="True"/>
+    </record>
+
+    <!-- Etapas de Tarefas -->
+    <record id="task_stage_aguardando" model="project.task.type">
+        <field name="name">Aguardando</field>
+        <field name="sequence">1</field>
+        <field name="user_id" eval="False"/>
+    </record>
+    <record id="task_stage_a_fazer" model="project.task.type">
+        <field name="name">A Fazer</field>
+        <field name="sequence">2</field>
+        <field name="user_id" eval="False"/>
+    </record>
+    <record id="task_stage_em_execucao" model="project.task.type">
+        <field name="name">Em Execução</field>
+        <field name="sequence">3</field>
+        <field name="user_id" eval="False"/>
+    </record>
+    <record id="task_stage_aprovacao" model="project.task.type">
+        <field name="name">Aprovação Cliente</field>
+        <field name="sequence">4</field>
+        <field name="user_id" eval="False"/>
+    </record>
+    <record id="task_stage_concluido" model="project.task.type">
+        <field name="name">Concluído</field>
+        <field name="sequence">5</field>
+        <field name="fold" eval="True"/>
+        <field name="rating_active" eval="True"/>
+        <field name="user_id" eval="False"/>
+    </record>
+    <record id="task_stage_cancelado" model="project.task.type">
+        <field name="name">Cancelado</field>
+        <field name="sequence">6</field>
+        <field name="fold" eval="True"/>
+        <field name="user_id" eval="False"/>
+    </record>
+
+    <!-- Tags de Projeto -->
+    <record id="proj_tag_social_media" model="project.tags">
+        <field name="name">Social Media</field>
+    </record>
+    <record id="proj_tag_trafego" model="project.tags">
+        <field name="name">Tráfego Pago</field>
+    </record>
+    <record id="proj_tag_realtime" model="project.tags">
+        <field name="name">Real Time</field>
+    </record>
+    <record id="proj_tag_eventos" model="project.tags">
+        <field name="name">Eventos</field>
+    </record>
+    <record id="proj_tag_branding" model="project.tags">
+        <field name="name">Branding</field>
+    </record>
+    <record id="proj_tag_design" model="project.tags">
+        <field name="name">Design</field>
+    </record>
+    <record id="proj_tag_foto_video" model="project.tags">
+        <field name="name">Foto &amp; Vídeo</field>
+    </record>
+    <record id="proj_tag_capacitacao" model="project.tags">
+        <field name="name">Capacitação</field>
+    </record>
+    <record id="proj_tag_retainer" model="project.tags">
+        <field name="name">Retainer Mensal</field>
+    </record>
+
+    <!-- ===================================================================== -->
+    <!-- 7 TEMPLATES DE PROJETO DA NUVEM JR.                                   -->
+    <!-- ===================================================================== -->
+
+    <!-- 1. Gestão de Redes Sociais -->
+    <record id="project_tmpl_redes_sociais" model="project.project" context="{'mail_auto_subscribe_no_notify': True}">
+        <field name="name">Gestão de Redes Sociais</field>
+        <field name="is_template" eval="True"/>
+        <field name="allow_billable" eval="True"/>
+        <field name="allow_timesheets" eval="True"/>
+        <field name="allow_milestones" eval="True"/>
+        <field name="allow_task_dependencies" eval="True"/>
+        <field name="allow_recurring_tasks" eval="True"/>
+        <field name="color">7</field>
+        <field name="stage_id" ref="project_stage_templates"/>
+        <field name="tag_ids" eval="[(6, 0, [ref('proj_tag_social_media'), ref('proj_tag_retainer')])]"/>
+        <field name="type_ids" eval="[(6, 0, [ref('task_stage_aguardando'), ref('task_stage_a_fazer'), ref('task_stage_em_execucao'), ref('task_stage_aprovacao'), ref('task_stage_concluido')])]"/>
+    </record>
+    <record id="tmpl_rs_task_1" model="project.task">
+        <field name="name">Onboarding, Briefing e Coleta de Acessos</field>
+        <field name="project_id" ref="project_tmpl_redes_sociais"/>
+        <field name="stage_id" ref="task_stage_a_fazer"/>
+        <field name="sequence">1</field>
+        <field name="allocated_hours">3.0</field>
+    </record>
+    <record id="tmpl_rs_task_2" model="project.task">
+        <field name="name">Planejamento &amp; Calendário Editorial Mensal</field>
+        <field name="project_id" ref="project_tmpl_redes_sociais"/>
+        <field name="stage_id" ref="task_stage_a_fazer"/>
+        <field name="sequence">2</field>
+        <field name="allocated_hours">6.0</field>
+    </record>
+    <record id="tmpl_rs_task_3" model="project.task">
+        <field name="name">Produção de Artes, Reels &amp; Copywriting</field>
+        <field name="project_id" ref="project_tmpl_redes_sociais"/>
+        <field name="stage_id" ref="task_stage_a_fazer"/>
+        <field name="sequence">3</field>
+        <field name="allocated_hours">12.0</field>
+    </record>
+    <record id="tmpl_rs_task_4" model="project.task">
+        <field name="name">Aprovação, Agendamento e Gestão de Comunidade</field>
+        <field name="project_id" ref="project_tmpl_redes_sociais"/>
+        <field name="stage_id" ref="task_stage_aguardando"/>
+        <field name="sequence">4</field>
+        <field name="allocated_hours">5.0</field>
+    </record>
+    <record id="tmpl_rs_task_5" model="project.task">
+        <field name="name">Relatório Mensal de Métricas e Reunião de Alinhamento</field>
+        <field name="project_id" ref="project_tmpl_redes_sociais"/>
+        <field name="stage_id" ref="task_stage_aguardando"/>
+        <field name="sequence">5</field>
+        <field name="allocated_hours">4.0</field>
+    </record>
+
+    <!-- 2. Gestão de Tráfego Pago -->
+    <record id="project_tmpl_trafego_pago" model="project.project" context="{'mail_auto_subscribe_no_notify': True}">
+        <field name="name">Gestão de Tráfego Pago</field>
+        <field name="is_template" eval="True"/>
+        <field name="allow_billable" eval="True"/>
+        <field name="allow_timesheets" eval="True"/>
+        <field name="allow_milestones" eval="True"/>
+        <field name="allow_task_dependencies" eval="True"/>
+        <field name="allow_recurring_tasks" eval="True"/>
+        <field name="color">2</field>
+        <field name="stage_id" ref="project_stage_templates"/>
+        <field name="tag_ids" eval="[(6, 0, [ref('proj_tag_trafego'), ref('proj_tag_retainer')])]"/>
+        <field name="type_ids" eval="[(6, 0, [ref('task_stage_aguardando'), ref('task_stage_a_fazer'), ref('task_stage_em_execucao'), ref('task_stage_aprovacao'), ref('task_stage_concluido')])]"/>
+    </record>
+    <record id="tmpl_tp_task_1" model="project.task">
+        <field name="name">Auditoria de Contas (Meta/Google Ads) &amp; Pixel/GTM</field>
+        <field name="project_id" ref="project_tmpl_trafego_pago"/>
+        <field name="stage_id" ref="task_stage_a_fazer"/>
+        <field name="sequence">1</field>
+        <field name="allocated_hours">4.0</field>
+    </record>
+    <record id="tmpl_tp_task_2" model="project.task">
+        <field name="name">Definição de Funil, Públicos e Estrutura de Campanhas</field>
+        <field name="project_id" ref="project_tmpl_trafego_pago"/>
+        <field name="stage_id" ref="task_stage_a_fazer"/>
+        <field name="sequence">2</field>
+        <field name="allocated_hours">5.0</field>
+    </record>
+    <record id="tmpl_tp_task_3" model="project.task">
+        <field name="name">Briefing/Produção de Criativos e Subida de Campanhas</field>
+        <field name="project_id" ref="project_tmpl_trafego_pago"/>
+        <field name="stage_id" ref="task_stage_aguardando"/>
+        <field name="sequence">3</field>
+        <field name="allocated_hours">6.0</field>
+    </record>
+    <record id="tmpl_tp_task_4" model="project.task">
+        <field name="name">Monitoramento Semanal e Otimização de Verba/Lances</field>
+        <field name="project_id" ref="project_tmpl_trafego_pago"/>
+        <field name="stage_id" ref="task_stage_aguardando"/>
+        <field name="sequence">4</field>
+        <field name="allocated_hours">8.0</field>
+    </record>
+    <record id="tmpl_tp_task_5" model="project.task">
+        <field name="name">Relatório Mensal de Performance (ROAS / CPL / CPA)</field>
+        <field name="project_id" ref="project_tmpl_trafego_pago"/>
+        <field name="stage_id" ref="task_stage_aguardando"/>
+        <field name="sequence">5</field>
+        <field name="allocated_hours">3.0</field>
+    </record>
+
+    <!-- 3. Cobertura Real Time -->
+    <record id="project_tmpl_cobertura_realtime" model="project.project" context="{'mail_auto_subscribe_no_notify': True}">
+        <field name="name">Cobertura Real Time</field>
+        <field name="is_template" eval="True"/>
+        <field name="allow_billable" eval="True"/>
+        <field name="allow_timesheets" eval="True"/>
+        <field name="allow_milestones" eval="True"/>
+        <field name="allow_task_dependencies" eval="True"/>
+        <field name="color">4</field>
+        <field name="stage_id" ref="project_stage_templates"/>
+        <field name="tag_ids" eval="[(6, 0, [ref('proj_tag_realtime'), ref('proj_tag_foto_video')])]"/>
+        <field name="type_ids" eval="[(6, 0, [ref('task_stage_aguardando'), ref('task_stage_a_fazer'), ref('task_stage_em_execucao'), ref('task_stage_aprovacao'), ref('task_stage_concluido')])]"/>
+    </record>
+    <record id="tmpl_rt_task_1" model="project.task">
+        <field name="name">Briefing, Cronograma e Roteiro de Cobertura</field>
+        <field name="project_id" ref="project_tmpl_cobertura_realtime"/>
+        <field name="stage_id" ref="task_stage_a_fazer"/>
+        <field name="sequence">1</field>
+        <field name="allocated_hours">3.0</field>
+    </record>
+    <record id="tmpl_rt_task_2" model="project.task">
+        <field name="name">Checklist de Equipamentos, Escala e Templates Visuais</field>
+        <field name="project_id" ref="project_tmpl_cobertura_realtime"/>
+        <field name="stage_id" ref="task_stage_a_fazer"/>
+        <field name="sequence">2</field>
+        <field name="allocated_hours">3.0</field>
+    </record>
+    <record id="tmpl_rt_task_3" model="project.task">
+        <field name="name">Captação e Publicação em Tempo Real (Stories / Reels)</field>
+        <field name="project_id" ref="project_tmpl_cobertura_realtime"/>
+        <field name="stage_id" ref="task_stage_aguardando"/>
+        <field name="sequence">3</field>
+        <field name="allocated_hours">10.0</field>
+    </record>
+    <record id="tmpl_rt_task_4" model="project.task">
+        <field name="name">Curadoria, Edição Pós-Evento e Entrega do Banco de Mídias</field>
+        <field name="project_id" ref="project_tmpl_cobertura_realtime"/>
+        <field name="stage_id" ref="task_stage_aguardando"/>
+        <field name="sequence">4</field>
+        <field name="allocated_hours">4.0</field>
+    </record>
+
+    <!-- 4. Gestão de Eventos -->
+    <record id="project_tmpl_gestao_eventos" model="project.project" context="{'mail_auto_subscribe_no_notify': True}">
+        <field name="name">Gestão de Eventos</field>
+        <field name="is_template" eval="True"/>
+        <field name="allow_billable" eval="True"/>
+        <field name="allow_timesheets" eval="True"/>
+        <field name="allow_milestones" eval="True"/>
+        <field name="allow_task_dependencies" eval="True"/>
+        <field name="color">5</field>
+        <field name="stage_id" ref="project_stage_templates"/>
+        <field name="tag_ids" eval="[(6, 0, [ref('proj_tag_eventos')])]"/>
+        <field name="type_ids" eval="[(6, 0, [ref('task_stage_aguardando'), ref('task_stage_a_fazer'), ref('task_stage_em_execucao'), ref('task_stage_aprovacao'), ref('task_stage_concluido')])]"/>
+    </record>
+    <record id="tmpl_ev_task_1" model="project.task">
+        <field name="name">Definição de Escopo, Cronograma e Orçamento do Evento</field>
+        <field name="project_id" ref="project_tmpl_gestao_eventos"/>
+        <field name="stage_id" ref="task_stage_a_fazer"/>
+        <field name="sequence">1</field>
+        <field name="allocated_hours">6.0</field>
+    </record>
+    <record id="tmpl_ev_task_2" model="project.task">
+        <field name="name">Identidade Visual, Divulgação e Gestão de Inscrições</field>
+        <field name="project_id" ref="project_tmpl_gestao_eventos"/>
+        <field name="stage_id" ref="task_stage_a_fazer"/>
+        <field name="sequence">2</field>
+        <field name="allocated_hours">12.0</field>
+    </record>
+    <record id="tmpl_ev_task_3" model="project.task">
+        <field name="name">Articulação de Fornecedores, Espaço e Logística</field>
+        <field name="project_id" ref="project_tmpl_gestao_eventos"/>
+        <field name="stage_id" ref="task_stage_aguardando"/>
+        <field name="sequence">3</field>
+        <field name="allocated_hours">10.0</field>
+    </record>
+    <record id="tmpl_ev_task_4" model="project.task">
+        <field name="name">Produção, Credenciamento e Execução no Dia do Evento</field>
+        <field name="project_id" ref="project_tmpl_gestao_eventos"/>
+        <field name="stage_id" ref="task_stage_aguardando"/>
+        <field name="sequence">4</field>
+        <field name="allocated_hours">12.0</field>
+    </record>
+    <record id="tmpl_ev_task_5" model="project.task">
+        <field name="name">Pesquisa de Satisfação e Relatório Pós-Evento</field>
+        <field name="project_id" ref="project_tmpl_gestao_eventos"/>
+        <field name="stage_id" ref="task_stage_aguardando"/>
+        <field name="sequence">5</field>
+        <field name="allocated_hours">4.0</field>
+    </record>
+
+    <!-- 5. Branding e Identidade Visual -->
+    <record id="project_tmpl_branding" model="project.project" context="{'mail_auto_subscribe_no_notify': True}">
+        <field name="name">Branding e Identidade Visual</field>
+        <field name="is_template" eval="True"/>
+        <field name="allow_billable" eval="True"/>
+        <field name="allow_timesheets" eval="True"/>
+        <field name="allow_milestones" eval="True"/>
+        <field name="allow_task_dependencies" eval="True"/>
+        <field name="color">1</field>
+        <field name="stage_id" ref="project_stage_templates"/>
+        <field name="tag_ids" eval="[(6, 0, [ref('proj_tag_branding'), ref('proj_tag_design')])]"/>
+        <field name="type_ids" eval="[(6, 0, [ref('task_stage_aguardando'), ref('task_stage_a_fazer'), ref('task_stage_em_execucao'), ref('task_stage_aprovacao'), ref('task_stage_concluido')])]"/>
+    </record>
+    <record id="tmpl_br_task_1" model="project.task">
+        <field name="name">Imersão, Briefing e Pesquisa de Posicionamento</field>
+        <field name="project_id" ref="project_tmpl_branding"/>
+        <field name="stage_id" ref="task_stage_a_fazer"/>
+        <field name="sequence">1</field>
+        <field name="allocated_hours">6.0</field>
+    </record>
+    <record id="tmpl_br_task_2" model="project.task">
+        <field name="name">Conceito Criativo e Moodboard de Referências</field>
+        <field name="project_id" ref="project_tmpl_branding"/>
+        <field name="stage_id" ref="task_stage_a_fazer"/>
+        <field name="sequence">2</field>
+        <field name="allocated_hours">6.0</field>
+    </record>
+    <record id="tmpl_br_task_3" model="project.task">
+        <field name="name">Desenvolvimento de Logotipo, Paleta e Tipografia</field>
+        <field name="project_id" ref="project_tmpl_branding"/>
+        <field name="stage_id" ref="task_stage_aguardando"/>
+        <field name="sequence">3</field>
+        <field name="allocated_hours">14.0</field>
+    </record>
+    <record id="tmpl_br_task_4" model="project.task">
+        <field name="name">Aplicações da Marca e Manual de Identidade (Brandbook)</field>
+        <field name="project_id" ref="project_tmpl_branding"/>
+        <field name="stage_id" ref="task_stage_aguardando"/>
+        <field name="sequence">4</field>
+        <field name="allocated_hours">10.0</field>
+    </record>
+    <record id="tmpl_br_task_5" model="project.task">
+        <field name="name">Apresentação, Aprovação Final e Entrega dos Arquivos</field>
+        <field name="project_id" ref="project_tmpl_branding"/>
+        <field name="stage_id" ref="task_stage_aguardando"/>
+        <field name="sequence">5</field>
+        <field name="allocated_hours">4.0</field>
+    </record>
+
+    <!-- 6. Design Gráfico Avulso -->
+    <record id="project_tmpl_design_avulso" model="project.project" context="{'mail_auto_subscribe_no_notify': True}">
+        <field name="name">Design Gráfico Avulso</field>
+        <field name="is_template" eval="True"/>
+        <field name="allow_billable" eval="True"/>
+        <field name="allow_timesheets" eval="True"/>
+        <field name="allow_milestones" eval="True"/>
+        <field name="allow_task_dependencies" eval="True"/>
+        <field name="color">3</field>
+        <field name="stage_id" ref="project_stage_templates"/>
+        <field name="tag_ids" eval="[(6, 0, [ref('proj_tag_design')])]"/>
+        <field name="type_ids" eval="[(6, 0, [ref('task_stage_aguardando'), ref('task_stage_a_fazer'), ref('task_stage_em_execucao'), ref('task_stage_aprovacao'), ref('task_stage_concluido')])]"/>
+    </record>
+    <record id="tmpl_dg_task_1" model="project.task">
+        <field name="name">Briefing da Peça e Recebimento de Insumos</field>
+        <field name="project_id" ref="project_tmpl_design_avulso"/>
+        <field name="stage_id" ref="task_stage_a_fazer"/>
+        <field name="sequence">1</field>
+        <field name="allocated_hours">1.0</field>
+    </record>
+    <record id="tmpl_dg_task_2" model="project.task">
+        <field name="name">Diagramação / Criação da Primeira Versão</field>
+        <field name="project_id" ref="project_tmpl_design_avulso"/>
+        <field name="stage_id" ref="task_stage_a_fazer"/>
+        <field name="sequence">2</field>
+        <field name="allocated_hours">4.0</field>
+    </record>
+    <record id="tmpl_dg_task_3" model="project.task">
+        <field name="name">Rodada de Ajustes e Revisão</field>
+        <field name="project_id" ref="project_tmpl_design_avulso"/>
+        <field name="stage_id" ref="task_stage_aguardando"/>
+        <field name="sequence">3</field>
+        <field name="allocated_hours">2.0</field>
+    </record>
+    <record id="tmpl_dg_task_4" model="project.task">
+        <field name="name">Aprovação Final e Exportação para Impressão / Digital</field>
+        <field name="project_id" ref="project_tmpl_design_avulso"/>
+        <field name="stage_id" ref="task_stage_aguardando"/>
+        <field name="sequence">4</field>
+        <field name="allocated_hours">1.0</field>
+    </record>
+
+    <!-- 7. Capacitação de Foto e Vídeo -->
+    <record id="project_tmpl_capacitacao_foto_video" model="project.project" context="{'mail_auto_subscribe_no_notify': True}">
+        <field name="name">Capacitação de Foto e Vídeo</field>
+        <field name="is_template" eval="True"/>
+        <field name="allow_billable" eval="True"/>
+        <field name="allow_timesheets" eval="True"/>
+        <field name="allow_milestones" eval="True"/>
+        <field name="allow_task_dependencies" eval="True"/>
+        <field name="color">9</field>
+        <field name="stage_id" ref="project_stage_templates"/>
+        <field name="tag_ids" eval="[(6, 0, [ref('proj_tag_capacitacao'), ref('proj_tag_foto_video')])]"/>
+        <field name="type_ids" eval="[(6, 0, [ref('task_stage_aguardando'), ref('task_stage_a_fazer'), ref('task_stage_em_execucao'), ref('task_stage_aprovacao'), ref('task_stage_concluido')])]"/>
+    </record>
+    <record id="tmpl_cfv_task_1" model="project.task">
+        <field name="name">Diagnóstico da Turma e Definição de Ementa</field>
+        <field name="project_id" ref="project_tmpl_capacitacao_foto_video"/>
+        <field name="stage_id" ref="task_stage_a_fazer"/>
+        <field name="sequence">1</field>
+        <field name="allocated_hours">3.0</field>
+    </record>
+    <record id="tmpl_cfv_task_2" model="project.task">
+        <field name="name">Elaboração de Material Didático, Slides e Roteiro Prático</field>
+        <field name="project_id" ref="project_tmpl_capacitacao_foto_video"/>
+        <field name="stage_id" ref="task_stage_a_fazer"/>
+        <field name="sequence">2</field>
+        <field name="allocated_hours">8.0</field>
+    </record>
+    <record id="tmpl_cfv_task_3" model="project.task">
+        <field name="name">Ministração do Workshop / Capacitação Prática</field>
+        <field name="project_id" ref="project_tmpl_capacitacao_foto_video"/>
+        <field name="stage_id" ref="task_stage_aguardando"/>
+        <field name="sequence">3</field>
+        <field name="allocated_hours">6.0</field>
+    </record>
+    <record id="tmpl_cfv_task_4" model="project.task">
+        <field name="name">Feedback, Avaliação de Aprendizado e Certificados</field>
+        <field name="project_id" ref="project_tmpl_capacitacao_foto_video"/>
+        <field name="stage_id" ref="task_stage_aguardando"/>
+        <field name="sequence">4</field>
+        <field name="allocated_hours">2.0</field>
+    </record>
+</odoo>

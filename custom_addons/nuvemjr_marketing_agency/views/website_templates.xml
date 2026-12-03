@@ -1,0 +1,310 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ===================================================================== -->
+    <!-- Cabeçalho: oculta o botão redundante "Entrar" (unificado no menu      -->
+    <!-- "Login no Portal", preservando o dropdown do usuário autenticado)     -->
+    <!-- ===================================================================== -->
+    <template id="nuvemjr_hide_header_signin_on_home" inherit_id="portal.user_sign_in" name="Nuvem Jr. Header Sign In Visibility" priority="25">
+        <xpath expr="//li" position="attributes">
+            <attribute name="t-if">False</attribute>
+        </xpath>
+    </template>
+
+    <!-- ===================================================================== -->
+    <!-- Botão CTA do Cabeçalho: Site Institucional (https://nuvemjr.com.br)  -->
+    <!-- ===================================================================== -->
+    <template id="nuvemjr_header_call_to_action" inherit_id="website.header_call_to_action" name="Nuvem Jr. Header CTA" priority="25">
+        <xpath expr="//a[hasclass('btn_cta')]" position="replace">
+            <a href="https://nuvemjr.com.br"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="oe_unremovable btn btn-primary btn_cta">Site Institucional</a>
+        </xpath>
+    </template>
+
+    <!-- ===================================================================== -->
+    <!-- Rodapé Nativo Editável no Padrão Stitch Nuvem Jr. (#4172BC)           -->
+    <!-- ===================================================================== -->
+    <template id="nuvemjr_footer_custom" inherit_id="website.footer_custom" name="Nuvem Jr. Footer" priority="25">
+        <xpath expr="//div[@id='footer']" position="replace">
+            <div id="footer" class="oe_structure oe_structure_solo text-break" t-ignore="true" t-if="not no_footer">
+                <section class="s_text_block pt48 pb24" data-snippet="s_text_block" data-name="Rodapé Nuvem Jr.">
+                    <div class="container">
+                        <div class="row gy-4 align-items-start">
+                            <!-- Logo Nuvem Jr. -->
+                            <div class="col-12 col-md-3 d-flex justify-content-center justify-content-md-start">
+                                <a href="/" class="o_footer_logo logo">
+                                    <img src="/nuvemjr_marketing_agency/static/src/img/logo_full_white.png"
+                                        alt="Nuvem Jr."
+                                        class="img-fluid"
+                                        style="max-height: 88px; width: auto;"
+                                        loading="lazy"/>
+                                </a>
+                            </div>
+
+                            <!-- Endereço -->
+                            <div class="col-12 col-md-3 text-center text-md-start">
+                                <h5 class="nuvemjr-footer-heading">Endereço</h5>
+                                <p class="small mb-0">
+                                    <t t-out="res_company.street or 'Av. Roraima, 1000 — Camobi'"/>
+                                    <br/>
+                                    <t t-out="res_company.street2 or 'Prédio 74B, sala 3409'"/>
+                                    <br/>
+                                    <t t-out="res_company.city or 'Santa Maria'"/> — <t t-out="res_company.state_id.code or 'RS'"/>
+                                </p>
+                            </div>
+
+                            <!-- Contato -->
+                            <div class="col-12 col-md-3 text-center text-md-start">
+                                <h5 class="nuvemjr-footer-heading">Contato</h5>
+                                <ul class="list-unstyled d-flex flex-column align-items-center align-items-md-start gap-2 mb-0 small">
+                                    <li>
+                                        <a t-attf-href="mailto:#{res_company.email or 'contato@nuvemjr.com.br'}"
+                                            class="d-inline-flex align-items-center gap-2">
+                                            <i class="oi oi-fw" data-icon="mail" aria-hidden="true"/>
+                                            <span t-out="res_company.email or 'contato@nuvemjr.com.br'"/>
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a t-att-href="res_company.social_linkedin or 'https://linkedin.com/company/nuvemjr'"
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            class="d-inline-flex align-items-center gap-2">
+                                            <i class="oi oi-fw" data-icon="work" aria-hidden="true"/>
+                                            <span>/company/nuvemjr</span>
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a t-att-href="res_company.social_instagram or 'https://instagram.com/nuvemjr'"
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            class="d-inline-flex align-items-center gap-2">
+                                            <i class="oi oi-fw" data-icon="photo_camera" aria-hidden="true"/>
+                                            <span>@nuvemjr</span>
+                                        </a>
+                                    </li>
+                                </ul>
+                            </div>
+
+                            <!-- Links rápidos & CNPJ -->
+                            <div class="col-12 col-md-3 d-flex flex-column align-items-center align-items-md-end justify-content-between gap-3">
+                                <nav aria-label="Links do rodapé" class="d-flex flex-wrap justify-content-center justify-content-md-end gap-3 small fw-semibold">
+                                    <a href="/">Início</a>
+                                    <a href="/web/login">Login no Portal</a>
+                                    <a href="/event">Eventos</a>
+                                    <a href="/jobs">Processo Seletivo</a>
+                                </nav>
+                                <t t-set="raw_vat" t-value="(res_company.vat or '31316267000116').strip()"/>
+                                <t t-set="fmt_vat" t-value="('%s.%s.%s/%s-%s' % (raw_vat[0:2], raw_vat[2:5], raw_vat[5:8], raw_vat[8:12], raw_vat[12:14])) if len(raw_vat) == 14 and raw_vat.isdigit() else raw_vat"/>
+                                <span class="small nuvemjr-tabular">CNPJ <t t-out="fmt_vat"/></span>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </xpath>
+    </template>
+
+    <!-- Ajusta o copyright do rodapé preservando o seletor de idioma e brand promotion -->
+    <template id="nuvemjr_footer_copyright" inherit_id="website.footer_copyright_company_name" name="Nuvem Jr. Copyright" priority="25">
+        <xpath expr="//span[hasclass('o_footer_copyright_name')]" position="replace">
+            <span class="o_footer_copyright_name small" t-ignore="true">
+                2026 - Todos os direitos reservados. Projetado por <span t-out="res_company.name"/> — UFSM
+            </span>
+        </xpath>
+    </template>
+
+    <!-- ===================================================================== -->
+    <!-- Snippet Reutilizável da Página Inicial: Landing Page Portal Nuvem Jr. -->
+    <!-- ===================================================================== -->
+    <template id="s_nuvemjr_portal_hero" name="Portal Hub Nuvem Jr.">
+        <section class="s_nuvemjr_portal_hero nuvemjr-portal-hero"
+            data-snippet="s_nuvemjr_portal_hero"
+            data-name="Portal Hub Nuvem Jr.">
+            <div class="container">
+                <!-- Hero Editorial + Guia Rápido de Acesso -->
+                <div class="row align-items-center g-4 g-lg-5">
+                    <div class="col-12 col-lg-7 d-flex flex-column align-items-start gap-4">
+                        <span class="nuvemjr-badge-pill">Portal Nuvem Jr. • UFSM</span>
+
+                        <h1 class="nuvemjr-display-title mb-0">
+                            Viva o novo. Tudo da <span class="nuvemjr-text-yellow">Nuvem Jr.</span> em um só lugar.
+                        </h1>
+
+                        <p class="nuvemjr-lead mb-0">
+                            Central digital da Empresa Júnior de Comunicação Social da UFSM: conecte-se ao Portal do Cliente para acompanhar projetos, cronogramas e faturas, ao ERP de gestão interna da equipe, aos eventos abertos e aos editais do Processo Seletivo.
+                        </p>
+
+                        <div class="d-flex flex-wrap gap-3 pt-1">
+                            <a href="/web/login" class="btn nuvemjr-btn-yellow">
+                                <i class="oi" data-icon="login" aria-hidden="true"/>
+                                <span>Login no Portal</span>
+                            </a>
+                            <a href="/event" class="btn nuvemjr-btn-outline">
+                                <i class="oi" data-icon="calendar_today" aria-hidden="true"/>
+                                <span>Eventos</span>
+                            </a>
+                            <a href="/jobs" class="btn nuvemjr-btn-outline">
+                                <i class="oi" data-icon="star" aria-hidden="true"/>
+                                <span>Processo Seletivo</span>
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="col-12 col-lg-5">
+                        <div class="nuvemjr-surface-card nuvemjr-access-summary-card p-4 p-md-5 d-flex flex-column gap-4">
+                            <div>
+                                <span class="nuvemjr-badge-pill mb-2">Acesso Unificado</span>
+                                <h2 class="h4 fw-bold text-white mb-1">Como funciona o acesso?</h2>
+                                <p class="small nuvemjr-text-muted mb-0">
+                                    Uma única entrada para clientes, parceiros externos e membros da equipe.
+                                </p>
+                            </div>
+
+                            <div class="d-flex flex-column gap-3">
+                                <div class="d-flex align-items-start gap-3">
+                                    <span class="nuvemjr-feature-icon nuvemjr-feature-icon-yellow">
+                                        <i class="oi" data-icon="folder_open" aria-hidden="true"/>
+                                    </span>
+                                    <div>
+                                        <h3 class="h6 fw-bold text-white mb-1">Clientes e Parceiros Externos</h3>
+                                        <p class="small nuvemjr-text-muted mb-0">
+                                            Consulte projetos em andamento, entregas, cronogramas, documentos e faturas no Portal do Cliente.
+                                        </p>
+                                    </div>
+                                </div>
+
+                                <div class="d-flex align-items-start gap-3">
+                                    <span class="nuvemjr-feature-icon nuvemjr-feature-icon-blue">
+                                        <i class="oi" data-icon="grid_view" aria-hidden="true"/>
+                                    </span>
+                                    <div>
+                                        <h3 class="h6 fw-bold text-white mb-1">Membros Internos (ERP)</h3>
+                                        <p class="small nuvemjr-text-muted mb-0">
+                                            Acesse o sistema completo de gestão: CRM, propostas, tarefas, apontamento de horas, RH e financeiro.
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="pt-3 border-top d-flex flex-column gap-3" style="border-color: #27272A !important;">
+                                <p class="small nuvemjr-text-muted mb-0">
+                                    O sistema direciona automaticamente sua conta após o login.
+                                </p>
+                                <a href="/web/login" class="btn nuvemjr-btn-yellow w-100">
+                                    <i class="oi" data-icon="login" aria-hidden="true"/>
+                                    <span>Acessar Login no Portal</span>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Grade de Áreas do Portal -->
+                <div class="nuvemjr-landing-sections mt-5 pt-4 pt-lg-5 border-top" style="border-color: #27272A !important;">
+                    <div class="d-flex flex-column flex-md-row align-items-md-end justify-content-between gap-2 mb-4">
+                        <div>
+                            <h2 class="h3 fw-bold text-white mb-1">Explore os módulos e iniciativas</h2>
+                            <p class="small nuvemjr-text-muted mb-0">
+                                Escolha diretamente a área que deseja acessar na plataforma da Nuvem Jr.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="row g-4 align-items-stretch">
+                        <div class="col-12 col-md-6 col-xl-3">
+                            <article class="nuvemjr-surface-card nuvemjr-landing-card h-100 p-4 d-flex flex-column justify-content-between gap-4">
+                                <div class="d-flex flex-column gap-3">
+                                    <div class="d-flex align-items-center justify-content-between gap-2">
+                                        <span class="nuvemjr-badge-pill">Clientes &amp; Externos</span>
+                                        <i class="oi nuvemjr-text-yellow" data-icon="folder_open" aria-hidden="true"/>
+                                    </div>
+                                    <div>
+                                        <h3 class="h5 fw-bold text-white mb-2">Portal do Cliente</h3>
+                                        <p class="small nuvemjr-text-muted mb-0">
+                                            Acompanhe o andamento dos projetos contratados, aprovações, cronogramas e faturas emitidas com transparência.
+                                        </p>
+                                    </div>
+                                </div>
+                                <a href="/web/login" class="btn nuvemjr-btn-outline w-100">
+                                    <span>Entrar no Portal</span>
+                                </a>
+                            </article>
+                        </div>
+
+                        <div class="col-12 col-md-6 col-xl-3">
+                            <article class="nuvemjr-surface-card nuvemjr-landing-card h-100 p-4 d-flex flex-column justify-content-between gap-4">
+                                <div class="d-flex flex-column gap-3">
+                                    <div class="d-flex align-items-center justify-content-between gap-2">
+                                        <span class="nuvemjr-badge-pill">Membros Internos</span>
+                                        <i class="oi nuvemjr-text-yellow" data-icon="grid_view" aria-hidden="true"/>
+                                    </div>
+                                    <div>
+                                        <h3 class="h5 fw-bold text-white mb-2">Sistema de Gestão (ERP)</h3>
+                                        <p class="small nuvemjr-text-muted mb-0">
+                                            Ambiente interno da diretoria e assessores para gerir vendas, projetos, timesheets, Gente &amp; Gestão e DRE.
+                                        </p>
+                                    </div>
+                                </div>
+                                <a href="/web/login" class="btn nuvemjr-btn-outline w-100">
+                                    <span>Entrar no ERP</span>
+                                </a>
+                            </article>
+                        </div>
+
+                        <div class="col-12 col-md-6 col-xl-3">
+                            <article class="nuvemjr-surface-card nuvemjr-landing-card h-100 p-4 d-flex flex-column justify-content-between gap-4">
+                                <div class="d-flex flex-column gap-3">
+                                    <div class="d-flex align-items-center justify-content-between gap-2">
+                                        <span class="nuvemjr-badge-pill">Comunidade UFSM</span>
+                                        <i class="oi nuvemjr-text-yellow" data-icon="calendar_today" aria-hidden="true"/>
+                                    </div>
+                                    <div>
+                                        <h3 class="h5 fw-bold text-white mb-2">Eventos Ativos</h3>
+                                        <p class="small nuvemjr-text-muted mb-0">
+                                            Participe de oficinas, palestras e imersões promovidas pela Nuvem Jr., com inscrições online e certificado.
+                                        </p>
+                                    </div>
+                                </div>
+                                <a href="/event" class="btn nuvemjr-btn-outline w-100">
+                                    <span>Ver Eventos</span>
+                                </a>
+                            </article>
+                        </div>
+
+                        <div class="col-12 col-md-6 col-xl-3">
+                            <article class="nuvemjr-surface-card nuvemjr-landing-card h-100 p-4 d-flex flex-column justify-content-between gap-4">
+                                <div class="d-flex flex-column gap-3">
+                                    <div class="d-flex align-items-center justify-content-between gap-2">
+                                        <span class="nuvemjr-badge-pill nuvemjr-badge-pink">Carreiras &amp; Editais</span>
+                                        <i class="oi nuvemjr-text-pink" data-icon="star" aria-hidden="true"/>
+                                    </div>
+                                    <div>
+                                        <h3 class="h5 fw-bold text-white mb-2">Processo Seletivo</h3>
+                                        <p class="small nuvemjr-text-muted mb-0">
+                                            Conheça as frentes abertas da EJ, confira os requisitos dos editais e envie sua candidatura pela plataforma.
+                                        </p>
+                                    </div>
+                                </div>
+                                <a href="/jobs" class="btn nuvemjr-btn-outline w-100">
+                                    <span>Ver Vagas Abertas</span>
+                                </a>
+                            </article>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </template>
+
+    <!-- Registra o snippet na biblioteca de blocos do Website Builder -->
+    <template id="nuvemjr_snippets" inherit_id="website.snippets" name="Nuvem Jr. Snippets">
+        <xpath expr="//snippets[@id='snippet_structure']/t[@t-snippet='website.s_banner']" position="before">
+            <t t-snippet="nuvemjr_marketing_agency.s_nuvemjr_portal_hero"
+                string="Portal Hub Nuvem Jr."
+                group="intro">
+                <keywords>portal, login, erp, projetos, eventos, processo seletivo, nuvem jr, hero</keywords>
+            </t>
+        </xpath>
+    </template>
+</odoo>

@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ===================================================================== -->
+    <!-- Hero + Grid 3 Colunas + Estado Vazio do Processo Seletivo (/jobs)     -->
+    <!-- ===================================================================== -->
+    <template id="nuvemjr_jobs_index" inherit_id="website_hr_recruitment.index" name="Nuvem Jr. Processo Seletivo" priority="25">
+        <xpath expr="//section[hasclass('o_wevent_index_topbar_filters')]" position="before">
+            <section class="nuvemjr-section-hero">
+                <h1 class="mb-3">
+                    Processos Seletivos <span class="nuvemjr-text-pink">abertos</span>
+                </h1>
+                <p class="mb-0">
+                    Faça parte da Empresa Júnior de Comunicação da UFSM. Escolha uma das frentes com edital aberto abaixo e envie sua inscrição.
+                </p>
+            </section>
+        </xpath>
+
+        <xpath expr="//section[hasclass('o_wevent_index_topbar_filters')]//h1" position="replace">
+            <h2 class="mb-0 h5 text-white fw-semibold">Frentes abertas</h2>
+        </xpath>
+
+        <xpath expr="//div[@id='jobs_grid']/div[hasclass('row')]" position="attributes">
+            <attribute name="class">row g-4 align-items-stretch</attribute>
+        </xpath>
+
+        <xpath expr="//div[@t-foreach='jobs']" position="attributes">
+            <attribute name="class">col-12 col-md-6 col-lg-4</attribute>
+        </xpath>
+
+        <xpath expr="//t[@t-if='not jobs']/div[hasclass('col')]" position="replace">
+            <div class="col-12">
+                <div t-if="search" class="alert alert-warning text-center" role="alert">
+                    Nenhum resultado encontrado para "<strong t-out="search"/>".
+                </div>
+                <div class="nuvemjr-surface-card p-4 p-md-5 text-center my-3">
+                    <span class="nuvemjr-badge-pill nuvemjr-badge-pink mb-3">Processo Seletivo</span>
+                    <h3 class="h4 fw-bold text-white mb-2">Nenhum processo seletivo aberto no momento</h3>
+                    <p class="nuvemjr-text-muted mb-3">
+                        Quando um novo edital for publicado pela Nuvem Jr., as frentes e vagas abertas aparecerão aqui para inscrição.
+                    </p>
+                    <p class="small nuvemjr-text-muted mb-0" groups="hr_recruitment.group_hr_recruitment_manager">
+                        Gestor de Recrutamento: crie ou publique cargos pelo menu <strong>+ Novo</strong> no canto superior direito ou no módulo Recrutamento.
+                    </p>
+                </div>
+            </div>
+        </xpath>
+    </template>
+
+    <!-- ===================================================================== -->
+    <!-- Card de Vaga / Frente no Padrão Stitch (Fluxo real para hr.applicant) -->
+    <!-- ===================================================================== -->
+    <template id="nuvemjr_job_card" inherit_id="website_hr_recruitment.job_card" name="Nuvem Jr. Job Card" priority="25">
+        <xpath expr="//div[hasclass('card')]" position="replace">
+            <article class="nuvemjr-job-card card h-100 position-relative d-flex flex-column justify-content-between"
+                t-att-data-publish="job.website_published and 'on' or 'off'">
+                <t t-if="not job.website_published" t-call="website.unpublished_badge" badge_offset="'4'"/>
+
+                <div class="card-body p-4 d-flex flex-column justify-content-between gap-4">
+                    <!-- Cabeçalho + Descrição -->
+                    <div class="d-flex flex-column gap-2">
+                        <div class="d-flex align-items-center justify-content-between gap-2 flex-wrap">
+                            <span t-if="job.department_id" class="nuvemjr-badge-pill">
+                                <span t-field="job.department_id.name"/>
+                            </span>
+                            <span t-else="" class="nuvemjr-badge-pill">Edital aberto</span>
+
+                            <span t-if="job.publish_on" class="nuvemjr-badge-pill nuvemjr-badge-pink">Agendado</span>
+                            <span t-else="" class="small fw-semibold nuvemjr-text-muted">Aberto</span>
+                        </div>
+
+                        <h2 class="h5 fw-bold text-white mb-0 mt-1">
+                            <a t-attf-href="/jobs/#{slug(job)}"
+                                class="text-decoration-none text-white"
+                                draggable="false">
+                                <span t-field="job.name"/>
+                            </a>
+                        </h2>
+
+                        <t t-set="job_desc_edition_placeholder">Descreva os requisitos e atividades desta frente...</t>
+                        <div class="o_job_card_description oe_empty small nuvemjr-text-muted mb-0"
+                            t-field="job.description"
+                            t-att-data-editor-message="job_desc_edition_placeholder"/>
+                    </div>
+
+                    <!-- Metadados + Ações -->
+                    <div class="d-flex flex-column gap-3">
+                        <div class="nuvemjr-card-meta d-flex flex-column gap-2">
+                            <div t-if="job.no_of_recruitment &gt;= 1" class="d-flex align-items-center gap-2">
+                                <i class="oi nuvemjr-text-pink" data-icon="schedule" aria-hidden="true"/>
+                                <span class="nuvemjr-tabular">
+                                    <t t-out="job.no_of_recruitment"/>
+                                    <t t-if="job.no_of_recruitment == 1"> vaga aberta</t>
+                                    <t t-else=""> vagas abertas</t>
+                                </span>
+                            </div>
+                            <div class="d-flex align-items-center gap-2">
+                                <i class="oi nuvemjr-text-pink" data-icon="school" aria-hidden="true"/>
+                                <t t-set="remote_label" t-valuef="Estudantes UFSM"/>
+                                <span t-field="job.address_id"
+                                    t-options='{"widget": "contact", "fields": ["city"], "no_tag_br": True, "null_text": remote_label}'/>
+                            </div>
+                            <div t-if="job.employee_type_id" class="d-flex align-items-center gap-2">
+                                <i class="oi nuvemjr-text-pink" data-icon="work" aria-hidden="true"/>
+                                <span t-field="job.employee_type_id"/>
+                            </div>
+                        </div>
+
+                        <div class="d-flex flex-column gap-2">
+                            <a role="button"
+                                t-attf-href="/jobs/apply/#{slug(job)}"
+                                class="btn nuvemjr-btn-yellow w-100">
+                                <i class="oi" data-icon="edit_square" aria-hidden="true"/>
+                                <span>Inscrever-se</span>
+                            </a>
+                            <a t-attf-href="/jobs/#{slug(job)}"
+                                class="small text-center nuvemjr-text-muted text-decoration-none">
+                                Ver detalhes da frente
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </article>
+        </xpath>
+    </template>
+</odoo>

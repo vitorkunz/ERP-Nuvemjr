@@ -1,0 +1,222 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!-- Condições de Pagamento -->
+    <record id="payment_term_50_50" model="account.payment.term">
+        <field name="name">50% Entrada + 50% na Entrega</field>
+        <field name="note">50% na assinatura do contrato e 50% na entrega final do projeto.</field>
+        <field name="line_ids" eval="[
+            (5, 0, 0),
+            (0, 0, {'value': 'percent', 'value_amount': 50.0, 'delay_type': 'days_after', 'nb_days': 0}),
+            (0, 0, {'value': 'percent', 'value_amount': 50.0, 'delay_type': 'days_after', 'nb_days': 30})
+        ]"/>
+    </record>
+    <record id="payment_term_3x" model="account.payment.term">
+        <field name="name">3x Parcelas (30/60/90 dias)</field>
+        <field name="note">Parcelamento em 3 vezes com vencimentos em 30, 60 e 90 dias.</field>
+        <field name="line_ids" eval="[
+            (5, 0, 0),
+            (0, 0, {'value': 'percent', 'value_amount': 33.34, 'delay_type': 'days_after', 'nb_days': 30}),
+            (0, 0, {'value': 'percent', 'value_amount': 33.33, 'delay_type': 'days_after', 'nb_days': 60}),
+            (0, 0, {'value': 'percent', 'value_amount': 33.33, 'delay_type': 'days_after', 'nb_days': 90})
+        ]"/>
+    </record>
+    <record id="payment_term_retainer_10d" model="account.payment.term">
+        <field name="name">Mensalidade Retainer (10 dias)</field>
+        <field name="note">Faturamento mensal recorrente com vencimento em 10 dias.</field>
+        <field name="line_ids" eval="[
+            (5, 0, 0),
+            (0, 0, {'value': 'percent', 'value_amount': 100.0, 'delay_type': 'days_after', 'nb_days': 10})
+        ]"/>
+    </record>
+
+    <!-- Categorias de Serviço -->
+    <record id="product_categ_nuvemjr" model="product.category">
+        <field name="name">Serviços Nuvem Jr.</field>
+    </record>
+    <record id="product_categ_projetos" model="product.category">
+        <field name="name">Projetos (Escopo Fechado)</field>
+        <field name="parent_id" ref="product_categ_nuvemjr"/>
+    </record>
+    <record id="product_categ_retainers" model="product.category">
+        <field name="name">Retainers Mensais</field>
+        <field name="parent_id" ref="product_categ_nuvemjr"/>
+    </record>
+    <record id="product_categ_avulso" model="product.category">
+        <field name="name">Demandas Avulsas / Horas</field>
+        <field name="parent_id" ref="product_categ_nuvemjr"/>
+    </record>
+    <record id="product_categ_capacitacoes" model="product.category">
+        <field name="name">Capacitações &amp; Eventos</field>
+        <field name="parent_id" ref="product_categ_nuvemjr"/>
+    </record>
+
+    <!-- ===================================================================== -->
+    <!-- CATÁLOGO DE SERVIÇOS (ALINHADO AOS 7 TEMPLATES DE PROJETO)            -->
+    <!-- ===================================================================== -->
+
+    <!-- 1. Gestão de Redes Sociais -->
+    <record id="product_prod_redes_sociais" model="product.product">
+        <field name="name">Gestão de Redes Sociais (Mensal)</field>
+        <field name="default_code">NJR-SOCIAL</field>
+        <field name="type">service</field>
+        <field name="categ_id" ref="product_categ_retainers"/>
+        <field name="list_price">1200.0</field>
+        <field name="service_type">manual</field>
+        <field name="invoice_policy">order</field>
+        <field name="service_tracking">project_only</field>
+        <field name="project_template_id" ref="project_tmpl_redes_sociais"/>
+        <field name="description_sale">Planejamento editorial, produção de artes/copy, agendamento e relatório mensal de performance.</field>
+    </record>
+
+    <!-- 2. Gestão de Tráfego Pago -->
+    <record id="product_prod_trafego_pago" model="product.product">
+        <field name="name">Gestão de Tráfego Pago (Mensal)</field>
+        <field name="default_code">NJR-ADS</field>
+        <field name="type">service</field>
+        <field name="categ_id" ref="product_categ_retainers"/>
+        <field name="list_price">1000.0</field>
+        <field name="service_type">manual</field>
+        <field name="invoice_policy">order</field>
+        <field name="service_tracking">project_only</field>
+        <field name="project_template_id" ref="project_tmpl_trafego_pago"/>
+        <field name="description_sale">Estruturação, otimização contínua e relatório mensal de campanhas em Meta Ads e Google Ads.</field>
+    </record>
+
+    <!-- 3. Cobertura Real Time -->
+    <record id="product_prod_cobertura_realtime" model="product.product">
+        <field name="name">Cobertura Real Time</field>
+        <field name="default_code">NJR-REALTIME</field>
+        <field name="type">service</field>
+        <field name="categ_id" ref="product_categ_projetos"/>
+        <field name="list_price">950.0</field>
+        <field name="service_type">manual</field>
+        <field name="invoice_policy">order</field>
+        <field name="service_tracking">project_only</field>
+        <field name="project_template_id" ref="project_tmpl_cobertura_realtime"/>
+        <field name="description_sale">Captação e publicação em tempo real durante eventos ou ativações, com entrega de banco de mídias.</field>
+    </record>
+
+    <!-- 4. Gestão de Eventos -->
+    <record id="product_prod_gestao_eventos" model="product.product">
+        <field name="name">Gestão de Eventos</field>
+        <field name="default_code">NJR-EVENTO</field>
+        <field name="type">service</field>
+        <field name="categ_id" ref="product_categ_capacitacoes"/>
+        <field name="list_price">2800.0</field>
+        <field name="service_type">manual</field>
+        <field name="invoice_policy">order</field>
+        <field name="service_tracking">project_only</field>
+        <field name="project_template_id" ref="project_tmpl_gestao_eventos"/>
+        <field name="description_sale">Planejamento completo, divulgação, gestão de fornecedores, produção no dia e relatório pós-evento.</field>
+    </record>
+
+    <!-- 5. Branding e Identidade Visual -->
+    <record id="product_prod_branding" model="product.product">
+        <field name="name">Branding e Identidade Visual</field>
+        <field name="default_code">NJR-BRAND</field>
+        <field name="type">service</field>
+        <field name="categ_id" ref="product_categ_projetos"/>
+        <field name="list_price">2400.0</field>
+        <field name="service_type">manual</field>
+        <field name="invoice_policy">order</field>
+        <field name="service_tracking">project_only</field>
+        <field name="project_template_id" ref="project_tmpl_branding"/>
+        <field name="description_sale">Imersão estratégica, conceito visual, logotipo, paleta de cores, tipografia, aplicações e brandbook.</field>
+    </record>
+
+    <!-- 6. Design Gráfico Avulso (por hora / timesheet) -->
+    <record id="product_prod_design_avulso" model="product.product">
+        <field name="name">Design Gráfico Avulso</field>
+        <field name="default_code">NJR-DESIGN</field>
+        <field name="type">service</field>
+        <field name="categ_id" ref="product_categ_avulso"/>
+        <field name="uom_id" ref="uom.product_uom_hour"/>
+        <field name="list_price">85.0</field>
+        <field name="service_type">timesheet</field>
+        <field name="invoice_policy">delivery</field>
+        <field name="service_tracking">project_only</field>
+        <field name="project_template_id" ref="project_tmpl_design_avulso"/>
+        <field name="description_sale">Criação de peças gráficas sob demanda (faturamento por hora apontada ou pacote de horas).</field>
+    </record>
+
+    <!-- 7. Capacitação de Foto e Vídeo -->
+    <record id="product_prod_capacitacao_foto_video" model="product.product">
+        <field name="name">Capacitação de Foto e Vídeo</field>
+        <field name="default_code">NJR-CAPFV</field>
+        <field name="type">service</field>
+        <field name="categ_id" ref="product_categ_capacitacoes"/>
+        <field name="list_price">1600.0</field>
+        <field name="service_type">manual</field>
+        <field name="invoice_policy">order</field>
+        <field name="service_tracking">project_only</field>
+        <field name="project_template_id" ref="project_tmpl_capacitacao_foto_video"/>
+        <field name="description_sale">Workshop prático de fotografia, enquadramento, iluminação e vídeo mobile para equipes e negócios.</field>
+    </record>
+
+    <!-- ===================================================================== -->
+    <!-- TEMPLATES DE PROPOSTA / ORÇAMENTO (sale.order.template)               -->
+    <!-- ===================================================================== -->
+
+    <record id="sale_tmpl_redes_sociais" model="sale.order.template">
+        <field name="name">Proposta — Gestão de Redes Sociais (Retainer)</field>
+        <field name="number_of_days">15</field>
+        <field name="note"><![CDATA[<p><strong>Escopo — Gestão de Redes Sociais</strong></p><ul><li>Onboarding e diagnóstico inicial do perfil</li><li>Calendário editorial mensal estratégico</li><li>Produção de artes, reels e copywriting</li><li>Agendamento e acompanhamento de métricas mensais</li></ul><p><em>Prazo contratual mínimo sugerido: 3 meses. Verba de mídia paga não inclusa.</em></p>]]></field>
+        <field name="sale_order_template_line_ids" eval="[
+            (0, 0, {'product_id': ref('product_prod_redes_sociais'), 'product_uom_qty': 1.0, 'sequence': 10})
+        ]"/>
+    </record>
+
+    <record id="sale_tmpl_trafego_pago" model="sale.order.template">
+        <field name="name">Proposta — Gestão de Tráfego Pago (Retainer)</field>
+        <field name="number_of_days">15</field>
+        <field name="note"><![CDATA[<p><strong>Escopo — Gestão de Tráfego Pago</strong></p><ul><li>Auditoria de contas de anúncio, Pixel e Tag Manager</li><li>Estruturação de campanhas (Meta Ads e/ou Google Ads)</li><li>Monitoramento semanal e otimização de orçamento</li><li>Relatório mensal de performance (ROAS, CPL, CPA)</li></ul><p><em>Investimento em mídia pago diretamente pelo cliente nas plataformas.</em></p>]]></field>
+        <field name="sale_order_template_line_ids" eval="[
+            (0, 0, {'product_id': ref('product_prod_trafego_pago'), 'product_uom_qty': 1.0, 'sequence': 10})
+        ]"/>
+    </record>
+
+    <record id="sale_tmpl_cobertura_realtime" model="sale.order.template">
+        <field name="name">Proposta — Cobertura Real Time</field>
+        <field name="number_of_days">15</field>
+        <field name="note"><![CDATA[<p><strong>Escopo — Cobertura Real Time</strong></p><ul><li>Briefing prévio e roteiro de momentos-chave</li><li>Captação e publicação em tempo real durante o evento</li><li>Entrega de banco de mídias editado pós-evento</li></ul>]]></field>
+        <field name="sale_order_template_line_ids" eval="[
+            (0, 0, {'product_id': ref('product_prod_cobertura_realtime'), 'product_uom_qty': 1.0, 'sequence': 10})
+        ]"/>
+    </record>
+
+    <record id="sale_tmpl_gestao_eventos" model="sale.order.template">
+        <field name="name">Proposta — Gestão de Eventos</field>
+        <field name="number_of_days">20</field>
+        <field name="note"><![CDATA[<p><strong>Escopo — Gestão de Eventos</strong></p><ul><li>Planejamento estratégico, cronograma e orçamento</li><li>Identidade visual, divulgação e gestão de inscrições</li><li>Coordenação de fornecedores e produção no dia</li><li>Pesquisa de satisfação e relatório final</li></ul>]]></field>
+        <field name="sale_order_template_line_ids" eval="[
+            (0, 0, {'product_id': ref('product_prod_gestao_eventos'), 'product_uom_qty': 1.0, 'sequence': 10})
+        ]"/>
+    </record>
+
+    <record id="sale_tmpl_branding" model="sale.order.template">
+        <field name="name">Proposta — Branding e Identidade Visual</field>
+        <field name="number_of_days">20</field>
+        <field name="note"><![CDATA[<p><strong>Escopo — Branding e Identidade Visual</strong></p><ul><li>Imersão, pesquisa de mercado e posicionamento</li><li>Conceito criativo e moodboard</li><li>Logotipo principal, variações, paleta e tipografia</li><li>Manual da Marca (Brandbook) e arquivos editáveis</li></ul><p><em>Condição padrão: 50% na assinatura + 50% na entrega final. Inclui até 2 rodadas de ajustes.</em></p>]]></field>
+        <field name="sale_order_template_line_ids" eval="[
+            (0, 0, {'product_id': ref('product_prod_branding'), 'product_uom_qty': 1.0, 'sequence': 10})
+        ]"/>
+    </record>
+
+    <record id="sale_tmpl_design_avulso" model="sale.order.template">
+        <field name="name">Proposta — Design Gráfico Avulso (Pacote 10h)</field>
+        <field name="number_of_days">15</field>
+        <field name="note"><![CDATA[<p><strong>Escopo — Design Gráfico Avulso</strong></p><ul><li>Criação de peças gráficas digitais ou impressas sob demanda</li><li>Apontamento transparente de horas por demanda</li><li>Até 2 rodadas de revisão por peça</li></ul>]]></field>
+        <field name="sale_order_template_line_ids" eval="[
+            (0, 0, {'product_id': ref('product_prod_design_avulso'), 'product_uom_qty': 10.0, 'sequence': 10})
+        ]"/>
+    </record>
+
+    <record id="sale_tmpl_capacitacao_foto_video" model="sale.order.template">
+        <field name="name">Proposta — Capacitação de Foto e Vídeo</field>
+        <field name="number_of_days">15</field>
+        <field name="note"><![CDATA[<p><strong>Escopo — Capacitação de Foto e Vídeo</strong></p><ul><li>Diagnóstico prévio da equipe participante</li><li>Workshop teórico-prático com apostila e exercícios</li><li>Avaliação final e emissão de certificados</li></ul>]]></field>
+        <field name="sale_order_template_line_ids" eval="[
+            (0, 0, {'product_id': ref('product_prod_capacitacao_foto_video'), 'product_uom_qty': 1.0, 'sequence': 10})
+        ]"/>
+    </record>
+</odoo>

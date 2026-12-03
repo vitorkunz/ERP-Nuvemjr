@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!-- Tags de Contrato -->
+    <record id="contract_tag_retainer" model="contract.tag">
+        <field name="name">Retainer Mensal</field>
+    </record>
+    <record id="contract_tag_social" model="contract.tag">
+        <field name="name">Social Media</field>
+    </record>
+    <record id="contract_tag_ads" model="contract.tag">
+        <field name="name">Tráfego Pago</field>
+    </record>
+
+    <!-- Template de Contrato 1: Gestão de Redes Sociais -->
+    <record id="contract_tmpl_redes_sociais" model="contract.template">
+        <field name="name">Contrato Mensal — Gestão de Redes Sociais</field>
+        <field name="contract_type">sale</field>
+        <field name="line_recurrence" eval="False"/>
+        <field name="recurring_rule_type">monthly</field>
+        <field name="recurring_interval">1</field>
+        <field name="recurring_invoicing_type">pre-paid</field>
+        <field name="contract_line_ids" eval="[
+            (0, 0, {
+                'product_id': ref('product_prod_redes_sociais'),
+                'name': 'Gestão Mensal de Redes Sociais (#START# a #END#)',
+                'quantity': 1.0,
+                'automatic_price': True,
+                'uom_id': ref('uom.product_uom_unit'),
+            })
+        ]"/>
+    </record>
+
+    <!-- Template de Contrato 2: Gestão de Tráfego Pago -->
+    <record id="contract_tmpl_trafego_pago" model="contract.template">
+        <field name="name">Contrato Mensal — Gestão de Tráfego Pago</field>
+        <field name="contract_type">sale</field>
+        <field name="line_recurrence" eval="False"/>
+        <field name="recurring_rule_type">monthly</field>
+        <field name="recurring_interval">1</field>
+        <field name="recurring_invoicing_type">pre-paid</field>
+        <field name="contract_line_ids" eval="[
+            (0, 0, {
+                'product_id': ref('product_prod_trafego_pago'),
+                'name': 'Gestão Mensal de Tráfego Pago (#START# a #END#)',
+                'quantity': 1.0,
+                'automatic_price': True,
+                'uom_id': ref('uom.product_uom_unit'),
+            })
+        ]"/>
+    </record>
+</odoo>

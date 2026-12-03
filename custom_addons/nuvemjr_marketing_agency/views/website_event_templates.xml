@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ===================================================================== -->
+    <!-- Hero + Barra de Filtros de Eventos Ativos (/event)                    -->
+    <!-- ===================================================================== -->
+    <template id="nuvemjr_event_index_topbar" inherit_id="website_event.index_topbar" name="Nuvem Jr. Events Hero &amp; Topbar" priority="25">
+        <xpath expr="//section[hasclass('o_wevent_index_topbar_filters')]" position="before">
+            <section class="nuvemjr-section-hero">
+                <h1 class="mb-3">
+                    Eventos <span class="nuvemjr-text-yellow">ativos</span> da Nuvem Jr.
+                </h1>
+                <p class="mb-0">
+                    Confira oficinas, workshops e encontros abertos na UFSM. Garanta sua vaga com emissão de certificado de horas complementares.
+                </p>
+            </section>
+        </xpath>
+
+        <xpath expr="//section[hasclass('o_wevent_index_topbar_filters')]/div[1]/h1" position="replace">
+            <h2 class="mb-0 h5 text-white fw-semibold">Agenda de Eventos</h2>
+        </xpath>
+    </template>
+
+    <!-- ===================================================================== -->
+    <!-- Grid 3 Colunas e Estado Vazio no Tema Escuro (/event)                 -->
+    <!-- ===================================================================== -->
+    <template id="nuvemjr_events_list" inherit_id="website_event.events_list" name="Nuvem Jr. Events Grid" priority="25">
+        <xpath expr="//t[@t-if='opt_events_list_columns']" position="attributes">
+            <attribute name="t-value">opt_index_sidebar and 'col-md-6' or 'col-12 col-md-6 col-lg-4'</attribute>
+        </xpath>
+
+        <xpath expr="//div[@t-if='not event_ids']" position="replace">
+            <div t-if="not event_ids" class="col-12">
+                <div class="nuvemjr-surface-card p-4 p-md-5 text-center my-3">
+                    <span class="nuvemjr-badge-pill mb-3">Agenda aberta</span>
+                    <h3 class="h4 fw-bold text-white mb-2">Nenhum evento ativo no momento</h3>
+                    <p t-if="searches['search']" class="nuvemjr-text-muted mb-3">
+                        Não encontramos eventos para "<strong class="text-white" t-out="searches['search']"/>".
+                    </p>
+                    <p t-elif="searches['tags']" class="nuvemjr-text-muted mb-3">
+                        Nenhum evento corresponde aos filtros selecionados.
+                    </p>
+                    <p t-else="" class="nuvemjr-text-muted mb-3">
+                        Assim que novas oficinas, workshops ou encontros da Nuvem Jr. forem publicados, eles aparecerão aqui para inscrição.
+                    </p>
+                    <div class="o_not_editable mt-4" groups="event.group_event_user">
+                        <a class="btn nuvemjr-btn-yellow" target="_blank" href="/odoo/action-event.action_event_view?view_type=form">
+                            <i class="oi" data-icon="add" aria-hidden="true"/>
+                            <span>Criar Evento</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </xpath>
+    </template>
+
+    <!-- ===================================================================== -->
+    <!-- Card de Evento no Padrão Stitch (Preserva link e fluxo nativo Odoo)   -->
+    <!-- ===================================================================== -->
+    <template id="nuvemjr_event_card" inherit_id="website_event.event_card" name="Nuvem Jr. Event Card" priority="25">
+        <xpath expr="//article" position="replace">
+            <article class="nuvemjr-event-card card h-100 d-flex flex-column justify-content-between position-relative">
+                <div class="card-body p-4 d-flex flex-column justify-content-between gap-4">
+                    <!-- Cabeçalho do Card: Status + Vagas + Título + Subtítulo -->
+                    <div class="d-flex flex-column gap-2">
+                        <div class="d-flex align-items-center justify-content-between gap-2 flex-wrap">
+                            <t t-if="event.kanban_state == 'cancel'">
+                                <span class="nuvemjr-badge-pill nuvemjr-badge-muted">Cancelado</span>
+                            </t>
+                            <t t-elif="event.event_registrations_sold_out">
+                                <span class="nuvemjr-badge-pill nuvemjr-badge-pink">Esgotado</span>
+                            </t>
+                            <t t-elif="not event.event_registrations_started">
+                                <span class="nuvemjr-badge-pill nuvemjr-badge-muted">Em breve</span>
+                            </t>
+                            <t t-elif="event.seats_limited and event.seats_max and event.seats_available &lt;= 5">
+                                <span class="nuvemjr-badge-pill nuvemjr-badge-pink">Últimas vagas</span>
+                            </t>
+                            <t t-else="">
+                                <span class="nuvemjr-badge-pill">Inscrições abertas</span>
+                            </t>
+
+                            <span t-if="event.seats_limited and event.seats_max"
+                                class="small fw-semibold nuvemjr-text-muted nuvemjr-tabular">
+                                <t t-out="max(event.seats_available, 0)"/> vagas
+                            </span>
+                        </div>
+
+                        <div t-if="opt_events_list_columns and event_tag_ids" class="d-flex flex-wrap gap-1 small mt-1">
+                            <t t-foreach="event_tag_ids" t-as="tag">
+                                <span t-if="tag.color" t-attf-class="badge #{'o_color_%s' % tag.color}">
+                                    <t t-out="tag.name"/>
+                                </span>
+                            </t>
+                        </div>
+
+                        <h2 class="h5 fw-bold text-white mb-0 mt-1">
+                            <span t-field="event.name"/>
+                        </h2>
+
+                        <p t-if="event.subtitle" class="small nuvemjr-text-muted mb-0">
+                            <span t-field="event.subtitle"/>
+                        </p>
+                    </div>
+
+                    <!-- Metadados (Data/Hora + Local) + CTA -->
+                    <div class="d-flex flex-column gap-3">
+                        <div class="nuvemjr-card-meta d-flex flex-column gap-2">
+                            <div class="d-flex align-items-center gap-2">
+                                <i class="oi nuvemjr-text-yellow" data-icon="calendar_today" aria-hidden="true"/>
+                                <span class="nuvemjr-tabular"
+                                    t-out="event.date_begin"
+                                    t-options="{'widget': 'datetime', 'tz_name': event.date_tz, 'format': 'dd/MM/yyyy • HH:mm'}"/>
+                            </div>
+                            <div class="d-flex align-items-center gap-2">
+                                <i t-if="event.address_id" class="oi nuvemjr-text-yellow" data-icon="location_on" aria-hidden="true"/>
+                                <i t-else="" class="oi nuvemjr-text-yellow" data-icon="videocam" aria-hidden="true"/>
+                                <span class="o_not_editable"
+                                    t-out="event.address_id"
+                                    t-options="{'widget': 'contact', 'fields': ['name', 'city'], 'null_text': 'Online ao vivo', 'no_marker': 'true', 'no_tag_br': 'true', 'with_microdata': False}"/>
+                            </div>
+                        </div>
+
+                        <span t-if="event.is_participating" class="btn nuvemjr-btn-outline w-100">
+                            <i class="oi nuvemjr-text-yellow" data-icon="check" aria-hidden="true"/>
+                            <span>Inscrito</span>
+                        </span>
+                        <span t-elif="event.event_registrations_open" class="btn nuvemjr-btn-yellow w-100">
+                            <i class="oi" data-icon="check_circle" aria-hidden="true"/>
+                            <span>Inscrever-se</span>
+                        </span>
+                        <span t-else="" class="btn nuvemjr-btn-outline w-100">
+                            <i class="oi" data-icon="info" aria-hidden="true"/>
+                            <span>Ver detalhes</span>
+                        </span>
+                    </div>
+                </div>
+            </article>
+        </xpath>
+    </template>
+</odoo>
