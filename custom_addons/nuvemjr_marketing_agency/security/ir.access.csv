@@ -1,0 +1,104 @@
+id,name,model_id,group_id/id,operation,domain
+access_nuvemjr_conselheiro_crm_lead,Nuvem Jr. Conselheiro Read crm.lead,crm.lead,nuvemjr_marketing_agency.group_nuvemjr_conselheiro,r,
+access_nuvemjr_conselheiro_crm_tag,Nuvem Jr. Conselheiro Read crm.tag,crm.tag,nuvemjr_marketing_agency.group_nuvemjr_conselheiro,r,
+access_nuvemjr_conselheiro_crm_recurring_plan,Nuvem Jr. Conselheiro Read crm.recurring.plan,crm.recurring.plan,nuvemjr_marketing_agency.group_nuvemjr_conselheiro,r,
+access_nuvemjr_conselheiro_crm_activity_report,Nuvem Jr. Conselheiro Read crm.activity.report,crm.activity.report,nuvemjr_marketing_agency.group_nuvemjr_conselheiro,r,
+access_nuvemjr_conselheiro_crm_scoring_freq,Nuvem Jr. Conselheiro Read crm.lead.scoring.frequency,crm.lead.scoring.frequency,nuvemjr_marketing_agency.group_nuvemjr_conselheiro,r,
+access_nuvemjr_conselheiro_crm_scoring_freq_field,Nuvem Jr. Conselheiro Read crm.lead.scoring.frequency.field,crm.lead.scoring.frequency.field,nuvemjr_marketing_agency.group_nuvemjr_conselheiro,r,
+access_nuvemjr_conselheiro_sale_order,Nuvem Jr. Conselheiro Read sale.order,sale.order,nuvemjr_marketing_agency.group_nuvemjr_conselheiro,r,
+access_nuvemjr_conselheiro_sale_order_line,Nuvem Jr. Conselheiro Read sale.order.line,sale.order.line,nuvemjr_marketing_agency.group_nuvemjr_conselheiro,r,
+access_nuvemjr_conselheiro_sale_order_template,Nuvem Jr. Conselheiro Read sale.order.template,sale.order.template,nuvemjr_marketing_agency.group_nuvemjr_conselheiro,r,
+access_nuvemjr_conselheiro_sale_order_template_line,Nuvem Jr. Conselheiro Read sale.order.template.line,sale.order.template.line,nuvemjr_marketing_agency.group_nuvemjr_conselheiro,r,
+access_nuvemjr_conselheiro_sale_report,Nuvem Jr. Conselheiro Read sale.report,sale.report,nuvemjr_marketing_agency.group_nuvemjr_conselheiro,r,
+access_nuvemjr_conselheiro_project_project,Nuvem Jr. Conselheiro Read project.project,project.project,nuvemjr_marketing_agency.group_nuvemjr_conselheiro,r,
+access_nuvemjr_conselheiro_project_task,Nuvem Jr. Conselheiro Read project.task,project.task,nuvemjr_marketing_agency.group_nuvemjr_conselheiro,r,
+access_nuvemjr_conselheiro_project_milestone,Nuvem Jr. Conselheiro Read project.milestone,project.milestone,nuvemjr_marketing_agency.group_nuvemjr_conselheiro,r,
+access_nuvemjr_conselheiro_project_update,Nuvem Jr. Conselheiro Read project.update,project.update,nuvemjr_marketing_agency.group_nuvemjr_conselheiro,r,
+access_nuvemjr_conselheiro_project_collaborator,Nuvem Jr. Conselheiro Read project.collaborator,project.collaborator,nuvemjr_marketing_agency.group_nuvemjr_conselheiro,r,
+access_nuvemjr_conselheiro_project_role,Nuvem Jr. Conselheiro Read project.role,project.role,nuvemjr_marketing_agency.group_nuvemjr_conselheiro,r,
+access_nuvemjr_conselheiro_project_task_recurrence,Nuvem Jr. Conselheiro Read project.task.recurrence,project.task.recurrence,nuvemjr_marketing_agency.group_nuvemjr_conselheiro,r,
+access_nuvemjr_conselheiro_project_burndown,Nuvem Jr. Conselheiro Read project.task.burndown.chart.report,project.task.burndown.chart.report,nuvemjr_marketing_agency.group_nuvemjr_conselheiro,r,
+access_nuvemjr_conselheiro_project_task_stage_report,Nuvem Jr. Conselheiro Read project.task.stage.report,project.task.stage.report,nuvemjr_marketing_agency.group_nuvemjr_conselheiro,r,
+access_nuvemjr_conselheiro_analytic_line,Nuvem Jr. Conselheiro Read account.analytic.line,account.analytic.line,nuvemjr_marketing_agency.group_nuvemjr_conselheiro,r,
+access_nuvemjr_conselheiro_analytic_plan,Nuvem Jr. Conselheiro Read account.analytic.plan,account.analytic.plan,nuvemjr_marketing_agency.group_nuvemjr_conselheiro,r,
+access_nuvemjr_conselheiro_contract,Nuvem Jr. Conselheiro Read contract.contract,contract.contract,nuvemjr_marketing_agency.group_nuvemjr_conselheiro,r,
+access_nuvemjr_conselheiro_contract_line,Nuvem Jr. Conselheiro Read contract.line,contract.line,nuvemjr_marketing_agency.group_nuvemjr_conselheiro,r,
+access_nuvemjr_conselheiro_contract_modification,Nuvem Jr. Conselheiro Read contract.modification,contract.modification,nuvemjr_marketing_agency.group_nuvemjr_conselheiro,r,
+access_nuvemjr_conselheiro_contract_tag,Nuvem Jr. Conselheiro Read contract.tag,contract.tag,nuvemjr_marketing_agency.group_nuvemjr_conselheiro,r,
+access_nuvemjr_conselheiro_contract_template,Nuvem Jr. Conselheiro Read contract.template,contract.template,nuvemjr_marketing_agency.group_nuvemjr_conselheiro,r,
+access_nuvemjr_conselheiro_contract_template_line,Nuvem Jr. Conselheiro Read contract.template.line,contract.template.line,nuvemjr_marketing_agency.group_nuvemjr_conselheiro,r,
+access_nuvemjr_conselheiro_hr_employee,Nuvem Jr. Conselheiro Read hr.employee,hr.employee,nuvemjr_marketing_agency.group_nuvemjr_conselheiro,r,
+access_nuvemjr_conselheiro_hr_version,Nuvem Jr. Conselheiro Read hr.version,hr.version,nuvemjr_marketing_agency.group_nuvemjr_conselheiro,r,
+access_nuvemjr_conselheiro_hr_employee_departure,Nuvem Jr. Conselheiro Read hr.employee.departure,hr.employee.departure,nuvemjr_marketing_agency.group_nuvemjr_conselheiro,r,
+access_nuvemjr_conselheiro_hr_departure_reason,Nuvem Jr. Conselheiro Read hr.departure.reason,hr.departure.reason,nuvemjr_marketing_agency.group_nuvemjr_conselheiro,r,
+access_nuvemjr_conselheiro_hr_employee_location,Nuvem Jr. Conselheiro Read hr.employee.location,hr.employee.location,nuvemjr_marketing_agency.group_nuvemjr_conselheiro,r,
+access_nuvemjr_conselheiro_hr_employee_type,Nuvem Jr. Conselheiro Read hr.employee.type,hr.employee.type,nuvemjr_marketing_agency.group_nuvemjr_conselheiro,r,
+access_nuvemjr_conselheiro_hr_skill_report,Nuvem Jr. Conselheiro Read hr.employee.skill.report,hr.employee.skill.report,nuvemjr_marketing_agency.group_nuvemjr_conselheiro,r,
+access_nuvemjr_conselheiro_hr_skill_history_report,Nuvem Jr. Conselheiro Read hr.employee.skill.history.report,hr.employee.skill.history.report,nuvemjr_marketing_agency.group_nuvemjr_conselheiro,r,
+access_nuvemjr_conselheiro_hr_manager_dept_report,Nuvem Jr. Conselheiro Read hr.manager.department.report,hr.manager.department.report,nuvemjr_marketing_agency.group_nuvemjr_conselheiro,r,
+access_nuvemjr_conselheiro_hr_expense,Nuvem Jr. Conselheiro Read hr.expense,hr.expense,nuvemjr_marketing_agency.group_nuvemjr_conselheiro,r,
+access_nuvemjr_conselheiro_hr_leave,Nuvem Jr. Conselheiro Read hr.leave,hr.leave,nuvemjr_marketing_agency.group_nuvemjr_conselheiro,r,
+access_nuvemjr_conselheiro_hr_leave_allocation,Nuvem Jr. Conselheiro Read hr.leave.allocation,hr.leave.allocation,nuvemjr_marketing_agency.group_nuvemjr_conselheiro,r,
+access_nuvemjr_conselheiro_hr_leave_mandatory_day,Nuvem Jr. Conselheiro Read hr.leave.mandatory.day,hr.leave.mandatory.day,nuvemjr_marketing_agency.group_nuvemjr_conselheiro,r,
+access_nuvemjr_conselheiro_hr_leave_report,Nuvem Jr. Conselheiro Read hr.leave.report,hr.leave.report,nuvemjr_marketing_agency.group_nuvemjr_conselheiro,r,
+access_nuvemjr_conselheiro_hr_leave_report_cal,Nuvem Jr. Conselheiro Read hr.leave.report.calendar,hr.leave.report.calendar,nuvemjr_marketing_agency.group_nuvemjr_conselheiro,r,
+access_nuvemjr_conselheiro_hr_leave_emp_report,Nuvem Jr. Conselheiro Read hr.leave.employee.report,hr.leave.employee.report,nuvemjr_marketing_agency.group_nuvemjr_conselheiro,r,
+access_nuvemjr_conselheiro_hr_leave_emp_type_report,Nuvem Jr. Conselheiro Read hr.leave.employee.type.report,hr.leave.employee.type.report,nuvemjr_marketing_agency.group_nuvemjr_conselheiro,r,
+access_nuvemjr_conselheiro_hr_applicant,Nuvem Jr. Conselheiro Read hr.applicant,hr.applicant,nuvemjr_marketing_agency.group_nuvemjr_conselheiro,r,
+access_nuvemjr_conselheiro_hr_applicant_refuse,Nuvem Jr. Conselheiro Read hr.applicant.refuse.reason,hr.applicant.refuse.reason,nuvemjr_marketing_agency.group_nuvemjr_conselheiro,r,
+access_nuvemjr_conselheiro_hr_applicant_skill,Nuvem Jr. Conselheiro Read hr.applicant.skill,hr.applicant.skill,nuvemjr_marketing_agency.group_nuvemjr_conselheiro,r,
+access_nuvemjr_conselheiro_hr_recruitment_degree,Nuvem Jr. Conselheiro Read hr.recruitment.degree,hr.recruitment.degree,nuvemjr_marketing_agency.group_nuvemjr_conselheiro,r,
+access_nuvemjr_conselheiro_hr_recruitment_stage,Nuvem Jr. Conselheiro Read hr.recruitment.stage,hr.recruitment.stage,nuvemjr_marketing_agency.group_nuvemjr_conselheiro,r,
+access_nuvemjr_conselheiro_hr_job_platform,Nuvem Jr. Conselheiro Read hr.job.platform,hr.job.platform,nuvemjr_marketing_agency.group_nuvemjr_conselheiro,r,
+access_nuvemjr_conselheiro_hr_job_tag,Nuvem Jr. Conselheiro Read hr.job.tag,hr.job.tag,nuvemjr_marketing_agency.group_nuvemjr_conselheiro,r,
+access_nuvemjr_conselheiro_hr_talent_pool,Nuvem Jr. Conselheiro Read hr.talent.pool,hr.talent.pool,nuvemjr_marketing_agency.group_nuvemjr_conselheiro,r,
+access_nuvemjr_conselheiro_event_type,Nuvem Jr. Conselheiro Read event.type,event.type,nuvemjr_marketing_agency.group_nuvemjr_conselheiro,r,
+access_nuvemjr_conselheiro_event_stage,Nuvem Jr. Conselheiro Read event.stage,event.stage,nuvemjr_marketing_agency.group_nuvemjr_conselheiro,r,
+access_nuvemjr_conselheiro_event_registration,Nuvem Jr. Conselheiro Read event.registration,event.registration,nuvemjr_marketing_agency.group_nuvemjr_conselheiro,r,
+access_nuvemjr_conselheiro_event_reg_answer,Nuvem Jr. Conselheiro Read event.registration.answer,event.registration.answer,nuvemjr_marketing_agency.group_nuvemjr_conselheiro,r,
+access_nuvemjr_conselheiro_event_question,Nuvem Jr. Conselheiro Read event.question,event.question,nuvemjr_marketing_agency.group_nuvemjr_conselheiro,r,
+access_nuvemjr_conselheiro_event_question_ans,Nuvem Jr. Conselheiro Read event.question.answer,event.question.answer,nuvemjr_marketing_agency.group_nuvemjr_conselheiro,r,
+access_nuvemjr_conselheiro_event_mail,Nuvem Jr. Conselheiro Read event.mail,event.mail,nuvemjr_marketing_agency.group_nuvemjr_conselheiro,r,
+access_nuvemjr_conselheiro_event_mail_reg,Nuvem Jr. Conselheiro Read event.mail.registration,event.mail.registration,nuvemjr_marketing_agency.group_nuvemjr_conselheiro,r,
+access_nuvemjr_conselheiro_event_mail_slot,Nuvem Jr. Conselheiro Read event.mail.slot,event.mail.slot,nuvemjr_marketing_agency.group_nuvemjr_conselheiro,r,
+access_nuvemjr_conselheiro_event_type_mail,Nuvem Jr. Conselheiro Read event.type.mail,event.type.mail,nuvemjr_marketing_agency.group_nuvemjr_conselheiro,r,
+access_nuvemjr_conselheiro_event_type_ticket,Nuvem Jr. Conselheiro Read event.type.ticket,event.type.ticket,nuvemjr_marketing_agency.group_nuvemjr_conselheiro,r,
+access_nuvemjr_conselheiro_event_lead_rule,Nuvem Jr. Conselheiro Read event.lead.rule,event.lead.rule,nuvemjr_marketing_agency.group_nuvemjr_conselheiro,r,
+access_nuvemjr_conselheiro_event_lead_request,Nuvem Jr. Conselheiro Read event.lead.request,event.lead.request,nuvemjr_marketing_agency.group_nuvemjr_conselheiro,r,
+access_nuvemjr_conselheiro_event_sale_report,Nuvem Jr. Conselheiro Read event.sale.report,event.sale.report,nuvemjr_marketing_agency.group_nuvemjr_conselheiro,r,
+access_nuvemjr_conselheiro_survey_survey,Nuvem Jr. Conselheiro Read survey.survey,survey.survey,nuvemjr_marketing_agency.group_nuvemjr_conselheiro,r,
+access_nuvemjr_conselheiro_survey_question,Nuvem Jr. Conselheiro Read survey.question,survey.question,nuvemjr_marketing_agency.group_nuvemjr_conselheiro,r,
+access_nuvemjr_conselheiro_survey_question_ans,Nuvem Jr. Conselheiro Read survey.question.answer,survey.question.answer,nuvemjr_marketing_agency.group_nuvemjr_conselheiro,r,
+access_nuvemjr_conselheiro_survey_user_input,Nuvem Jr. Conselheiro Read survey.user_input,survey.user_input,nuvemjr_marketing_agency.group_nuvemjr_conselheiro,r,
+access_nuvemjr_conselheiro_survey_user_input_line,Nuvem Jr. Conselheiro Read survey.user_input.line,survey.user_input.line,nuvemjr_marketing_agency.group_nuvemjr_conselheiro,r,
+access_nuvemjr_conselheiro_mailing_mailing,Nuvem Jr. Conselheiro Read mailing.mailing,mailing.mailing,nuvemjr_marketing_agency.group_nuvemjr_conselheiro,r,
+access_nuvemjr_conselheiro_mailing_list,Nuvem Jr. Conselheiro Read mailing.list,mailing.list,nuvemjr_marketing_agency.group_nuvemjr_conselheiro,r,
+access_nuvemjr_conselheiro_mailing_contact,Nuvem Jr. Conselheiro Read mailing.contact,mailing.contact,nuvemjr_marketing_agency.group_nuvemjr_conselheiro,r,
+access_nuvemjr_conselheiro_mailing_subscription,Nuvem Jr. Conselheiro Read mailing.subscription,mailing.subscription,nuvemjr_marketing_agency.group_nuvemjr_conselheiro,r,
+access_nuvemjr_conselheiro_mailing_optout,Nuvem Jr. Conselheiro Read mailing.subscription.optout,mailing.subscription.optout,nuvemjr_marketing_agency.group_nuvemjr_conselheiro,r,
+access_nuvemjr_conselheiro_mailing_filter,Nuvem Jr. Conselheiro Read mailing.filter,mailing.filter,nuvemjr_marketing_agency.group_nuvemjr_conselheiro,r,
+access_nuvemjr_conselheiro_mailing_trace,Nuvem Jr. Conselheiro Read mailing.trace,mailing.trace,nuvemjr_marketing_agency.group_nuvemjr_conselheiro,r,
+access_nuvemjr_conselheiro_mailing_trace_report,Nuvem Jr. Conselheiro Read mailing.trace.report,mailing.trace.report,nuvemjr_marketing_agency.group_nuvemjr_conselheiro,r,
+access_nuvemjr_conselheiro_spreadsheet_dashboard,Nuvem Jr. Conselheiro Read spreadsheet.dashboard,spreadsheet.dashboard,nuvemjr_marketing_agency.group_nuvemjr_conselheiro,r,
+access_nuvemjr_conselheiro_product_attr_val,Nuvem Jr. Conselheiro Read product.attribute.custom.value,product.attribute.custom.value,nuvemjr_marketing_agency.group_nuvemjr_conselheiro,r,
+restrict_nuvemjr_conselheiro_project_task,Nuvem Jr. Conselheiro Restrict Write project.task,project.task,,cud,"[(0, '=', 1)] if (user.has_group('nuvemjr_marketing_agency.group_nuvemjr_conselheiro') and not user.has_group('base.group_system')) else [(1, '=', 1)]"
+restrict_nuvemjr_conselheiro_project_tags,Nuvem Jr. Conselheiro Restrict Write project.tags,project.tags,,cud,"[(0, '=', 1)] if (user.has_group('nuvemjr_marketing_agency.group_nuvemjr_conselheiro') and not user.has_group('base.group_system')) else [(1, '=', 1)]"
+restrict_nuvemjr_conselheiro_project_task_type,Nuvem Jr. Conselheiro Restrict Write project.task.type,project.task.type,,cud,"[(0, '=', 1)] if (user.has_group('nuvemjr_marketing_agency.group_nuvemjr_conselheiro') and not user.has_group('base.group_system')) else [(1, '=', 1)]"
+restrict_nuvemjr_conselheiro_project_task_stage_pers,Nuvem Jr. Conselheiro Restrict Write project.task.stage.personal,project.task.stage.personal,,cud,"[(0, '=', 1)] if (user.has_group('nuvemjr_marketing_agency.group_nuvemjr_conselheiro') and not user.has_group('base.group_system')) else [(1, '=', 1)]"
+restrict_nuvemjr_conselheiro_hr_expense,Nuvem Jr. Conselheiro Restrict Write hr.expense,hr.expense,,cud,"[(0, '=', 1)] if (user.has_group('nuvemjr_marketing_agency.group_nuvemjr_conselheiro') and not user.has_group('base.group_system')) else [(1, '=', 1)]"
+restrict_nuvemjr_conselheiro_hr_department,Nuvem Jr. Conselheiro Restrict Write hr.department,hr.department,,cud,"[(0, '=', 1)] if (user.has_group('nuvemjr_marketing_agency.group_nuvemjr_conselheiro') and not user.has_group('base.group_system')) else [(1, '=', 1)]"
+restrict_nuvemjr_conselheiro_hr_employee_location,Nuvem Jr. Conselheiro Restrict Write hr.employee.location,hr.employee.location,,cud,"[(0, '=', 1)] if (user.has_group('nuvemjr_marketing_agency.group_nuvemjr_conselheiro') and not user.has_group('base.group_system')) else [(1, '=', 1)]"
+restrict_nuvemjr_conselheiro_hr_employee_skill,Nuvem Jr. Conselheiro Restrict Write hr.employee.skill,hr.employee.skill,,cud,"[(0, '=', 1)] if (user.has_group('nuvemjr_marketing_agency.group_nuvemjr_conselheiro') and not user.has_group('base.group_system')) else [(1, '=', 1)]"
+restrict_nuvemjr_conselheiro_hr_resume_line,Nuvem Jr. Conselheiro Restrict Write hr.resume.line,hr.resume.line,,cud,"[(0, '=', 1)] if (user.has_group('nuvemjr_marketing_agency.group_nuvemjr_conselheiro') and not user.has_group('base.group_system')) else [(1, '=', 1)]"
+restrict_nuvemjr_conselheiro_hr_skill,Nuvem Jr. Conselheiro Restrict Write hr.skill,hr.skill,,cud,"[(0, '=', 1)] if (user.has_group('nuvemjr_marketing_agency.group_nuvemjr_conselheiro') and not user.has_group('base.group_system')) else [(1, '=', 1)]"
+restrict_nuvemjr_conselheiro_hr_applicant_category,Nuvem Jr. Conselheiro Restrict Write hr.applicant.category,hr.applicant.category,,cud,"[(0, '=', 1)] if (user.has_group('nuvemjr_marketing_agency.group_nuvemjr_conselheiro') and not user.has_group('base.group_system')) else [(1, '=', 1)]"
+restrict_nuvemjr_conselheiro_resource_leaves,Nuvem Jr. Conselheiro Restrict Write resource.calendar.leaves,resource.calendar.leaves,,cud,"[(0, '=', 1)] if (user.has_group('nuvemjr_marketing_agency.group_nuvemjr_conselheiro') and not user.has_group('base.group_system')) else [(1, '=', 1)]"
+restrict_nuvemjr_conselheiro_res_partner,Nuvem Jr. Conselheiro Restrict Write res.partner,res.partner,,cud,"[(0, '=', 1)] if (user.has_group('nuvemjr_marketing_agency.group_nuvemjr_conselheiro') and not user.has_group('base.group_system')) else [(1, '=', 1)]"
+restrict_nuvemjr_conselheiro_calendar_event,Nuvem Jr. Conselheiro Restrict Write calendar.event,calendar.event,,cud,"[(0, '=', 1)] if (user.has_group('nuvemjr_marketing_agency.group_nuvemjr_conselheiro') and not user.has_group('base.group_system')) else [(1, '=', 1)]"
+restrict_nuvemjr_conselheiro_calendar_alarm,Nuvem Jr. Conselheiro Restrict Write calendar.alarm,calendar.alarm,,cud,"[(0, '=', 1)] if (user.has_group('nuvemjr_marketing_agency.group_nuvemjr_conselheiro') and not user.has_group('base.group_system')) else [(1, '=', 1)]"
+restrict_nuvemjr_conselheiro_calendar_recurrence,Nuvem Jr. Conselheiro Restrict Write calendar.recurrence,calendar.recurrence,,cud,"[(0, '=', 1)] if (user.has_group('nuvemjr_marketing_agency.group_nuvemjr_conselheiro') and not user.has_group('base.group_system')) else [(1, '=', 1)]"
+restrict_nuvemjr_conselheiro_utm_campaign,Nuvem Jr. Conselheiro Restrict Write utm.campaign,utm.campaign,,cud,"[(0, '=', 1)] if (user.has_group('nuvemjr_marketing_agency.group_nuvemjr_conselheiro') and not user.has_group('base.group_system')) else [(1, '=', 1)]"
+restrict_nuvemjr_conselheiro_utm_medium,Nuvem Jr. Conselheiro Restrict Write utm.medium,utm.medium,,cud,"[(0, '=', 1)] if (user.has_group('nuvemjr_marketing_agency.group_nuvemjr_conselheiro') and not user.has_group('base.group_system')) else [(1, '=', 1)]"
+restrict_nuvemjr_conselheiro_utm_source,Nuvem Jr. Conselheiro Restrict Write utm.source,utm.source,,cud,"[(0, '=', 1)] if (user.has_group('nuvemjr_marketing_agency.group_nuvemjr_conselheiro') and not user.has_group('base.group_system')) else [(1, '=', 1)]"
+restrict_nuvemjr_conselheiro_account_age_cfg,Nuvem Jr. Conselheiro Restrict Write account.age.report.configuration,account.age.report.configuration,,cud,"[(0, '=', 1)] if (user.has_group('nuvemjr_marketing_agency.group_nuvemjr_conselheiro') and not user.has_group('base.group_system')) else [(1, '=', 1)]"
+restrict_nuvemjr_conselheiro_account_age_cfg_line,Nuvem Jr. Conselheiro Restrict Write account.age.report.configuration.line,account.age.report.configuration.line,,cud,"[(0, '=', 1)] if (user.has_group('nuvemjr_marketing_agency.group_nuvemjr_conselheiro') and not user.has_group('base.group_system')) else [(1, '=', 1)]"

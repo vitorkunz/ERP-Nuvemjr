@@ -19,10 +19,22 @@
     <record id="hr_dept_adm_fin" model="hr.department">
         <field name="name">Administrativo-Financeiro</field>
     </record>
+    <record id="hr_dept_conselho" model="hr.department">
+        <field name="name">Conselho</field>
+    </record>
+    <record id="hr_dept_alumni" model="hr.department">
+        <field name="name">Alumni</field>
+    </record>
 
     <!-- Hierarquia de Cargos:
          - Trainee: sem diretoria designada
-         - Com diretoria (selecionada no cadastro do membro): Diretor -> Gerente -> Assessor -->
+         - Com diretoria (selecionada no cadastro do membro): Presidente -> Diretor -> Gerente -> Assessor
+         - Pós-gestão / Offboarding: Conselheiro (Conselho) -> Alumni (Alumni) -->
+    <record id="hr_job_presidente" model="hr.job">
+        <field name="name">Presidente</field>
+        <field name="department_id" eval="False"/>
+        <field name="description"><![CDATA[<p>Presidência Executiva da Nuvem Jr., com atribuições institucionais, estratégicas e acesso administrativo completo equivalente aos Diretores.</p>]]></field>
+    </record>
     <record id="hr_job_diretor" model="hr.job">
         <field name="name">Diretor</field>
         <field name="department_id" eval="False"/>
@@ -42,5 +54,33 @@
         <field name="name">Trainee</field>
         <field name="department_id" eval="False"/>
         <field name="description"><![CDATA[<p>Membro em processo trainee da Nuvem Jr., ainda sem diretoria designada.</p>]]></field>
+    </record>
+    <record id="hr_job_conselheiro" model="hr.job">
+        <field name="name">Conselheiro</field>
+        <field name="department_id" ref="hr_dept_conselho"/>
+        <field name="description"><![CDATA[<p>Conselheiro da Nuvem Jr. com acesso de acompanhamento estratégico somente leitura nos módulos de negócio e participação em discussões no Chatter/Discuss.</p>]]></field>
+    </record>
+    <record id="hr_job_alumni" model="hr.job">
+        <field name="name">Alumni</field>
+        <field name="department_id" ref="hr_dept_alumni"/>
+        <field name="description"><![CDATA[<p>Ex-membro egresso da Nuvem Jr. (Alumni), desligado da operação interna e mantido com acesso de Portal para eventos e histórico institucional.</p>]]></field>
+    </record>
+
+    <!-- Motivos de Desligamento / Offboarding próprios de Empresa Júnior -->
+    <record id="hr_departure_reason_fim_gestao" model="hr.departure.reason">
+        <field name="name">Fim de Gestão / Egresso</field>
+        <field name="sequence">1</field>
+    </record>
+    <record id="hr_departure_reason_voluntario" model="hr.departure.reason">
+        <field name="name">Desligamento Voluntário</field>
+        <field name="sequence">2</field>
+    </record>
+    <record id="hr_departure_reason_compulsorio" model="hr.departure.reason">
+        <field name="name">Desligamento Compulsório</field>
+        <field name="sequence">3</field>
+    </record>
+    <record id="hr_departure_reason_conselho" model="hr.departure.reason">
+        <field name="name">Transição para Conselho</field>
+        <field name="sequence">4</field>
     </record>
 </odoo>

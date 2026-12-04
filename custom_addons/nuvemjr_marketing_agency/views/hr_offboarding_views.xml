@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Extensão do Wizard de Desligamento / Offboarding -->
+    <record id="hr_employee_departure_view_form_nuvemjr" model="ir.ui.view">
+        <field name="name">hr.employee.departure.view.form.nuvemjr</field>
+        <field name="model">hr.employee.departure</field>
+        <field name="inherit_id" ref="hr.hr_employee_departure_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//group[@name='header_group']" position="before">
+                <group name="nuvemjr_offboarding_group">
+                    <group string="Destino do Offboarding">
+                        <field name="nuvemjr_outcome" widget="radio"/>
+                    </group>
+                    <group string="Higiene e Transferência de Pendências">
+                        <field name="handover_user_id" options="{'no_create': True, 'no_open': True}"/>
+                        <label for="open_tasks_count" string="Pendências atuais do membro"/>
+                        <div class="d-flex flex-wrap gap-2">
+                            <span class="badge text-bg-secondary">
+                                Tarefas: <field name="open_tasks_count" readonly="1" class="oe_inline"/>
+                            </span>
+                            <span class="badge text-bg-secondary">
+                                Oportunidades: <field name="open_leads_count" readonly="1" class="oe_inline"/>
+                            </span>
+                            <span class="badge text-bg-secondary">
+                                Atividades: <field name="open_activities_count" readonly="1" class="oe_inline"/>
+                            </span>
+                        </div>
+                    </group>
+                </group>
+            </xpath>
+            <xpath expr="//field[@name='action_date']" position="attributes">
+                <attribute name="string">Aplicar Offboarding em</attribute>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Botão Offboarding na ficha do funcionário -->
+    <record id="view_employee_form_nuvemjr_offboarding" model="ir.ui.view">
+        <field name="name">hr.employee.form.nuvemjr.offboarding</field>
+        <field name="model">hr.employee</field>
+        <field name="inherit_id" ref="hr.view_employee_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header/button[@name='action_send_invitation']" position="after">
+                <button name="action_new_departure"
+                        string="Offboarding"
+                        type="object"
+                        class="btn btn-secondary"
+                        invisible="not id or not active"
+                        groups="hr.group_hr_user,base.group_system"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Filtros dedicados Alumni e Conselheiros na busca de Funcionários -->
+    <record id="view_employee_filter_nuvemjr_offboarding" model="ir.ui.view">
+        <field name="name">hr.employee.search.nuvemjr.offboarding</field>
+        <field name="model">hr.employee</field>
+        <field name="inherit_id" ref="hr.view_employee_filter"/>
+        <field name="arch" type="xml">
+            <xpath expr="//filter[@name='inactive']" position="after">
+                <filter string="Alumni"
+                        name="nuvemjr_alumni"
+                        domain="[('active', '=', False), ('job_id.name', '=', 'Alumni')]"/>
+                <filter string="Conselheiros"
+                        name="nuvemjr_conselheiros"
+                        domain="[('job_id.name', '=', 'Conselheiro')]"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

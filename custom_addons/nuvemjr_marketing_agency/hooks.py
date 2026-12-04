@@ -484,11 +484,224 @@ def apply_nuvemjr_website_setup(env):
             )
 
 
+def _configure_app_menu_order(env):
+    """Define a sequência padrão dos apps na sidebar e na grid de seleção."""
+    menu_sequences = [
+        # 5 primeiros
+        ("mail.menu_root_discuss", 10),
+        ("calendar.mail_menu_calendar", 20),
+        ("project_todo.menu_todo_todos", 30),
+        ("contacts.menu_contacts", 40),
+        ("spreadsheet_dashboard.spreadsheet_dashboard_menu_root", 50),
+        # Comercial, Projetos e Financeiro
+        ("crm.crm_menu_root", 60),
+        ("sale.sale_menu_root", 70),
+        ("project.menu_main_pm", 80),
+        ("hr_timesheet.timesheet_menu_root", 90),
+        ("account.menu_finance", 100),
+        ("hr_expense.menu_hr_expense_root", 110),
+        # Pessoas / Gente & Gestão
+        ("hr.menu_hr_root", 120),
+        ("hr_recruitment.menu_hr_recruitment_root", 130),
+        ("hr_holidays.menu_hr_holidays_root", 140),
+        # Site, Marketing e Eventos
+        ("website.menu_website_configuration", 150),
+        ("mass_mailing.mass_mailing_menu_root", 160),
+        ("event.event_main_menu", 170),
+        ("survey.menu_surveys", 180),
+        ("utm.menu_link_tracker_root", 190),
+        # Por último
+        ("base.menu_management", 500),
+        ("base.menu_administration", 550),
+        ("base.menu_tests", 1000),
+    ]
+    for xmlid, seq in menu_sequences:
+        menu = env.ref(xmlid, raise_if_not_found=False)
+        if menu:
+            menu.sudo().write({"sequence": seq})
+    env.transaction.invalidate_ormcache()
+
+
+def ensure_offboarding_master_data(env):
+    """Garante departamentos, cargos e motivos de desligamento de EJ de forma idempotente."""
+    IrModelData = env["ir.model.data"].sudo()
+    Department = env["hr.department"].sudo()
+    Job = env["hr.job"].sudo()
+    Reason = env["hr.departure.reason"].sudo()
+
+    def _ensure_xmlid_record(xmlid_name, model_name, search_domain, create_vals):
+        full_xmlid = f"nuvemjr_marketing_agency.{xmlid_name}"
+        rec = env.ref(full_xmlid, raise_if_not_found=False)
+        if rec:
+            return rec
+        model = env[model_name].sudo()
+        rec = model.search(search_domain, limit=1)
+        if not rec:
+            rec = model.with_context(lang="pt_BR").create(create_vals)
+        IrModelData.create(
+            {
+                "name": xmlid_name,
+                "module": "nuvemjr_marketing_agency",
+                "model": model_name,
+                "res_id": rec.id,
+                "noupdate": True,
+            }
+        )
+        return rec
+
+    dept_conselho = _ensure_xmlid_record(
+        "hr_dept_conselho",
+        "hr.department",
+        [("name", "=", "Conselho")],
+        {"name": "Conselho"},
+    )
+    dept_alumni = _ensure_xmlid_record(
+        "hr_dept_alumni",
+        "hr.department",
+        [("name", "=", "Alumni")],
+        {"name": "Alumni"},
+    )
+
+    _ensure_xmlid_record(
+        "hr_job_conselheiro",
+        "hr.job",
+        [("name", "=", "Conselheiro")],
+        {
+            "name": "Conselheiro",
+            "department_id": dept_conselho.id,
+            "description": (
+                "<p>Conselheiro da Nuvem Jr. com acesso de acompanhamento estratégico "
+                "somente leitura nos módulos de negócio e participação em discussões no Chatter/Discuss.</p>"
+            ),
+        },
+    )
+    _ensure_xmlid_record(
+        "hr_job_alumni",
+        "hr.job",
+        [("name", "=", "Alumni")],
+        {
+            "name": "Alumni",
+            "department_id": dept_alumni.id,
+            "description": (
+                "<p>Ex-membro egresso da Nuvem Jr. (Alumni), desligado da operação interna "
+                "e mantido com acesso de Portal para eventos e histórico institucional.</p>"
+            ),
+        },
+    )
+
+    reasons = [
+        ("hr_departure_reason_fim_gestao", "Fim de Gestão / Egresso", 1),
+        ("hr_departure_reason_voluntario", "Desligamento Voluntário", 2),
+        ("hr_departure_reason_compulsorio", "Desligamento Compulsório", 3),
+        ("hr_departure_reason_conselho", "Transição para Conselho", 4),
+    ]
+    for xmlid_name, label, seq in reasons:
+        _ensure_xmlid_record(
+            xmlid_name,
+            "hr.departure.reason",
+            [("name", "=", label)],
+            {"name": label, "sequence": seq},
+        )
+
+
+def _grant_conselheiro_submenus(env):
+    """Libera visualização de submenus de negócio para a role Conselheiro (sem Configurações/Apps)."""
+    conselheiro_group = env.ref(
+        "nuvemjr_marketing_agency.group_nuvemjr_conselheiro",
+        raise_if_not_found=False,
+    )
+    if not conselheiro_group:
+        return
+
+    excluded_root_xmlids = (
+        "base.menu_management",
+        "base.menu_administration",
+        "base.menu_tests",
+        "website.menu_website_configuration",
+    )
+    excluded_config_xmlids = (
+        "account.menu_finance_configuration",
+        "crm.crm_menu_config",
+        "sale.menu_sale_config",
+        "project.menu_project_config",
+        "hr.menu_human_resources_configuration",
+        "hr_recruitment.menu_hr_recruitment_configuration",
+        "hr_expense.menu_hr_expense_configuration",
+        "hr_holidays.menu_hr_holidays_configuration",
+        "event.menu_event_configuration",
+        "mass_mailing.mass_mailing_configuration",
+        "survey.menu_surveys_configuration",
+    )
+    admin_only_groups = set()
+    for grp_xmlid in ("base.group_system", "base.group_erp_manager", "base.group_no_one"):
+        grp = env.ref(grp_xmlid, raise_if_not_found=False)
+        if grp:
+            admin_only_groups.add(grp.id)
+
+    excluded_ids = set()
+    Menu = env["ir.ui.menu"].sudo()
+    for xmlid in excluded_root_xmlids + excluded_config_xmlids:
+        menu = env.ref(xmlid, raise_if_not_found=False)
+        if menu:
+            excluded_ids.update(
+                Menu.with_context(active_test=False)
+                .search([("id", "child_of", menu.id)])
+                .ids
+            )
+
+    business_roots = []
+    for xmlid in (
+        "mail.menu_root_discuss",
+        "calendar.mail_menu_calendar",
+        "project_todo.menu_todo_todos",
+        "contacts.menu_contacts",
+        "spreadsheet_dashboard.spreadsheet_dashboard_menu_root",
+        "crm.crm_menu_root",
+        "sale.sale_menu_root",
+        "project.menu_main_pm",
+        "hr_timesheet.timesheet_menu_root",
+        "account.menu_finance",
+        "hr_expense.menu_hr_expense_root",
+        "hr.menu_hr_root",
+        "hr_recruitment.menu_hr_recruitment_root",
+        "hr_holidays.menu_hr_holidays_root",
+        "mass_mailing.mass_mailing_menu_root",
+        "event.event_main_menu",
+        "survey.menu_surveys",
+        "utm.menu_link_tracker_root",
+    ):
+        menu = env.ref(xmlid, raise_if_not_found=False)
+        if menu:
+            business_roots.append(menu.id)
+
+    if not business_roots:
+        return
+
+    candidate_menus = Menu.search(
+        [
+            ("id", "child_of", business_roots),
+            ("id", "not in", list(excluded_ids)),
+            ("group_ids", "!=", False),
+        ]
+    )
+    for menu in candidate_menus:
+        menu_group_ids = set(menu.group_ids.ids)
+        # Mantém menus exclusivos de admin/técnicos ocultos para Conselheiro
+        if menu_group_ids and menu_group_ids.issubset(admin_only_groups):
+            continue
+        if conselheiro_group.id not in menu_group_ids:
+            menu.write({"group_ids": [(4, conselheiro_group.id)]})
+    env.transaction.invalidate_ormcache()
+
+
 def post_init_hook(env):
     _configure_crm_stages(env)
     _link_service_income_account(env)
     _setup_date_ranges_and_dre_instance(env)
     _setup_project_groups(env)
     _setup_demo_timesheet(env)
+    ensure_offboarding_master_data(env)
     apply_nuvemjr_branding_and_icons(env)
     apply_nuvemjr_website_setup(env)
+    _configure_app_menu_order(env)
+    _grant_conselheiro_submenus(env)

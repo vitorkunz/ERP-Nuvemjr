@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="group_menu_sales" model="res.groups">
+        <field name="name">Acesso ao App Vendas (Nuvem Jr.)</field>
+    </record>
+
+    <!-- Oculta Vendas de quem não é Admin, Comercial, Projetos ou Conselheiro (mantendo CRM visível) -->
+    <record id="sale.sale_menu_root" model="ir.ui.menu">
+        <field name="group_ids" eval="[(6, 0, [ref('base.group_system'), ref('group_menu_sales'), ref('group_nuvemjr_conselheiro')])]"/>
+    </record>
+
+    <!-- Oculta Folga de quem não é Admin, GP ou Conselheiro -->
+    <record id="hr_holidays.menu_hr_holidays_root" model="ir.ui.menu">
+        <field name="group_ids" eval="[(6, 0, [ref('base.group_system'), ref('hr_holidays.group_hr_holidays_user'), ref('group_nuvemjr_conselheiro')])]"/>
+    </record>
+
+    <!-- Oculta Despesas de quem não é Admin, GP, Adm-Fin ou Conselheiro -->
+    <record id="hr_expense.menu_hr_expense_root" model="ir.ui.menu">
+        <field name="group_ids" eval="[(6, 0, [ref('base.group_system'), ref('hr_expense.group_hr_expense_user'), ref('group_nuvemjr_conselheiro')])]"/>
+    </record>
+
+    <!-- Oculta Planilha de Horas de quem não é Admin, GP ou Conselheiro (evita exibição por implied_ids de project_manager) -->
+    <record id="hr_timesheet.timesheet_menu_root" model="ir.ui.menu">
+        <field name="group_ids" eval="[(6, 0, [ref('base.group_system'), ref('hr.group_hr_user'), ref('group_nuvemjr_conselheiro')])]"/>
+    </record>
+
+    <!-- Libera Rastreio de Links para Marketing (Email Marketing), Admins e Conselheiro (remove group_no_one padrão) -->
+    <record id="utm.menu_link_tracker_root" model="ir.ui.menu">
+        <field name="group_ids" eval="[(6, 0, [ref('base.group_system'), ref('mass_mailing.group_mass_mailing_user'), ref('group_nuvemjr_conselheiro')])]"/>
+    </record>
+
+    <!-- Garante visualização dos demais menus raiz de negócio para o Conselheiro -->
+    <record id="crm.crm_menu_root" model="ir.ui.menu">
+        <field name="group_ids" eval="[(4, ref('group_nuvemjr_conselheiro'))]"/>
+    </record>
+    <record id="project.menu_main_pm" model="ir.ui.menu">
+        <field name="group_ids" eval="[(4, ref('group_nuvemjr_conselheiro'))]"/>
+    </record>
+    <record id="hr_recruitment.menu_hr_recruitment_root" model="ir.ui.menu">
+        <field name="group_ids" eval="[(4, ref('group_nuvemjr_conselheiro'))]"/>
+    </record>
+    <record id="mass_mailing.mass_mailing_menu_root" model="ir.ui.menu">
+        <field name="group_ids" eval="[(4, ref('group_nuvemjr_conselheiro'))]"/>
+    </record>
+    <record id="event.event_main_menu" model="ir.ui.menu">
+        <field name="group_ids" eval="[(4, ref('group_nuvemjr_conselheiro'))]"/>
+    </record>
+    <record id="survey.menu_surveys" model="ir.ui.menu">
+        <field name="group_ids" eval="[(4, ref('group_nuvemjr_conselheiro'))]"/>
+    </record>
+
+    <!-- Oculta Aplicativos e Testes de quem não é Administrador / Direitos de Acesso -->
+    <record id="base.menu_management" model="ir.ui.menu">
+        <field name="group_ids" eval="[(6, 0, [ref('base.group_system'), ref('base.group_erp_manager')])]"/>
+    </record>
+    <record id="base.menu_tests" model="ir.ui.menu">
+        <field name="group_ids" eval="[(6, 0, [ref('base.group_system'), ref('base.group_no_one')])]"/>
+    </record>
+</odoo>
