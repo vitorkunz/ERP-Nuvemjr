@@ -1,4 +1,4 @@
-from odoo import Command, api, fields, models
+from odoo import Command, fields, models
 
 
 class ResUsers(models.Model):
@@ -25,26 +25,32 @@ class ResUsers(models.Model):
             user.is_nuvemjr_conselheiro = (conselheiro_group.id in group_ids) and not is_system
 
     def action_apply_nuvemjr_alumni_role(self):
-        """Converte o usuário para Portal com a role Alumni, preservando o login atual."""
-        portal_group = self.env.ref("base.group_portal")
-        alumni_group = self.env.ref("nuvemjr_marketing_agency.group_nuvemjr_alumni")
-        target_group_ids = [portal_group.id, alumni_group.id]
+        """Limpa todas as roles anteriores e aplica exclusivamente a role Alumni (Portal)."""
+        role_alumni = self.env.ref("nuvemjr_marketing_agency.role_nuvemjr_alumni")
         for user in self.sudo():
-            user.write(
+            user.with_context(skip_nuvemjr_privilege_check=True).write(
                 {
                     "active": True,
                     "notification_type": "email",
-                    "group_ids": [Command.set(target_group_ids)],
+                    "role_line_ids": [
+                        Command.clear(),
+                        Command.create({"role_id": role_alumni.id, "is_hr_managed": True}),
+                    ],
                 }
             )
+            user.set_groups_from_roles(force=True)
 
     def action_apply_nuvemjr_conselheiro_role(self):
-        """Aplica exclusivamente a role Conselheiro (somente leitura), limpando grupos de escrita."""
-        conselheiro_group = self.env.ref("nuvemjr_marketing_agency.group_nuvemjr_conselheiro")
+        """Limpa todas as roles anteriores e aplica exclusivamente a role Conselheiro."""
+        role_conselheiro = self.env.ref("nuvemjr_marketing_agency.role_nuvemjr_conselheiro")
         for user in self.sudo():
-            user.write(
+            user.with_context(skip_nuvemjr_privilege_check=True).write(
                 {
                     "active": True,
-                    "group_ids": [Command.set([conselheiro_group.id])],
+                    "role_line_ids": [
+                        Command.clear(),
+                        Command.create({"role_id": role_conselheiro.id, "is_hr_managed": True}),
+                    ],
                 }
             )
+            user.set_groups_from_roles(force=True)

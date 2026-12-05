@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!-- =================================================================== -->
+    <!-- Roles Operacionais por Diretoria                                     -->
+    <!-- =================================================================== -->
+    <record id="role_nuvemjr_comercial" model="res.users.role">
+        <field name="name">Nuvem Jr. — Comercial</field>
+        <field name="sequence">10</field>
+        <field name="comment">Membros efetivos (Assessor/Gerente) da Diretoria Comercial: CRM, Vendas, Projetos e leitura financeira.</field>
+        <field name="implied_ids" eval="[(6, 0, [
+            ref('base.group_user'),
+            ref('account.group_account_readonly'),
+            ref('hr_holidays.group_hr_holidays_employee'),
+            ref('project.group_project_user'),
+            ref('sales_team.group_sale_salesman_all_leads'),
+            ref('nuvemjr_marketing_agency.group_menu_sales'),
+        ])]"/>
+    </record>
+
+    <record id="role_nuvemjr_marketing" model="res.users.role">
+        <field name="name">Nuvem Jr. — Marketing</field>
+        <field name="sequence">20</field>
+        <field name="comment">Membros efetivos (Assessor/Gerente) da Diretoria de Marketing: Email Marketing, Eventos, Pesquisas, Website, CRM e Projetos.</field>
+        <field name="implied_ids" eval="[(6, 0, [
+            ref('base.group_user'),
+            ref('account.group_account_readonly'),
+            ref('hr_holidays.group_hr_holidays_employee'),
+            ref('project.group_project_user'),
+            ref('sales_team.group_sale_salesman_all_leads'),
+            ref('event.group_event_user'),
+            ref('mass_mailing.group_mass_mailing_campaign'),
+            ref('mass_mailing.group_mass_mailing_user'),
+            ref('survey.group_survey_user'),
+            ref('website.group_website_designer'),
+        ])]"/>
+    </record>
+
+    <record id="role_nuvemjr_projetos" model="res.users.role">
+        <field name="name">Nuvem Jr. — Projetos</field>
+        <field name="sequence">30</field>
+        <field name="comment">Membros efetivos (Assessor/Gerente) da Diretoria de Projetos: gestão de projetos, vendas, pesquisas e CRM.</field>
+        <field name="implied_ids" eval="[(6, 0, [
+            ref('base.group_user'),
+            ref('account.group_account_readonly'),
+            ref('hr_holidays.group_hr_holidays_employee'),
+            ref('project.group_project_user'),
+            ref('project.group_project_manager'),
+            ref('sales_team.group_sale_salesman_all_leads'),
+            ref('nuvemjr_marketing_agency.group_menu_sales'),
+            ref('survey.group_survey_user'),
+        ])]"/>
+    </record>
+
+    <record id="role_nuvemjr_gp" model="res.users.role">
+        <field name="name">Nuvem Jr. — Gestão de Pessoas</field>
+        <field name="sequence">40</field>
+        <field name="comment">Membros efetivos (Assessor/Gerente) de Gestão de Pessoas: RH, Recrutamento, Folgas, Planilha de Horas, Despesas e Eventos.</field>
+        <field name="implied_ids" eval="[(6, 0, [
+            ref('base.group_user'),
+            ref('account.group_account_readonly'),
+            ref('hr_holidays.group_hr_holidays_employee'),
+            ref('project.group_project_user'),
+            ref('sales_team.group_sale_salesman_all_leads'),
+            ref('event.group_event_user'),
+            ref('hr.group_hr_user'),
+            ref('hr_expense.group_hr_expense_user'),
+            ref('hr_holidays.group_hr_holidays_user'),
+            ref('hr_recruitment.group_hr_recruitment_user'),
+            ref('hr_timesheet.group_hr_timesheet_approver'),
+            ref('hr_timesheet.group_hr_timesheet_user'),
+            ref('website.group_website_restricted_editor'),
+        ])]"/>
+    </record>
+
+    <record id="role_nuvemjr_adm_fin" model="res.users.role">
+        <field name="name">Nuvem Jr. — Administrativo-Financeiro</field>
+        <field name="sequence">50</field>
+        <field name="comment">Membros efetivos (Assessor/Gerente) do Administrativo-Financeiro: Financeiro/Contabilidade, Despesas, DRE/MIS Builder e gestão de Roles/Direitos de Acesso.</field>
+        <field name="implied_ids" eval="[(6, 0, [
+            ref('base.group_user'),
+            ref('account.group_account_user'),
+            ref('hr_holidays.group_hr_holidays_employee'),
+            ref('project.group_project_user'),
+            ref('sales_team.group_sale_salesman_all_leads'),
+            ref('hr_expense.group_hr_expense_user'),
+            ref('mis_builder.group_edit_annotation'),
+            ref('base.group_erp_manager'),
+        ])]"/>
+    </record>
+
+    <!-- =================================================================== -->
+    <!-- Roles Especiais por Cargo / Offboarding                              -->
+    <!-- =================================================================== -->
+    <record id="role_nuvemjr_diretoria" model="res.users.role">
+        <field name="name">Nuvem Jr. — Diretoria Executiva</field>
+        <field name="sequence">60</field>
+        <field name="comment">Diretores e Presidência Executiva: acesso administrativo completo a todos os aplicativos e configurações.</field>
+        <field name="implied_ids" eval="[(6, 0, [
+            ref('base.group_user'),
+            ref('base.group_system'),
+            ref('account.group_account_manager'),
+            ref('event.group_event_manager'),
+            ref('hr.group_hr_manager'),
+            ref('hr_expense.group_hr_expense_manager'),
+            ref('hr_holidays.group_hr_holidays_manager'),
+            ref('hr_holidays.group_hr_holidays_responsible'),
+            ref('hr_recruitment.group_hr_recruitment_manager'),
+            ref('hr_timesheet.group_hr_timesheet_user'),
+            ref('hr_timesheet.group_timesheet_manager'),
+            ref('mass_mailing.group_mass_mailing_campaign'),
+            ref('mass_mailing.group_mass_mailing_user'),
+            ref('mis_builder.group_edit_annotation'),
+            ref('nuvemjr_marketing_agency.group_menu_sales'),
+            ref('product.group_product_manager'),
+            ref('project.group_project_manager'),
+            ref('project.group_project_user'),
+            ref('sales_team.group_sale_manager'),
+            ref('sales_team.group_sale_salesman_all_leads'),
+            ref('spreadsheet_dashboard.group_dashboard_manager'),
+            ref('survey.group_survey_manager'),
+            ref('website.group_website_designer'),
+        ])]"/>
+    </record>
+
+    <record id="role_nuvemjr_trainee" model="res.users.role">
+        <field name="name">Nuvem Jr. — Trainee</field>
+        <field name="sequence">70</field>
+        <field name="comment">Trainees em processo formativo: acesso a Projetos/Tarefas, Discuss, Calendário, Contatos e Folgas próprias (sem CRM, Vendas, Financeiro ou RH).</field>
+        <field name="implied_ids" eval="[(6, 0, [
+            ref('base.group_user'),
+            ref('base.group_user_regular'),
+            ref('project.group_project_user'),
+            ref('hr_holidays.group_hr_holidays_employee'),
+        ])]"/>
+    </record>
+
+    <record id="role_nuvemjr_conselheiro" model="res.users.role">
+        <field name="name">Nuvem Jr. — Conselheiro</field>
+        <field name="sequence">80</field>
+        <field name="comment">Conselheiros: visualização em todos os módulos de negócio sem escrita, com comentários no Chatter e Discuss.</field>
+        <field name="implied_ids" eval="[(6, 0, [
+            ref('nuvemjr_marketing_agency.group_nuvemjr_conselheiro'),
+        ])]"/>
+    </record>
+
+    <record id="role_nuvemjr_alumni" model="res.users.role">
+        <field name="name">Nuvem Jr. — Alumni</field>
+        <field name="sequence">90</field>
+        <field name="share" eval="True"/>
+        <field name="comment">Ex-membros egressos (Alumni): acesso exclusivo de Portal (/my e eventos), sem acesso ao backend do ERP.</field>
+        <field name="implied_ids" eval="[(6, 0, [
+            ref('nuvemjr_marketing_agency.group_nuvemjr_alumni'),
+            ref('base.group_portal'),
+        ])]"/>
+    </record>
+</odoo>

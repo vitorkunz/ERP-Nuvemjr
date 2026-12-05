@@ -63,6 +63,7 @@ $CandidateAddons = @(
     "c:\Odoo ERP\custom_addons",
     "c:\Odoo ERP\vendor\muk_web",
     "c:\Odoo ERP\vendor\oca_server_ux",
+    "c:\Odoo ERP\vendor\oca_server_backend",
     "c:\Odoo ERP\vendor\oca_reporting_engine",
     "c:\Odoo ERP\vendor\oca_account_financial_tools",
     "c:\Odoo ERP\vendor\oca_account_financial_reporting",

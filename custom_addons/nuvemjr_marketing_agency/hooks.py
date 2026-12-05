@@ -694,6 +694,134 @@ def _grant_conselheiro_submenus(env):
     env.transaction.invalidate_ormcache()
 
 
+def ensure_nuvemjr_roles_and_mappings(env):
+    """Vincula de forma idempotente as roles aos Departamentos e Cargos da Nuvem Jr."""
+    env["res.groups"].sudo()._apply_group_regular()
+
+    dept_mappings = [
+        ("nuvemjr_marketing_agency.hr_dept_comercial", "nuvemjr_marketing_agency.role_nuvemjr_comercial"),
+        ("nuvemjr_marketing_agency.hr_dept_marketing", "nuvemjr_marketing_agency.role_nuvemjr_marketing"),
+        ("nuvemjr_marketing_agency.hr_dept_projetos", "nuvemjr_marketing_agency.role_nuvemjr_projetos"),
+        ("nuvemjr_marketing_agency.hr_dept_gestao_pessoas", "nuvemjr_marketing_agency.role_nuvemjr_gp"),
+        ("nuvemjr_marketing_agency.hr_dept_adm_fin", "nuvemjr_marketing_agency.role_nuvemjr_adm_fin"),
+        ("nuvemjr_marketing_agency.hr_dept_presidencia", "nuvemjr_marketing_agency.role_nuvemjr_diretoria"),
+        ("nuvemjr_marketing_agency.hr_dept_conselho", "nuvemjr_marketing_agency.role_nuvemjr_conselheiro"),
+        ("nuvemjr_marketing_agency.hr_dept_alumni", "nuvemjr_marketing_agency.role_nuvemjr_alumni"),
+    ]
+    for dept_xmlid, role_xmlid in dept_mappings:
+        dept = env.ref(dept_xmlid, raise_if_not_found=False)
+        role = env.ref(role_xmlid, raise_if_not_found=False)
+        if dept and role and not dept.nuvemjr_role_id:
+            dept.sudo().write({"nuvemjr_role_id": role.id})
+
+    job_mappings = [
+        ("nuvemjr_marketing_agency.hr_job_diretor", "nuvemjr_marketing_agency.role_nuvemjr_diretoria", True),
+        ("nuvemjr_marketing_agency.hr_job_presidente", "nuvemjr_marketing_agency.role_nuvemjr_diretoria", True),
+        ("nuvemjr_marketing_agency.hr_job_trainee", "nuvemjr_marketing_agency.role_nuvemjr_trainee", True),
+        ("nuvemjr_marketing_agency.hr_job_conselheiro", "nuvemjr_marketing_agency.role_nuvemjr_conselheiro", True),
+        ("nuvemjr_marketing_agency.hr_job_alumni", "nuvemjr_marketing_agency.role_nuvemjr_alumni", True),
+    ]
+    for job_xmlid, role_xmlid, exclusive in job_mappings:
+        job = env.ref(job_xmlid, raise_if_not_found=False)
+        role = env.ref(role_xmlid, raise_if_not_found=False)
+        if job and role and not job.nuvemjr_role_id:
+            job.sudo().write(
+                {
+                    "nuvemjr_role_id": role.id,
+                    "nuvemjr_role_exclusive": exclusive,
+                }
+            )
+
+
+def migrate_existing_members_to_roles(env):
+    """Migra membros ativos vinculados a funcionários para as roles gerenciadas pelo RH."""
+    employees = env["hr.employee"].sudo().search(
+        [("active", "=", True), ("user_id", "!=", False)]
+    )
+    if employees:
+        employees.with_context(skip_nuvemjr_privilege_check=True).action_sync_nuvemjr_roles(
+            replace_all=True
+        )
+
+
+def ensure_test_role_users(env):
+    """Cria de forma idempotente 15 usuários/funcionários de teste cobrindo todos os cargos e áreas."""
+    Users = env["res.users"].sudo().with_context(
+        no_reset_password=True,
+        skip_nuvemjr_role_sync=True,
+        skip_nuvemjr_privilege_check=True,
+    )
+    Employees = env["hr.employee"].sudo().with_context(
+        skip_nuvemjr_role_sync=True,
+        skip_nuvemjr_privilege_check=True,
+    )
+    company = env.ref("base.main_company", raise_if_not_found=False) or env.company
+
+    specs = [
+        ("[Teste] Trainee", "teste.trainee@nuvemjr.com.br", "hr_job_trainee", None, True),
+        ("[Teste] Assessor Comercial", "teste.assessor.comercial@nuvemjr.com.br", "hr_job_assessor", "hr_dept_comercial", True),
+        ("[Teste] Gerente Comercial", "teste.gerente.comercial@nuvemjr.com.br", "hr_job_gerente", "hr_dept_comercial", True),
+        ("[Teste] Assessor Marketing", "teste.assessor.marketing@nuvemjr.com.br", "hr_job_assessor", "hr_dept_marketing", True),
+        ("[Teste] Gerente Marketing", "teste.gerente.marketing@nuvemjr.com.br", "hr_job_gerente", "hr_dept_marketing", True),
+        ("[Teste] Assessor Projetos", "teste.assessor.projetos@nuvemjr.com.br", "hr_job_assessor", "hr_dept_projetos", True),
+        ("[Teste] Gerente Projetos", "teste.gerente.projetos@nuvemjr.com.br", "hr_job_gerente", "hr_dept_projetos", True),
+        ("[Teste] Assessor GP", "teste.assessor.gp@nuvemjr.com.br", "hr_job_assessor", "hr_dept_gestao_pessoas", True),
+        ("[Teste] Gerente GP", "teste.gerente.gp@nuvemjr.com.br", "hr_job_gerente", "hr_dept_gestao_pessoas", True),
+        ("[Teste] Assessor Adm-Fin", "teste.assessor.admfin@nuvemjr.com.br", "hr_job_assessor", "hr_dept_adm_fin", True),
+        ("[Teste] Gerente Adm-Fin", "teste.gerente.admfin@nuvemjr.com.br", "hr_job_gerente", "hr_dept_adm_fin", True),
+        ("[Teste] Diretor Nuvem", "teste.diretor@nuvemjr.com.br", "hr_job_diretor", "hr_dept_presidencia", True),
+        ("[Teste] Presidente Nuvem", "teste.presidente@nuvemjr.com.br", "hr_job_presidente", "hr_dept_presidencia", True),
+        ("[Teste] Conselheiro Nuvem", "teste.conselheiro@nuvemjr.com.br", "hr_job_conselheiro", "hr_dept_conselho", True),
+        ("[Teste] Alumni Nuvem", "teste.alumni@nuvemjr.com.br", "hr_job_alumni", "hr_dept_alumni", False),
+    ]
+
+    for name, login, job_xmlid, dept_xmlid, emp_active in specs:
+        job = env.ref(f"nuvemjr_marketing_agency.{job_xmlid}", raise_if_not_found=False)
+        dept = (
+            env.ref(f"nuvemjr_marketing_agency.{dept_xmlid}", raise_if_not_found=False)
+            if dept_xmlid
+            else False
+        )
+        user = Users.with_context(active_test=False).search([("login", "=", login)], limit=1)
+        if not user:
+            user = Users.create(
+                {
+                    "name": name,
+                    "login": login,
+                    "email": login,
+                    "password": "nuvem123",
+                    "company_id": company.id,
+                    "company_ids": [(6, 0, [company.id])],
+                }
+            )
+
+        emp = Employees.with_context(active_test=False).search(
+            [("user_id", "=", user.id)], limit=1
+        )
+        if not emp:
+            emp = Employees.create(
+                {
+                    "name": name,
+                    "user_id": user.id,
+                    "job_id": job.id if job else False,
+                    "department_id": dept.id if dept else False,
+                    "work_email": login,
+                    "company_id": company.id,
+                }
+            )
+        if emp_active:
+            if not emp.active:
+                emp.action_unarchive()
+            emp.with_context(
+                skip_nuvemjr_role_sync=False,
+                skip_nuvemjr_privilege_check=True,
+            ).action_sync_nuvemjr_roles(replace_all=True)
+        else:
+            if emp.active:
+                emp.action_archive()
+            user.action_apply_nuvemjr_alumni_role()
+
+
 def post_init_hook(env):
     _configure_crm_stages(env)
     _link_service_income_account(env)
@@ -701,7 +829,10 @@ def post_init_hook(env):
     _setup_project_groups(env)
     _setup_demo_timesheet(env)
     ensure_offboarding_master_data(env)
+    ensure_nuvemjr_roles_and_mappings(env)
     apply_nuvemjr_branding_and_icons(env)
     apply_nuvemjr_website_setup(env)
     _configure_app_menu_order(env)
     _grant_conselheiro_submenus(env)
+    migrate_existing_members_to_roles(env)
+    ensure_test_role_users(env)

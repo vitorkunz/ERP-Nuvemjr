@@ -222,7 +222,7 @@ class HrEmployeeDeparture(models.Model):
         employee.version_ids.filtered(lambda v: v.date_version > departure.departure_date).unlink()
         version = employee._get_version(departure.departure_date) or employee.current_version_id
         if version:
-            version.write(
+            version.with_context(skip_nuvemjr_role_sync=True).write(
                 {
                     "job_id": alumni_job.id if alumni_job else version.job_id.id,
                     "department_id": alumni_dept.id if alumni_dept else version.department_id.id,
@@ -233,12 +233,16 @@ class HrEmployeeDeparture(models.Model):
             if archive_user:
                 other_active = user.employee_ids.filtered(lambda e: e.active and e.id != employee.id)
                 if user.active and not other_active:
+                    if user.role_line_ids:
+                        user.with_context(skip_nuvemjr_privilege_check=True).write(
+                            {"role_line_ids": [Command.clear()]}
+                        )
                     user.action_archive()
             else:
                 user.action_apply_nuvemjr_alumni_role()
 
         if employee.active:
-            employee.action_archive()
+            employee.with_context(skip_nuvemjr_role_sync=True).action_archive()
 
         departure.apply_date = fields.Date.context_today(self)
         label = (
@@ -260,15 +264,16 @@ class HrEmployeeDeparture(models.Model):
         }
         if departure.last_contract_date_end is not False:
             version_vals["contract_date_end"] = departure.last_contract_date_end
-        existing_same_date = employee.version_ids.filtered(lambda v: v.date_version == eff_date)[:1]
+        emp_ctx = employee.with_context(skip_nuvemjr_role_sync=True)
+        existing_same_date = emp_ctx.version_ids.filtered(lambda v: v.date_version == eff_date)[:1]
         if existing_same_date:
-            existing_same_date.write(version_vals)
+            existing_same_date.with_context(skip_nuvemjr_role_sync=True).write(version_vals)
         else:
-            new_version = employee.create_version({"date_version": eff_date})
-            new_version.write(version_vals)
-        employee.version_ids.filtered(lambda v: v.departure_id == departure).write(
-            {"departure_id": False}
-        )
+            new_version = emp_ctx.create_version({"date_version": eff_date})
+            new_version.with_context(skip_nuvemjr_role_sync=True).write(version_vals)
+        emp_ctx.version_ids.filtered(lambda v: v.departure_id == departure).with_context(
+            skip_nuvemjr_role_sync=True
+        ).write({"departure_id": False})
 
         if user:
             user.action_apply_nuvemjr_conselheiro_role()
@@ -291,6 +296,12 @@ class HrEmployeeDeparture(models.Model):
         conselho_dept = self.env.ref(
             "nuvemjr_marketing_agency.hr_dept_conselho", raise_if_not_found=False
         )
+        role_conselheiro = self.env.ref(
+            "nuvemjr_marketing_agency.role_nuvemjr_conselheiro", raise_if_not_found=False
+        )
+        role_alumni = self.env.ref(
+            "nuvemjr_marketing_agency.role_nuvemjr_alumni", raise_if_not_found=False
+        )
 
         departures_to_apply = self._get_departures_to_archive()
         applied_messages = []
@@ -306,6 +317,20 @@ class HrEmployeeDeparture(models.Model):
                         "The apply date isn't reached yet for the departure of %(emp)s.",
                         emp=departure.employee_id.name,
                     )
+                )
+
+            emp = departure.employee_id
+            if emp.user_id:
+                user_sudo = emp.user_id.sudo()
+                old_roles = user_sudo.role_line_ids.mapped("role_id")
+                if departure.nuvemjr_outcome == "conselheiro":
+                    target_roles = role_conselheiro or self.env["res.users.role"]
+                elif departure.nuvemjr_outcome == "alumni":
+                    target_roles = role_alumni or self.env["res.users.role"]
+                else:
+                    target_roles = self.env["res.users.role"]
+                emp._check_nuvemjr_role_privilege_guard(
+                    old_roles, target_roles, target_user=user_sudo
                 )
 
             summary = departure._transfer_pending_items()
