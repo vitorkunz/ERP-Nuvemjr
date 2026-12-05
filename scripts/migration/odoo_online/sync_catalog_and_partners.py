@@ -4,6 +4,7 @@ import argparse
 import os
 import re
 import sys
+import unicodedata
 import xmlrpc.client
 
 import requests
@@ -35,6 +36,24 @@ def _clean_vat(vat):
     if not vat:
         return ""
     return re.sub(r"\D+", "", str(vat))
+
+
+def _norm_city(name):
+    raw = unicodedata.normalize("NFKD", (name or "").strip().lower())
+    ascii_s = "".join(ch for ch in raw if not unicodedata.combining(ch))
+    for ch in ("'", "`", "-", ".", ","):
+        ascii_s = ascii_s.replace(ch, " ")
+    return " ".join(ascii_s.split())
+
+
+def _parse_street(street):
+    raw = (street or "").strip()
+    if not raw:
+        return "", ""
+    m = re.match(r"^(.*?),\s*(\d+[A-Za-z0-9/-]*|s/n|sn)\b(.*)$", raw, re.IGNORECASE)
+    if m:
+        return m.group(1).strip(), m.group(2).strip()
+    return raw, ""
 
 
 class OdooOnlineClient:
@@ -136,7 +155,24 @@ def _build_geo_maps(online, local):
         if lcid and code and (lcid, code) in local_states:
             state_map[st["id"]] = local_states[(lcid, code)]
 
-    return country_map, state_map
+    br_country_id = local_countries.get("BR")
+    local_cities = {}
+    if br_country_id:
+        for ct in local.search_read(
+            "res.city",
+            [("country_id", "=", br_country_id)],
+            ["id", "name", "state_id"],
+        ):
+            sid = _m2o_id(ct.get("state_id"))
+            nc = _norm_city(ct.get("name"))
+            if not nc:
+                continue
+            if sid and (sid, nc) not in local_cities:
+                local_cities[(sid, nc)] = ct["id"]
+            if (None, nc) not in local_cities:
+                local_cities[(None, nc)] = ct["id"]
+
+    return country_map, state_map, local_cities, br_country_id
 
 
 def run_sync(args):
@@ -151,7 +187,7 @@ def run_sync(args):
     online = OdooOnlineClient(args.online_url, api_key)
     local = OdooLocalRpc(args.url, args.db, args.user, password)
 
-    country_map, state_map = _build_geo_maps(online, local)
+    country_map, state_map, local_cities, br_country_id = _build_geo_maps(online, local)
 
     partner_fields_local = set(local.execute("res.partner", "fields_get", [], {"attributes": ["type"]}).keys())
     product_fields_local = set(local.execute("product.template", "fields_get", [], {"attributes": ["type"]}).keys())
@@ -172,10 +208,15 @@ def run_sync(args):
             "phone",
             "street",
             "street2",
+            "street_name",
+            "street_number",
+            "street_number2",
             "city",
             "zip",
             "state_id",
             "country_id",
+            "l10n_br_ie_code",
+            "l10n_br_im_code",
             "website",
             "comment",
             "function",
@@ -243,7 +284,20 @@ def run_sync(args):
             "is_company": bool(p.get("is_company")),
             "type": p.get("type") or "contact",
         }
-        for fname in ("vat", "email", "phone", "street", "street2", "city", "zip", "website", "comment", "function"):
+        for fname in (
+            "vat",
+            "email",
+            "phone",
+            "street",
+            "street2",
+            "city",
+            "zip",
+            "website",
+            "comment",
+            "function",
+            "l10n_br_ie_code",
+            "l10n_br_im_code",
+        ):
             if fname in partner_fields_local and p.get(fname):
                 vals[fname] = p[fname]
         if "customer_rank" in partner_fields_local and p.get("customer_rank") is not None:
@@ -258,54 +312,96 @@ def run_sync(args):
         if osid and osid in state_map:
             vals["state_id"] = state_map[osid]
 
+        is_br = (br_country_id and vals.get("country_id") == br_country_id) or (
+            len(clean_vat) in (11, 14) and not vals.get("country_id")
+        )
+        if is_br:
+            if br_country_id and not vals.get("country_id"):
+                vals["country_id"] = br_country_id
+            if "street_name" in partner_fields_local:
+                st_name = (p.get("street_name") or "").strip()
+                st_num = (p.get("street_number") or "").strip()
+                if not st_name and p.get("street"):
+                    st_name, parsed_num = _parse_street(p.get("street"))
+                    if not st_num:
+                        st_num = parsed_num
+                if st_name:
+                    vals["street_name"] = st_name
+                if st_num and "street_number" in partner_fields_local:
+                    vals["street_number"] = st_num
+            if "district" in partner_fields_local and p.get("street2"):
+                vals["district"] = str(p["street2"]).strip()[:32]
+                if p.get("street_number2"):
+                    vals["street2"] = str(p["street_number2"]).strip()
+                else:
+                    vals.pop("street2", None)
+            elif p.get("street_number2"):
+                vals["street2"] = str(p["street_number2"]).strip()
+            if "city_id" in partner_fields_local and p.get("city"):
+                nc = _norm_city(p.get("city"))
+                cid_match = local_cities.get((vals.get("state_id"), nc)) or local_cities.get((None, nc))
+                if cid_match:
+                    vals["city_id"] = cid_match
+            if vals.get("is_company") and "legal_name" in partner_fields_local and not vals.get("legal_name"):
+                vals["legal_name"] = vals["name"]
+
+        def _save_partner(p_vals):
+            nonlocal target_id
+            if target_id:
+                local.execute("res.partner", "write", [target_id], p_vals, context=IMPORT_CONTEXT)
+                local.register_xmlid(xmlid, "res.partner", target_id)
+                stats["partners_updated"] += 1
+            else:
+                target_id = local.execute("res.partner", "create", p_vals, context=IMPORT_CONTEXT)
+                local.register_xmlid(xmlid, "res.partner", target_id)
+                stats["partners_created"] += 1
+
         if args.apply:
             try:
-                if target_id:
-                    local.execute("res.partner", "write", [target_id], vals, context=IMPORT_CONTEXT)
-                    local.register_xmlid(xmlid, "res.partner", target_id)
-                    stats["partners_updated"] += 1
-                else:
-                    target_id = local.execute("res.partner", "create", vals, context=IMPORT_CONTEXT)
-                    local.register_xmlid(xmlid, "res.partner", target_id)
-                    stats["partners_created"] += 1
+                _save_partner(vals)
             except xmlrpc.client.Fault as exc:
-                if "CPF" not in str(exc) and "CNPJ" not in str(exc) and "vat" not in str(exc).lower():
+                err_low = str(exc).lower()
+                is_ie_err = any(k in err_low for k in ("inscri", "state tax number", "l10n_br_ie_code"))
+                is_vat_err = any(k in err_low for k in ("cpf", "cnpj", "vat", "already a partner", "duplic"))
+                if not is_ie_err and not is_vat_err:
                     raise
-                raw_vat = vals.pop("vat", None)
-                fixed_vat = None
-                if raw_vat:
-                    digits = _clean_vat(raw_vat)
-                    if len(digits) == 13:
-                        fixed_vat = digits.zfill(14)
-                    elif len(digits) == 10:
-                        fixed_vat = digits.zfill(11)
-                if fixed_vat:
-                    try:
-                        vals["vat"] = fixed_vat
-                        if target_id:
-                            local.execute("res.partner", "write", [target_id], vals, context=IMPORT_CONTEXT)
-                            local.register_xmlid(xmlid, "res.partner", target_id)
-                            stats["partners_updated"] += 1
-                        else:
-                            target_id = local.execute("res.partner", "create", vals, context=IMPORT_CONTEXT)
-                            local.register_xmlid(xmlid, "res.partner", target_id)
-                            stats["partners_created"] += 1
-                        print(f"[AVISO] VAT corrigido com zero a esquerda para '{vals['name']}': {raw_vat} -> {fixed_vat}")
-                        raw_vat = None
-                    except xmlrpc.client.Fault:
-                        vals.pop("vat", None)
-                if raw_vat is not None:
+
+                if is_ie_err and "l10n_br_ie_code" in vals:
+                    bad_ie = vals.pop("l10n_br_ie_code")
                     prev_comment = vals.get("comment") or ""
-                    vals["comment"] = f"{prev_comment}\n[CNPJ/CPF pendente de revisao do Odoo Online: {raw_vat}]".strip()
-                    if target_id:
-                        local.execute("res.partner", "write", [target_id], vals, context=IMPORT_CONTEXT)
-                        local.register_xmlid(xmlid, "res.partner", target_id)
-                        stats["partners_updated"] += 1
-                    else:
-                        target_id = local.execute("res.partner", "create", vals, context=IMPORT_CONTEXT)
-                        local.register_xmlid(xmlid, "res.partner", target_id)
-                        stats["partners_created"] += 1
-                    print(f"[AVISO] VAT invalido ignorado (salvo em notas) para '{vals['name']}': {raw_vat}")
+                    vals["comment"] = f"{prev_comment}\n[IE pendente de revisao do Odoo Online: {bad_ie}]".strip()
+                    print(f"[AVISO] IE invalida ignorada (salva em notas) para '{vals['name']}': {bad_ie}")
+                    try:
+                        _save_partner(vals)
+                        err_low = ""
+                    except xmlrpc.client.Fault as exc2:
+                        err_low = str(exc2).lower()
+                        is_vat_err = any(k in err_low for k in ("cpf", "cnpj", "vat", "already a partner", "duplic"))
+                        if not is_vat_err:
+                            raise
+
+                if err_low:
+                    raw_vat = vals.pop("vat", None)
+                    fixed_vat = None
+                    if raw_vat and "already a partner" not in err_low and "duplic" not in err_low:
+                        digits = _clean_vat(raw_vat)
+                        if len(digits) == 13:
+                            fixed_vat = digits.zfill(14)
+                        elif len(digits) == 10:
+                            fixed_vat = digits.zfill(11)
+                    if fixed_vat:
+                        try:
+                            vals["vat"] = fixed_vat
+                            _save_partner(vals)
+                            print(f"[AVISO] VAT corrigido com zero a esquerda para '{vals['name']}': {raw_vat} -> {fixed_vat}")
+                            raw_vat = None
+                        except xmlrpc.client.Fault:
+                            vals.pop("vat", None)
+                    if raw_vat is not None:
+                        prev_comment = vals.get("comment") or ""
+                        vals["comment"] = f"{prev_comment}\n[CNPJ/CPF pendente de revisao do Odoo Online: {raw_vat}]".strip()
+                        _save_partner(vals)
+                        print(f"[AVISO] VAT invalido/duplicado ignorado (salvo em notas) para '{vals['name']}': {raw_vat}")
             online_to_local_partner[p["id"]] = target_id
             if clean_vat:
                 local_by_vat[clean_vat] = target_id
