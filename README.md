@@ -13,6 +13,8 @@ Configuracao como codigo do ERP da **Nuvem Jr.** (Empresa Junior de Consultoria 
   - `oca_account_financial_reporting/` (`OCA/account-financial-reporting` @ `20.0` + PR `#1584`) -> `account_tax_balance`, `account_financial_report`
   - `oca_mis_builder/` (`OCA/mis-builder` PR `#842` + PR `#853`) -> `mis_builder`, `mis_builder_budget`
   - `oca_contract/` (`OCA/contract` PR `#1566` + PR `#1568`) -> `contract`, `contract_sale`
+  - `oca_product_attribute/` (`OCA/product-attribute` @ `20.0`) -> `uom_alias`
+  - `oca_l10n_brazil/` (`OCA/l10n-brazil` @ `20.0` + PRs `#5256`, `#5247`, `#5261`, `#5262`) -> `l10n_br_base`, `l10n_br_coa`, `l10n_br_crm`, `l10n_br_fiscal`, `l10n_br_account`, `l10n_br_zip`, `l10n_br_cnpj_search`, `l10n_br_crm_cnpj_search`
 - `odoo.conf` — Configuracao local com todos os `addons_path` para CLI (`odoo-bin`).
 - `scripts/install_nuvemjr.ps1` — Faz backup via `pg_dump` e instala/atualiza o modulo `nuvemjr_marketing_agency`.
 - `scripts/update_odoo_service_conf.ps1` — Atualiza o `odoo.conf` do servico Windows `odoo-server-20.0` (requer PowerShell como Administrador).

@@ -1,8 +1,12 @@
 import base64
+import logging
+import unicodedata
 from datetime import date
 from dateutil.relativedelta import relativedelta
 
 from odoo.tools.misc import file_open
+
+_logger = logging.getLogger(__name__)
 
 
 def _read_module_b64(rel_path):
@@ -23,7 +27,6 @@ def _apply_company_branding(env):
         "background_image": _read_module_b64("static/src/img/appsmenu_bg.png"),
         "primary_color": "#3080F9",
         "secondary_color": "#4172BC",
-        "street": "Av. Roraima, 1000 — Camobi",
         "street2": "Prédio 74B, sala 3409",
         "city": "Santa Maria",
         "state_id": state_rs.id if state_rs else False,
@@ -37,6 +40,20 @@ def _apply_company_branding(env):
             "Viva o novo. Experimente o inusitado!</p>"
         ),
     }
+    if "street_name" in company._fields:
+        santa_maria = env.ref("l10n_br_base.city_4316907", raise_if_not_found=False)
+        vals.update(
+            {
+                "street_name": "Av. Roraima",
+                "street_number": "1000",
+                "district": "Camobi",
+                "zip": "97105-900",
+            }
+        )
+        if santa_maria and "city_id" in company._fields:
+            vals["city_id"] = santa_maria.id
+    else:
+        vals["street"] = "Av. Roraima, 1000 — Camobi"
     for field_name, val in (
         ("social_linkedin", "https://linkedin.com/company/nuvemjr"),
         ("social_instagram", "https://instagram.com/nuvemjr"),
@@ -499,6 +516,7 @@ def _configure_app_menu_order(env):
         ("project.menu_main_pm", 80),
         ("hr_timesheet.timesheet_menu_root", 90),
         ("account.menu_finance", 100),
+        ("l10n_br_fiscal.fiscal_menu", 105),
         ("hr_expense.menu_hr_expense_root", 110),
         # Pessoas / Gente & Gestão
         ("hr.menu_hr_root", 120),
@@ -621,6 +639,7 @@ def _grant_conselheiro_submenus(env):
     )
     excluded_config_xmlids = (
         "account.menu_finance_configuration",
+        "l10n_br_fiscal.configuration_menu",
         "crm.crm_menu_config",
         "sale.menu_sale_config",
         "project.menu_project_config",
@@ -661,6 +680,7 @@ def _grant_conselheiro_submenus(env):
         "project.menu_main_pm",
         "hr_timesheet.timesheet_menu_root",
         "account.menu_finance",
+        "l10n_br_fiscal.fiscal_menu",
         "hr_expense.menu_hr_expense_root",
         "hr.menu_hr_root",
         "hr_recruitment.menu_hr_recruitment_root",
@@ -822,6 +842,214 @@ def ensure_test_role_users(env):
             user.action_apply_nuvemjr_alumni_role()
 
 
+_CITY_NAME_ALIASES = {
+    "amparo de sao francisco": "amparo do sao francisco",
+    "boa saude": "januario cicco",
+    "dona eusebia": "dona euzebia",
+    "fortaleza do tabocao": "tabocao",
+    "muquem de sao francisco": "muquem do sao francisco",
+    "santa teresinha": "santa terezinha",
+    "santo antonio do leverger": "santo antonio de leverger",
+    "sao thome das letras": "sao tome das letras",
+}
+
+
+def _normalize_city_name(name):
+    """Normaliza nome de município para pareamento entre l10n_br e l10n_br_base."""
+    if isinstance(name, dict):
+        name = name.get("en_US") or name.get("pt_BR") or next(iter(name.values()), "")
+    raw = unicodedata.normalize("NFKD", (name or "").strip().lower())
+    ascii_s = "".join(ch for ch in raw if not unicodedata.combining(ch))
+    for ch in ("'", "`", "-", ".", ","):
+        ascii_s = ascii_s.replace(ch, " ")
+    norm = " ".join(ascii_s.split())
+    return _CITY_NAME_ALIASES.get(norm, norm)
+
+
+def deduplicate_brazilian_cities(env):
+    """Consolida municípios do l10n_br nativo nos registros IBGE do l10n_br_base."""
+    City = env["res.city"].sudo()
+    if "ibge_code" not in City._fields:
+        return
+    country_br = env.ref("base.br", raise_if_not_found=False)
+    if not country_br:
+        return
+
+    cr = env.cr
+    # Corrige tradução automática literal de "Sales" (SP) -> "Vendas" em pt_BR
+    cr.execute(
+        """
+        UPDATE res_city
+        SET name = jsonb_set(name, '{pt_BR}', '"Sales"'::jsonb)
+        WHERE country_id = %s
+          AND name->>'en_US' = 'Sales'
+          AND name->>'pt_BR' = 'Vendas'
+        """,
+        [country_br.id],
+    )
+    cr.execute(
+        """
+        SELECT id, state_id, COALESCE(name->>'en_US', name->>'pt_BR', ''), ibge_code
+        FROM res_city
+        WHERE country_id = %s
+        """,
+        [country_br.id],
+    )
+    rows = cr.fetchall()
+    old_rows = [(cid, sid, cname) for cid, sid, cname, ibge in rows if not ibge]
+    if not old_rows:
+        _logger.info("deduplicate_brazilian_cities: nenhum município duplicado sem IBGE.")
+        return
+
+    new_by_key = {}
+    for cid, sid, cname, ibge in rows:
+        if ibge:
+            new_by_key[(sid, _normalize_city_name(cname))] = cid
+
+    matched = []
+    unmatched = []
+    for old_id, sid, cname in old_rows:
+        new_id = new_by_key.get((sid, _normalize_city_name(cname)))
+        if new_id and new_id != old_id:
+            matched.append((old_id, new_id))
+        else:
+            unmatched.append((old_id, sid, cname))
+
+    _logger.info(
+        "deduplicate_brazilian_cities: %s pareados, %s sem correspondência (de %s).",
+        len(matched),
+        len(unmatched),
+        len(old_rows),
+    )
+    max_unmatched = max(55, int(len(old_rows) * 0.01))
+    if len(unmatched) > max_unmatched:
+        raise RuntimeError(
+            f"deduplicate_brazilian_cities: {len(unmatched)} municípios sem correspondência "
+            f"(limite {max_unmatched}): {unmatched[:10]}"
+        )
+
+    if not matched:
+        return
+
+    old_ids = [o for o, _ in matched]
+    values_sql = ", ".join(f"({o}, {n})" for o, n in matched)
+
+    cr.execute(
+        """
+        SELECT c.conrelid::regclass::text AS tbl, a.attname AS col
+        FROM pg_constraint c
+        JOIN pg_attribute a ON a.attrelid = c.conrelid AND a.attnum = ANY(c.conkey)
+        WHERE c.contype = 'f' AND c.confrelid = 'res_city'::regclass
+        """
+    )
+    for tbl, col in cr.fetchall():
+        cr.execute(
+            f"""
+            UPDATE {tbl} AS t
+            SET {col} = m.new_id
+            FROM (VALUES {values_sql}) AS m(old_id, new_id)
+            WHERE t.{col} = m.old_id
+            """
+        )
+
+    cr.execute(
+        f"""
+        UPDATE ir_model_data AS d
+        SET res_id = m.new_id
+        FROM (VALUES {values_sql}) AS m(old_id, new_id)
+        WHERE d.model = 'res.city' AND d.res_id = m.old_id
+        """
+    )
+    cr.execute("DELETE FROM res_city WHERE id = ANY(%s)", [old_ids])
+    env.invalidate_all()
+
+
+def apply_nuvemjr_brazilian_localization(env):
+    """Configura empresa, provedores gratuitos CEP/CNPJ, impostos fiscais e os 7 serviços."""
+    company = env.ref("base.main_company", raise_if_not_found=False) or env.company
+    _apply_company_branding(env)
+
+    partner = company.partner_id.sudo()
+    company_vals = {}
+    if not partner.tax_framework:
+        company_vals["tax_framework"] = "3"
+    if not partner.legal_nature_id:
+        assoc = env.ref("l10n_br_fiscal.legal_nature_3999", raise_if_not_found=False)
+        if assoc:
+            company_vals["legal_nature_id"] = assoc.id
+    if company_vals:
+        partner.write(company_vals)
+
+    icp = env["ir.config_parameter"].sudo()
+    if not icp.get_str("l10n_zip.cep_ws_provider"):
+        icp.set_str("l10n_zip.cep_ws_provider", "viacep")
+    if not icp.get_str("l10n_br_cnpj_search.cnpj_provider"):
+        icp.set_str("l10n_br_cnpj_search.cnpj_provider", "receitaws")
+
+    chart_template = env["account.chart.template"].sudo().with_company(company)
+    if hasattr(chart_template, "load_fiscal_taxes"):
+        chart_template.load_fiscal_taxes([company])
+
+    ncm_service = env.ref("l10n_br_fiscal.ncm_00000000", raise_if_not_found=False)
+    service_xmlids = [
+        "nuvemjr_marketing_agency.product_prod_redes_sociais",
+        "nuvemjr_marketing_agency.product_prod_trafego_pago",
+        "nuvemjr_marketing_agency.product_prod_cobertura_realtime",
+        "nuvemjr_marketing_agency.product_prod_gestao_eventos",
+        "nuvemjr_marketing_agency.product_prod_branding",
+        "nuvemjr_marketing_agency.product_prod_design_avulso",
+        "nuvemjr_marketing_agency.product_prod_capacitacao_foto_video",
+    ]
+    prod_vals = {"fiscal_type": "09"}
+    if ncm_service:
+        prod_vals["ncm_id"] = ncm_service.id
+    for xmlid in service_xmlids:
+        prod = env.ref(xmlid, raise_if_not_found=False)
+        if prod:
+            prod.product_tmpl_id.sudo().with_company(company).write(prod_vals)
+
+    demo_partner = env.ref(
+        "nuvemjr_marketing_agency.demo_partner_cafe_serra", raise_if_not_found=False
+    )
+    if demo_partner:
+        state_rs = env.ref("base.state_br_rs", raise_if_not_found=False)
+        caxias = env.ref("l10n_br_base.city_4305108", raise_if_not_found=False)
+        demo_vals = {}
+        if state_rs and not demo_partner.state_id:
+            demo_vals["state_id"] = state_rs.id
+        if caxias and "city_id" in demo_partner._fields and not demo_partner.city_id:
+            demo_vals["city_id"] = caxias.id
+        if demo_vals:
+            demo_partner.sudo().write(demo_vals)
+
+
+def ensure_fiscal_role_groups(env):
+    """Adiciona grupos fiscais nas roles Diretoria e Adm-Fin existentes (noupdate=1)."""
+    role_group_map = {
+        "nuvemjr_marketing_agency.role_nuvemjr_adm_fin": [
+            "l10n_br_fiscal.group_manager",
+            "l10n_br_account.group_line_fiscal_detail",
+        ],
+        "nuvemjr_marketing_agency.role_nuvemjr_diretoria": [
+            "l10n_br_fiscal.group_manager",
+            "l10n_br_fiscal.group_data_maintenance",
+            "l10n_br_account.group_line_fiscal_detail",
+        ],
+    }
+    for role_xmlid, grp_xmlids in role_group_map.items():
+        role = env.ref(role_xmlid, raise_if_not_found=False)
+        if not role:
+            continue
+        to_add = []
+        for grp_xmlid in grp_xmlids:
+            grp = env.ref(grp_xmlid, raise_if_not_found=False)
+            if grp and grp not in role.implied_ids:
+                to_add.append((4, grp.id))
+        if to_add:
+            role.sudo().write({"implied_ids": to_add})
+    migrate_existing_members_to_roles(env)
+
+
 def post_init_hook(env):
     _configure_crm_stages(env)
     _link_service_income_account(env)
@@ -830,9 +1058,12 @@ def post_init_hook(env):
     _setup_demo_timesheet(env)
     ensure_offboarding_master_data(env)
     ensure_nuvemjr_roles_and_mappings(env)
-    apply_nuvemjr_branding_and_icons(env)
+    deduplicate_brazilian_cities(env)
+    apply_nuvemjr_brazilian_localization(env)
     apply_nuvemjr_website_setup(env)
+    ensure_fiscal_role_groups(env)
     _configure_app_menu_order(env)
     _grant_conselheiro_submenus(env)
+    _repair_app_menu_icons(env)
     migrate_existing_members_to_roles(env)
     ensure_test_role_users(env)

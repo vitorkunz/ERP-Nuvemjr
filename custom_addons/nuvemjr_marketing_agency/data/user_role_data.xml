@@ -85,6 +85,8 @@
             ref('hr_expense.group_hr_expense_user'),
             ref('mis_builder.group_edit_annotation'),
             ref('base.group_erp_manager'),
+            ref('l10n_br_fiscal.group_manager'),
+            ref('l10n_br_account.group_line_fiscal_detail'),
         ])]"/>
     </record>
 
@@ -119,6 +121,9 @@
             ref('spreadsheet_dashboard.group_dashboard_manager'),
             ref('survey.group_survey_manager'),
             ref('website.group_website_designer'),
+            ref('l10n_br_fiscal.group_manager'),
+            ref('l10n_br_fiscal.group_data_maintenance'),
+            ref('l10n_br_account.group_line_fiscal_detail'),
         ])]"/>
     </record>
 

@@ -50,8 +50,8 @@ foreach ($Src in $CandidateFilestores) {
     }
 }
 
-Write-Host ">>> Garantindo permissoes em $DataDir para SYSTEM e Users..."
-& icacls $DataDir /grant "SYSTEM:(OI)(CI)F" "BUILTIN\Users:(OI)(CI)F" /T /Q | Out-Null
+Write-Host ">>> Garantindo permissoes em $DataDir para SYSTEM e Usuarios..."
+& icacls $DataDir /grant "*S-1-5-18:(OI)(CI)F" "*S-1-5-32-545:(OI)(CI)F" /T /Q | Out-Null
 
 $Timestamp = Get-Date -Format "yyyyMMdd-HHmmss"
 $BackupConf = "$ServiceConf.bak-$Timestamp"
@@ -71,48 +71,71 @@ $CandidateAddons = @(
     "c:\Odoo ERP\vendor\oca_contract",
     "c:\Odoo ERP\vendor\oca_account_reconcile",
     "c:\Odoo ERP\vendor\oca_bank_statement_import",
+    "c:\Odoo ERP\vendor\oca_product_attribute",
     "c:\Odoo ERP\vendor\oca_l10n_brazil"
 )
 $ExistingAddons = $CandidateAddons | Where-Object { Test-Path $_ }
-$NewAddonsPath = "addons_path = " + ($ExistingAddons -join ",")
-$NewDataDir = "data_dir = $DataDir"
-$NewProxyMode = "proxy_mode = True"
+$NewAddonsPath = $ExistingAddons -join ","
 $ListDbValue = if ($AllowListDb) { "True" } else { "False" }
-$NewListDb = "list_db = $ListDbValue"
 
-$Content = [System.IO.File]::ReadAllText($ServiceConf, [System.Text.Encoding]::UTF8).TrimStart([char]0xFEFF)
-if ($Content -match "(?m)^addons_path\s*=.*$") {
-    $Updated = [regex]::Replace($Content, "(?m)^addons_path\s*=.*$", $NewAddonsPath)
-} else {
-    $Updated = $Content.TrimEnd() + "`r`n" + $NewAddonsPath + "`r`n"
+$PyUpdateScript = @"
+import configparser
+
+conf_path = r'''$ServiceConf'''
+cfg = configparser.RawConfigParser()
+cfg.optionxform = str
+with open(conf_path, 'r', encoding='utf-8-sig') as fh:
+    cfg.read_file(fh)
+
+if not cfg.has_section('options'):
+    cfg.add_section('options')
+
+cfg.set('options', 'data_dir', r'''$DataDir''')
+cfg.set('options', 'addons_path', r'''$NewAddonsPath''')
+cfg.set('options', 'proxy_mode', 'True')
+cfg.set('options', 'list_db', '$ListDbValue')
+
+for sec in cfg.sections():
+    if sec != 'options':
+        for bad_opt in ('proxy_mode', 'list_db', 'data_dir', 'addons_path'):
+            if cfg.has_option(sec, bad_opt):
+                cfg.remove_option(sec, bad_opt)
+
+with open(conf_path, 'w', encoding='utf-8', newline='\r\n') as fh:
+    cfg.write(fh)
+"@
+
+& $PythonExe -c $PyUpdateScript
+if ($LASTEXITCODE -ne 0) {
+    throw "Falha ao atualizar $ServiceConf com Python configparser."
 }
-
-if ($Updated -match "(?m)^data_dir\s*=.*$") {
-    $Updated = [regex]::Replace($Updated, "(?m)^data_dir\s*=.*$", $NewDataDir)
-} else {
-    $Updated = [regex]::Replace($Updated, "(?m)^addons_path\s*=.*$", ($NewDataDir + "`r`n" + $NewAddonsPath))
-}
-
-if ($Updated -match "(?m)^proxy_mode\s*=.*$") {
-    $Updated = [regex]::Replace($Updated, "(?m)^proxy_mode\s*=.*$", $NewProxyMode)
-} else {
-    $Updated = $Updated.TrimEnd() + "`r`n" + $NewProxyMode + "`r`n"
-}
-
-if ($Updated -match "(?m)^list_db\s*=.*$") {
-    $Updated = [regex]::Replace($Updated, "(?m)^list_db\s*=.*$", $NewListDb)
-} else {
-    $Updated = $Updated.TrimEnd() + "`r`n" + $NewListDb + "`r`n"
-}
-
-$Utf8NoBom = New-Object System.Text.UTF8Encoding($false)
-[System.IO.File]::WriteAllText($ServiceConf, $Updated, $Utf8NoBom)
-Write-Host ">>> addons_path, data_dir, proxy_mode e list_db atualizados (UTF-8 sem BOM) em $ServiceConf"
+Write-Host ">>> addons_path, data_dir, proxy_mode e list_db atualizados na secao [options] (UTF-8 sem BOM) em $ServiceConf"
 
 Write-Host ">>> Validando sintaxe do odoo.conf com Python..."
-& $PythonExe -c "import configparser; p = configparser.RawConfigParser(); p.read(r'$ServiceConf', encoding='utf-8'); assert 'options' in p.sections(), 'Secao [options] ausente'; assert p.get('options', 'proxy_mode') == 'True', 'proxy_mode invalido'; assert p.get('options', 'list_db') == '$ListDbValue', 'list_db invalido'; print('CONF_OK data_dir:', p.get('options', 'data_dir'), 'proxy_mode:', p.get('options', 'proxy_mode'), 'list_db:', p.get('options', 'list_db'))"
+& $PythonExe -c "import configparser; p = configparser.RawConfigParser(); p.read(r'$ServiceConf', encoding='utf-8'); assert 'options' in p.sections(), 'Secao [options] ausente'; assert p.get('options', 'proxy_mode') == 'True', 'proxy_mode invalido'; assert p.get('options', 'list_db') == '$ListDbValue', 'list_db invalido'; assert 'oca_server_backend' in p.get('options', 'addons_path'), 'oca_server_backend ausente'; print('CONF_OK data_dir:', p.get('options', 'data_dir'), 'proxy_mode:', p.get('options', 'proxy_mode'), 'list_db:', p.get('options', 'list_db'))"
 if ($LASTEXITCODE -ne 0) {
     throw "Falha ao validar $ServiceConf com configparser."
+}
+
+Write-Host ">>> Verificando dependencias Python globais (xsdata, brazilcep) para o servico SYSTEM..."
+& $PythonExe -s -c "import importlib.util, sys; missing = [m for m in ('xsdata', 'brazilcep') if not importlib.util.find_spec(m)]; sys.exit(1 if missing else 0)"
+if ($LASTEXITCODE -ne 0) {
+    Write-Host ">>> Instalando xsdata e brazilcep globalmente em $PythonExe..."
+    $PrevErrPref = $ErrorActionPreference
+    $ErrorActionPreference = "Continue"
+    try {
+        & $PythonExe -s -m pip install --no-user --disable-pip-version-check xsdata brazilcep
+        $PipExit = $LASTEXITCODE
+    } finally {
+        $ErrorActionPreference = $PrevErrPref
+    }
+    if ($PipExit -ne 0) {
+        throw "Falha ao instalar xsdata e brazilcep globalmente para o servico Windows."
+    }
+    & $PythonExe -s -c "import xsdata, brazilcep; print('GLOBAL_PY_DEPS_OK')"
+    if ($LASTEXITCODE -ne 0) {
+        throw "Falha ao importar xsdata e brazilcep com python -s."
+    }
 }
 
 Write-Host ">>> Iniciando servico odoo-server-20.0..."
