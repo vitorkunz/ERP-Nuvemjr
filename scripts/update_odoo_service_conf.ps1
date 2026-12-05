@@ -71,7 +71,6 @@ $CandidateAddons = @(
     "c:\Odoo ERP\vendor\oca_contract",
     "c:\Odoo ERP\vendor\oca_account_reconcile",
     "c:\Odoo ERP\vendor\oca_bank_statement_import",
-    "c:\Odoo ERP\vendor\oca_product_attribute",
     "c:\Odoo ERP\vendor\oca_l10n_brazil"
 )
 $ExistingAddons = $CandidateAddons | Where-Object { Test-Path $_ }
@@ -117,24 +116,24 @@ if ($LASTEXITCODE -ne 0) {
     throw "Falha ao validar $ServiceConf com configparser."
 }
 
-Write-Host ">>> Verificando dependencias Python globais (xsdata, brazilcep) para o servico SYSTEM..."
-& $PythonExe -s -c "import importlib.util, sys; missing = [m for m in ('xsdata', 'brazilcep') if not importlib.util.find_spec(m)]; sys.exit(1 if missing else 0)"
+Write-Host ">>> Verificando dependencia Python global (brazilcep) para o servico SYSTEM..."
+& $PythonExe -s -c "import importlib.util, sys; sys.exit(0 if importlib.util.find_spec('brazilcep') else 1)"
 if ($LASTEXITCODE -ne 0) {
-    Write-Host ">>> Instalando xsdata e brazilcep globalmente em $PythonExe..."
+    Write-Host ">>> Instalando brazilcep globalmente em $PythonExe..."
     $PrevErrPref = $ErrorActionPreference
     $ErrorActionPreference = "Continue"
     try {
-        & $PythonExe -s -m pip install --no-user --disable-pip-version-check xsdata brazilcep
+        & $PythonExe -s -m pip install --no-user --disable-pip-version-check brazilcep
         $PipExit = $LASTEXITCODE
     } finally {
         $ErrorActionPreference = $PrevErrPref
     }
     if ($PipExit -ne 0) {
-        throw "Falha ao instalar xsdata e brazilcep globalmente para o servico Windows."
+        throw "Falha ao instalar brazilcep globalmente para o servico Windows."
     }
-    & $PythonExe -s -c "import xsdata, brazilcep; print('GLOBAL_PY_DEPS_OK')"
+    & $PythonExe -s -c "import brazilcep; print('GLOBAL_PY_DEPS_OK')"
     if ($LASTEXITCODE -ne 0) {
-        throw "Falha ao importar xsdata e brazilcep com python -s."
+        throw "Falha ao importar brazilcep com python -s."
     }
 }
 

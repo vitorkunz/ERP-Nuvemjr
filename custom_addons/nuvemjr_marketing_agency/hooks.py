@@ -516,7 +516,6 @@ def _configure_app_menu_order(env):
         ("project.menu_main_pm", 80),
         ("hr_timesheet.timesheet_menu_root", 90),
         ("account.menu_finance", 100),
-        ("l10n_br_fiscal.fiscal_menu", 105),
         ("hr_expense.menu_hr_expense_root", 110),
         # Pessoas / Gente & Gestão
         ("hr.menu_hr_root", 120),
@@ -639,7 +638,6 @@ def _grant_conselheiro_submenus(env):
     )
     excluded_config_xmlids = (
         "account.menu_finance_configuration",
-        "l10n_br_fiscal.configuration_menu",
         "crm.crm_menu_config",
         "sale.menu_sale_config",
         "project.menu_project_config",
@@ -680,7 +678,6 @@ def _grant_conselheiro_submenus(env):
         "project.menu_main_pm",
         "hr_timesheet.timesheet_menu_root",
         "account.menu_finance",
-        "l10n_br_fiscal.fiscal_menu",
         "hr_expense.menu_hr_expense_root",
         "hr.menu_hr_root",
         "hr_recruitment.menu_hr_recruitment_root",
@@ -965,48 +962,12 @@ def deduplicate_brazilian_cities(env):
 
 
 def apply_nuvemjr_brazilian_localization(env):
-    """Configura empresa, provedores gratuitos CEP/CNPJ, impostos fiscais e os 7 serviços."""
-    company = env.ref("base.main_company", raise_if_not_found=False) or env.company
+    """Configura endereço estruturado BR, provedor gratuito ViaCEP e parceiro demo."""
     _apply_company_branding(env)
-
-    partner = company.partner_id.sudo()
-    company_vals = {}
-    if not partner.tax_framework:
-        company_vals["tax_framework"] = "3"
-    if not partner.legal_nature_id:
-        assoc = env.ref("l10n_br_fiscal.legal_nature_3999", raise_if_not_found=False)
-        if assoc:
-            company_vals["legal_nature_id"] = assoc.id
-    if company_vals:
-        partner.write(company_vals)
 
     icp = env["ir.config_parameter"].sudo()
     if not icp.get_str("l10n_zip.cep_ws_provider"):
         icp.set_str("l10n_zip.cep_ws_provider", "viacep")
-    if not icp.get_str("l10n_br_cnpj_search.cnpj_provider"):
-        icp.set_str("l10n_br_cnpj_search.cnpj_provider", "receitaws")
-
-    chart_template = env["account.chart.template"].sudo().with_company(company)
-    if hasattr(chart_template, "load_fiscal_taxes"):
-        chart_template.load_fiscal_taxes([company])
-
-    ncm_service = env.ref("l10n_br_fiscal.ncm_00000000", raise_if_not_found=False)
-    service_xmlids = [
-        "nuvemjr_marketing_agency.product_prod_redes_sociais",
-        "nuvemjr_marketing_agency.product_prod_trafego_pago",
-        "nuvemjr_marketing_agency.product_prod_cobertura_realtime",
-        "nuvemjr_marketing_agency.product_prod_gestao_eventos",
-        "nuvemjr_marketing_agency.product_prod_branding",
-        "nuvemjr_marketing_agency.product_prod_design_avulso",
-        "nuvemjr_marketing_agency.product_prod_capacitacao_foto_video",
-    ]
-    prod_vals = {"fiscal_type": "09"}
-    if ncm_service:
-        prod_vals["ncm_id"] = ncm_service.id
-    for xmlid in service_xmlids:
-        prod = env.ref(xmlid, raise_if_not_found=False)
-        if prod:
-            prod.product_tmpl_id.sudo().with_company(company).write(prod_vals)
 
     demo_partner = env.ref(
         "nuvemjr_marketing_agency.demo_partner_cafe_serra", raise_if_not_found=False
@@ -1023,33 +984,6 @@ def apply_nuvemjr_brazilian_localization(env):
             demo_partner.sudo().write(demo_vals)
 
 
-def ensure_fiscal_role_groups(env):
-    """Adiciona grupos fiscais nas roles Diretoria e Adm-Fin existentes (noupdate=1)."""
-    role_group_map = {
-        "nuvemjr_marketing_agency.role_nuvemjr_adm_fin": [
-            "l10n_br_fiscal.group_manager",
-            "l10n_br_account.group_line_fiscal_detail",
-        ],
-        "nuvemjr_marketing_agency.role_nuvemjr_diretoria": [
-            "l10n_br_fiscal.group_manager",
-            "l10n_br_fiscal.group_data_maintenance",
-            "l10n_br_account.group_line_fiscal_detail",
-        ],
-    }
-    for role_xmlid, grp_xmlids in role_group_map.items():
-        role = env.ref(role_xmlid, raise_if_not_found=False)
-        if not role:
-            continue
-        to_add = []
-        for grp_xmlid in grp_xmlids:
-            grp = env.ref(grp_xmlid, raise_if_not_found=False)
-            if grp and grp not in role.implied_ids:
-                to_add.append((4, grp.id))
-        if to_add:
-            role.sudo().write({"implied_ids": to_add})
-    migrate_existing_members_to_roles(env)
-
-
 def post_init_hook(env):
     _configure_crm_stages(env)
     _link_service_income_account(env)
@@ -1061,7 +995,6 @@ def post_init_hook(env):
     deduplicate_brazilian_cities(env)
     apply_nuvemjr_brazilian_localization(env)
     apply_nuvemjr_website_setup(env)
-    ensure_fiscal_role_groups(env)
     _configure_app_menu_order(env)
     _grant_conselheiro_submenus(env)
     _repair_app_menu_icons(env)

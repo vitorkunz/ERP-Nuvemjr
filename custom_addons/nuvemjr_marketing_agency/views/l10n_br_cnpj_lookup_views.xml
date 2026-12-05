@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_partner_form_nuvemjr_cnpj" model="ir.ui.view">
+        <field name="name">res.partner.form.nuvemjr.cnpj</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="l10n_br_base.l10n_br_base_partner_form"/>
+        <field name="priority" eval="120"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='vat_formatted_cnpj']" position="replace">
+                <div class="o_row" invisible="not show_l10n_br">
+                    <field name="vat_formatted_cnpj" nolabel="1" placeholder="00.000.000/0000-00"/>
+                    <button
+                        name="action_nuvemjr_cnpj_search"
+                        type="object"
+                        string="Consultar CNPJ"
+                        icon="fa-search"
+                        class="btn-secondary oe_inline"
+                        invisible="not show_l10n_br"
+                    />
+                </div>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_crm_lead_form_nuvemjr_cnpj" model="ir.ui.view">
+        <field name="name">crm.lead.form.nuvemjr.cnpj</field>
+        <field name="model">crm.lead</field>
+        <field name="inherit_id" ref="l10n_br_crm.l10n_br_crm_leads_form"/>
+        <field name="priority" eval="120"/>
+        <field name="arch" type="xml">
+            <xpath expr="//group[@name='lead_partner']/field[@name='vat']" position="replace">
+                <label for="vat" string="CNPJ / CPF" invisible="not show_l10n_br"/>
+                <div class="o_row" invisible="not show_l10n_br">
+                    <field name="vat" nolabel="1" placeholder="00.000.000/0000-00"/>
+                    <button
+                        name="action_nuvemjr_cnpj_search"
+                        type="object"
+                        string="Consultar CNPJ"
+                        icon="fa-search"
+                        class="btn-secondary oe_inline"
+                        invisible="not show_l10n_br"
+                    />
+                </div>
+            </xpath>
+        </field>
+    </record>
+</odoo>

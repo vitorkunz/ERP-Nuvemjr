@@ -48,9 +48,6 @@
     <record id="survey.menu_surveys" model="ir.ui.menu">
         <field name="group_ids" eval="[(4, ref('group_nuvemjr_conselheiro'))]"/>
     </record>
-    <record id="l10n_br_fiscal.fiscal_menu" model="ir.ui.menu">
-        <field name="group_ids" eval="[(4, ref('group_nuvemjr_conselheiro'))]"/>
-    </record>
 
     <!-- Oculta Aplicativos e Testes de quem não é Administrador / Direitos de Acesso -->
     <record id="base.menu_management" model="ir.ui.menu">
