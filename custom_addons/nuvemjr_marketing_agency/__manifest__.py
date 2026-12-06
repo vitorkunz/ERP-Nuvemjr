@@ -58,6 +58,13 @@
         "contract",
         "contract_sale",
         "social_media_base",
+        "account_reconcile_oca",
+        "account_statement_import_file",
+        "account_statement_import_file_reconcile_oca",
+        "account_statement_import_sheet_file",
+        "account_statement_import_sheet_file_xlsx",
+        "spreadsheet_dashboard_account",
+        "spreadsheet_dashboard_hr_expense",
     ],
     "data": [
         "security/nuvemjr_security.xml",

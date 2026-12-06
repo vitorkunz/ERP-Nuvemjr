@@ -10,3 +10,4 @@ __pycache__/
 Thumbs.db
 scripts/migration/clickup/staging/
 scripts/migration/clickup/input_csv/
+scripts/migration/odoo_online/staging/

@@ -6,3 +6,4 @@ from . import hr_employee_departure
 from . import hr_role_sync
 from . import l10n_br_cnpj_lookup
 from . import project_project
+from . import account_statement_import_ofx

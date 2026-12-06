@@ -105,7 +105,7 @@
         <field name="sequence">60</field>
         <field name="name">desp_operacionais</field>
         <field name="description">(-) Despesas Operacionais e Administrativas</field>
-        <field name="expression">-balp[3.01.01.07%] - balp[3.01.01.09%]</field>
+        <field name="expression">-balp[3.01.01.07%] - balp[3.11.01.07%] - balp[3.01.01.09%]</field>
         <field name="auto_expand_accounts" eval="True"/>
         <field name="style_id" ref="mis_style_linha"/>
     </record>
