@@ -81,6 +81,11 @@ access_nuvemjr_conselheiro_mailing_trace,Nuvem Jr. Conselheiro Read mailing.trac
 access_nuvemjr_conselheiro_mailing_trace_report,Nuvem Jr. Conselheiro Read mailing.trace.report,mailing.trace.report,nuvemjr_marketing_agency.group_nuvemjr_conselheiro,r,
 access_nuvemjr_conselheiro_spreadsheet_dashboard,Nuvem Jr. Conselheiro Read spreadsheet.dashboard,spreadsheet.dashboard,nuvemjr_marketing_agency.group_nuvemjr_conselheiro,r,
 access_nuvemjr_conselheiro_product_attr_val,Nuvem Jr. Conselheiro Read product.attribute.custom.value,product.attribute.custom.value,nuvemjr_marketing_agency.group_nuvemjr_conselheiro,r,
+access_nuvemjr_conselheiro_social_media,Nuvem Jr. Conselheiro Read social.media,social.media,nuvemjr_marketing_agency.group_nuvemjr_conselheiro,r,
+access_nuvemjr_conselheiro_social_account,Nuvem Jr. Conselheiro Read social.account,social.account,nuvemjr_marketing_agency.group_nuvemjr_conselheiro,r,
+access_nuvemjr_conselheiro_social_account_statistics,Nuvem Jr. Conselheiro Read social.account.statistics,social.account.statistics,nuvemjr_marketing_agency.group_nuvemjr_conselheiro,r,
+access_nuvemjr_conselheiro_social_post,Nuvem Jr. Conselheiro Read social.post,social.post,nuvemjr_marketing_agency.group_nuvemjr_conselheiro,r,
+access_nuvemjr_conselheiro_social_post_account,Nuvem Jr. Conselheiro Read social.post.account,social.post.account,nuvemjr_marketing_agency.group_nuvemjr_conselheiro,r,
 restrict_nuvemjr_conselheiro_project_task,Nuvem Jr. Conselheiro Restrict Write project.task,project.task,,cud,"[(0, '=', 1)] if (user.has_group('nuvemjr_marketing_agency.group_nuvemjr_conselheiro') and not user.has_group('base.group_system')) else [(1, '=', 1)]"
 restrict_nuvemjr_conselheiro_project_tags,Nuvem Jr. Conselheiro Restrict Write project.tags,project.tags,,cud,"[(0, '=', 1)] if (user.has_group('nuvemjr_marketing_agency.group_nuvemjr_conselheiro') and not user.has_group('base.group_system')) else [(1, '=', 1)]"
 restrict_nuvemjr_conselheiro_project_task_type,Nuvem Jr. Conselheiro Restrict Write project.task.type,project.task.type,,cud,"[(0, '=', 1)] if (user.has_group('nuvemjr_marketing_agency.group_nuvemjr_conselheiro') and not user.has_group('base.group_system')) else [(1, '=', 1)]"

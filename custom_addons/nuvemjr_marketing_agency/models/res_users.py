@@ -4,6 +4,30 @@ from odoo import Command, fields, models
 class ResUsers(models.Model):
     _inherit = "res.users"
 
+    sidebar_type = fields.Selection(
+        selection=[
+            ("invisible", "Oculta"),
+            ("small", "Compacta"),
+            ("large", "Grande"),
+        ],
+        string="Barra Lateral",
+        default="invisible",
+    )
+    chatter_position = fields.Selection(
+        selection=[
+            ("side", "Lateral"),
+            ("bottom", "Inferior"),
+        ],
+        string="Posição do Chatter",
+    )
+    dialog_size = fields.Selection(
+        selection=[
+            ("minimize", "Normal"),
+            ("maximize", "Maximizado"),
+        ],
+        string="Tamanho das Janelas",
+    )
+
     is_nuvemjr_conselheiro = fields.Boolean(
         string="Conselheiro Nuvem Jr.",
         compute="_compute_is_nuvemjr_conselheiro",

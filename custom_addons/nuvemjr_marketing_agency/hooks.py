@@ -715,6 +715,11 @@ def ensure_nuvemjr_roles_and_mappings(env):
     """Vincula de forma idempotente as roles aos Departamentos e Cargos da Nuvem Jr."""
     env["res.groups"].sudo()._apply_group_regular()
 
+    admfin_role = env.ref("nuvemjr_marketing_agency.role_nuvemjr_adm_fin", raise_if_not_found=False)
+    sales_menu_grp = env.ref("nuvemjr_marketing_agency.group_menu_sales", raise_if_not_found=False)
+    if admfin_role and sales_menu_grp and sales_menu_grp not in admfin_role.implied_ids:
+        admfin_role.sudo().write({"implied_ids": [(4, sales_menu_grp.id)]})
+
     dept_mappings = [
         ("nuvemjr_marketing_agency.hr_dept_comercial", "nuvemjr_marketing_agency.role_nuvemjr_comercial"),
         ("nuvemjr_marketing_agency.hr_dept_marketing", "nuvemjr_marketing_agency.role_nuvemjr_marketing"),
@@ -984,6 +989,16 @@ def apply_nuvemjr_brazilian_localization(env):
             demo_partner.sudo().write(demo_vals)
 
 
+def _set_default_sidebar_invisible(env):
+    """Oculta a barra lateral do muk_web_appsbar por padrão para todos os usuários."""
+    Users = env["res.users"].with_context(active_test=False).sudo()
+    if "sidebar_type" not in Users._fields:
+        return
+    users = Users.search([("sidebar_type", "!=", "invisible")])
+    if users:
+        users.write({"sidebar_type": "invisible"})
+
+
 def post_init_hook(env):
     _configure_crm_stages(env)
     _link_service_income_account(env)
@@ -1000,3 +1015,4 @@ def post_init_hook(env):
     _repair_app_menu_icons(env)
     migrate_existing_members_to_roles(env)
     ensure_test_role_users(env)
+    _set_default_sidebar_invisible(env)

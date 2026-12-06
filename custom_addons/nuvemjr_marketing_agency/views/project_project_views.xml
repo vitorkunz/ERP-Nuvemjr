@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Garante partner_id sempre visível e selecionável no formulário de projetos e modelos -->
+    <record id="view_edit_project_partner_always_visible" model="ir.ui.view">
+        <field name="name">project.project.form.nuvemjr.partner</field>
+        <field name="model">project.project</field>
+        <field name="inherit_id" ref="sale_project.view_edit_project_inherit_form"/>
+        <field name="priority">100</field>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='partner_id']" position="attributes">
+                <attribute name="invisible">0</attribute>
+            </xpath>
+            <xpath expr="//i[@name='partner_id']" position="attributes">
+                <attribute name="invisible">0</attribute>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Exibe coluna Cliente na lista de projetos mesmo para templates -->
+    <record id="view_project_list_partner_always_visible" model="ir.ui.view">
+        <field name="name">project.project.list.nuvemjr.partner</field>
+        <field name="model">project.project</field>
+        <field name="inherit_id" ref="project.view_project"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='partner_id']" position="attributes">
+                <attribute name="invisible">0</attribute>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Reexibe coluna Cliente na lista de Modelos de Projeto -->
+    <record id="view_project_templates_list_partner" model="ir.ui.view">
+        <field name="name">project.project.template.list.nuvemjr.partner</field>
+        <field name="model">project.project</field>
+        <field name="inherit_id" ref="project.project_templates_view_list"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='name']" position="after">
+                <field name="partner_id" optional="show" string="Cliente"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Reexibe Cliente no card Kanban de Modelos de Projeto -->
+    <record id="view_project_templates_card_partner" model="ir.ui.view">
+        <field name="name">project.project.template.card.nuvemjr.partner</field>
+        <field name="model">project.project</field>
+        <field name="inherit_id" ref="project.project_templates_view_card"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[hasclass('o_project_kanban_body')]/*[1]" position="before">
+                <span name="partner_name" class="text-muted d-flex align-items-baseline" t-if="record.partner_id.value">
+                    <i class="oi oi-filled me-2" data-icon="person" aria-label="Cliente" title="Cliente"/>
+                    <field class="text-truncate" name="partner_id"/>
+                </span>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Libera busca por Cliente também em Modelos de Projeto -->
+    <record id="view_project_project_filter_partner" model="ir.ui.view">
+        <field name="name">project.project.select.nuvemjr.partner</field>
+        <field name="model">project.project</field>
+        <field name="inherit_id" ref="project.view_project_project_filter"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='partner_id']" position="attributes">
+                <attribute name="invisible">0</attribute>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Exibe Cliente no wizard de criação a partir de modelo mesmo se não faturável -->
+    <record id="view_project_template_create_wizard_partner" model="ir.ui.view">
+        <field name="name">project.template.create.wizard.form.nuvemjr.partner</field>
+        <field name="model">project.template.create.wizard</field>
+        <field name="inherit_id" ref="sale_project.project_project_view_form_simplified_template"/>
+        <field name="priority">100</field>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='partner_id']" position="attributes">
+                <attribute name="invisible">0</attribute>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Mantém Cliente visível também nas tarefas de projetos não faturáveis ou templates -->
+    <record id="view_project_task_form_partner_always_visible" model="ir.ui.view">
+        <field name="name">project.task.form.nuvemjr.partner</field>
+        <field name="model">project.task</field>
+        <field name="inherit_id" ref="sale_project.view_sale_project_inherit_form"/>
+        <field name="priority">120</field>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='partner_id']" position="attributes">
+                <attribute name="invisible">0</attribute>
+            </xpath>
+        </field>
+    </record>
+</odoo>

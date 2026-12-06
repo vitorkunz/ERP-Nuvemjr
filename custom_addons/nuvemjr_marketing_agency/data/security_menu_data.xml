@@ -49,6 +49,12 @@
         <field name="group_ids" eval="[(4, ref('group_nuvemjr_conselheiro'))]"/>
     </record>
 
+    <!-- Posiciona Social Media logo após Projeto (sequence 80) e libera visualização para Conselheiro -->
+    <record id="social_media_base.social_root_menu" model="ir.ui.menu">
+        <field name="sequence">85</field>
+        <field name="group_ids" eval="[(4, ref('group_nuvemjr_conselheiro'))]"/>
+    </record>
+
     <!-- Oculta Aplicativos e Testes de quem não é Administrador / Direitos de Acesso -->
     <record id="base.menu_management" model="ir.ui.menu">
         <field name="group_ids" eval="[(6, 0, [ref('base.group_system'), ref('base.group_erp_manager')])]"/>

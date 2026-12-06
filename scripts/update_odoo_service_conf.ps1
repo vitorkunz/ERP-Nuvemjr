@@ -71,7 +71,8 @@ $CandidateAddons = @(
     "c:\Odoo ERP\vendor\oca_contract",
     "c:\Odoo ERP\vendor\oca_account_reconcile",
     "c:\Odoo ERP\vendor\oca_bank_statement_import",
-    "c:\Odoo ERP\vendor\oca_l10n_brazil"
+    "c:\Odoo ERP\vendor\oca_l10n_brazil",
+    "c:\Odoo ERP\vendor\oca_social"
 )
 $ExistingAddons = $CandidateAddons | Where-Object { Test-Path $_ }
 $NewAddonsPath = $ExistingAddons -join ","
@@ -116,24 +117,35 @@ if ($LASTEXITCODE -ne 0) {
     throw "Falha ao validar $ServiceConf com configparser."
 }
 
-Write-Host ">>> Verificando dependencia Python global (brazilcep) para o servico SYSTEM..."
-& $PythonExe -s -c "import importlib.util, sys; sys.exit(0 if importlib.util.find_spec('brazilcep') else 1)"
-if ($LASTEXITCODE -ne 0) {
-    Write-Host ">>> Instalando brazilcep globalmente em $PythonExe..."
+Write-Host ">>> Verificando dependencias Python globais (brazilcep, tweepy, linkedin-api-client) para o servico SYSTEM..."
+$RequiredGlobalPkgs = @(
+    @{ Import = "brazilcep"; Pip = "brazilcep" },
+    @{ Import = "tweepy"; Pip = "tweepy" },
+    @{ Import = "linkedin_api"; Pip = "linkedin-api-client" }
+)
+$MissingPipPkgs = @()
+foreach ($Pkg in $RequiredGlobalPkgs) {
+    & $PythonExe -s -c "import importlib.util, sys; sys.exit(0 if importlib.util.find_spec('$($Pkg.Import)') else 1)"
+    if ($LASTEXITCODE -ne 0) {
+        $MissingPipPkgs += $Pkg.Pip
+    }
+}
+if ($MissingPipPkgs.Count -gt 0) {
+    Write-Host ">>> Instalando dependencias globais ($($MissingPipPkgs -join ', ')) em $PythonExe..."
     $PrevErrPref = $ErrorActionPreference
     $ErrorActionPreference = "Continue"
     try {
-        & $PythonExe -s -m pip install --no-user --disable-pip-version-check brazilcep
+        & $PythonExe -s -m pip install --no-user --disable-pip-version-check @MissingPipPkgs
         $PipExit = $LASTEXITCODE
     } finally {
         $ErrorActionPreference = $PrevErrPref
     }
     if ($PipExit -ne 0) {
-        throw "Falha ao instalar brazilcep globalmente para o servico Windows."
+        throw "Falha ao instalar dependencias globais ($($MissingPipPkgs -join ', ')) para o servico Windows."
     }
-    & $PythonExe -s -c "import brazilcep; print('GLOBAL_PY_DEPS_OK')"
+    & $PythonExe -s -c "import brazilcep, tweepy, linkedin_api; print('GLOBAL_PY_DEPS_OK')"
     if ($LASTEXITCODE -ne 0) {
-        throw "Falha ao importar brazilcep com python -s."
+        throw "Falha ao importar dependencias globais com python -s."
     }
 }
 

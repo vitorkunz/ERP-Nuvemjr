@@ -32,6 +32,7 @@
             ref('mass_mailing.group_mass_mailing_user'),
             ref('survey.group_survey_user'),
             ref('website.group_website_designer'),
+            ref('social_media_base.group_social_media_manager'),
         ])]"/>
     </record>
 
@@ -75,13 +76,14 @@
     <record id="role_nuvemjr_adm_fin" model="res.users.role">
         <field name="name">Nuvem Jr. — Administrativo-Financeiro</field>
         <field name="sequence">50</field>
-        <field name="comment">Membros efetivos (Assessor/Gerente) do Administrativo-Financeiro: Financeiro/Contabilidade, Despesas, DRE/MIS Builder e gestão de Roles/Direitos de Acesso.</field>
+        <field name="comment">Membros efetivos (Assessor/Gerente) do Administrativo-Financeiro: Financeiro/Contabilidade, Vendas, Despesas, DRE/MIS Builder e gestão de Roles/Direitos de Acesso.</field>
         <field name="implied_ids" eval="[(6, 0, [
             ref('base.group_user'),
             ref('account.group_account_user'),
             ref('hr_holidays.group_hr_holidays_employee'),
             ref('project.group_project_user'),
             ref('sales_team.group_sale_salesman_all_leads'),
+            ref('nuvemjr_marketing_agency.group_menu_sales'),
             ref('hr_expense.group_hr_expense_user'),
             ref('mis_builder.group_edit_annotation'),
             ref('base.group_erp_manager'),
@@ -119,6 +121,7 @@
             ref('spreadsheet_dashboard.group_dashboard_manager'),
             ref('survey.group_survey_manager'),
             ref('website.group_website_designer'),
+            ref('social_media_base.group_social_media_manager'),
         ])]"/>
     </record>
 
