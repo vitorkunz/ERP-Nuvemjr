@@ -4,9 +4,9 @@
         <field name="name">Acesso ao App Vendas (Nuvem Jr.)</field>
     </record>
 
-    <!-- Oculta Vendas de quem não é Admin, Comercial, Projetos ou Conselheiro (mantendo CRM visível) -->
+    <!-- Oculta Vendas de quem não é Admin, Comercial, Projetos, Adm-Fin, Conselheiro ou Contador (mantendo CRM restrito) -->
     <record id="sale.sale_menu_root" model="ir.ui.menu">
-        <field name="group_ids" eval="[(6, 0, [ref('base.group_system'), ref('group_menu_sales'), ref('group_nuvemjr_conselheiro')])]"/>
+        <field name="group_ids" eval="[(6, 0, [ref('base.group_system'), ref('group_menu_sales'), ref('group_nuvemjr_conselheiro'), ref('group_nuvemjr_contador')])]"/>
     </record>
 
     <!-- Oculta Folga de quem não é Admin, GP ou Conselheiro -->
@@ -61,5 +61,22 @@
     </record>
     <record id="base.menu_tests" model="ir.ui.menu">
         <field name="group_ids" eval="[(6, 0, [ref('base.group_system'), ref('base.group_no_one')])]"/>
+    </record>
+
+    <!-- Libera submenus de consulta em Vendas para o Contador sem liberar o app CRM -->
+    <record id="sale.menu_sale_order" model="ir.ui.menu">
+        <field name="group_ids" eval="[(4, ref('group_nuvemjr_contador'))]"/>
+    </record>
+    <record id="sale.menu_sale_quotations" model="ir.ui.menu">
+        <field name="group_ids" eval="[(4, ref('group_nuvemjr_contador'))]"/>
+    </record>
+    <record id="sale.menu_sale_report" model="ir.ui.menu">
+        <field name="group_ids" eval="[(4, ref('group_nuvemjr_contador'))]"/>
+    </record>
+    <record id="sale.product_menu_catalog" model="ir.ui.menu">
+        <field name="group_ids" eval="[(4, ref('group_nuvemjr_contador'))]"/>
+    </record>
+    <record id="sale.res_partner_menu" model="ir.ui.menu">
+        <field name="group_ids" eval="[(4, ref('group_nuvemjr_contador'))]"/>
     </record>
 </odoo>

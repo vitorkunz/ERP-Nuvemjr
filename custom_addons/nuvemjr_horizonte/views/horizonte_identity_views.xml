@@ -1,0 +1,217 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Eras & Missão -->
+    <record id="view_horizonte_era_kanban" model="ir.ui.view">
+        <field name="name">horizonte.era.kanban</field>
+        <field name="model">horizonte.era</field>
+        <field name="arch" type="xml">
+            <kanban class="o_kanban_mobile">
+                <field name="is_current"/>
+                <field name="start_year"/>
+                <field name="end_year"/>
+                <field name="value_count"/>
+                <templates>
+                    <t t-name="card">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <field name="name" class="fw-bold fs-5"/>
+                            <span t-if="record.is_current.raw_value" class="badge text-bg-success">Era Ativa</span>
+                            <span t-else="" class="badge text-bg-secondary">Histórico</span>
+                        </div>
+                        <div class="text-muted small mb-1 fw-semibold text-uppercase">Missão Estratégica</div>
+                        <field name="mission_title" class="fs-6 fst-italic mb-2"/>
+                        <div class="d-flex justify-content-between align-items-center mt-2 pt-2 border-top">
+                            <span class="small text-muted">
+                                <i class="fa fa-compass me-1"/>
+                                <t t-out="record.value_count.raw_value"/> valor(es)
+                            </span>
+                            <button name="action_open_strategy_board"
+                                    type="object"
+                                    class="btn btn-sm btn-outline-primary">
+                                Ver na Árvore →
+                            </button>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="view_horizonte_era_list" model="ir.ui.view">
+        <field name="name">horizonte.era.list</field>
+        <field name="model">horizonte.era</field>
+        <field name="arch" type="xml">
+            <list string="Eras Estratégicas" decoration-success="is_current">
+                <field name="name" class="fw-bold"/>
+                <field name="start_year"/>
+                <field name="end_year"/>
+                <field name="mission_title"/>
+                <field name="value_count" string="Valores"/>
+                <field name="is_current" widget="boolean_toggle" readonly="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_horizonte_era_form" model="ir.ui.view">
+        <field name="name">horizonte.era.form</field>
+        <field name="model">horizonte.era</field>
+        <field name="arch" type="xml">
+            <form string="Era Estratégica &amp; Missão">
+                <header>
+                    <button name="action_open_strategy_board"
+                            string="Ver na Árvore Estratégica"
+                            type="object"
+                            class="btn-primary"/>
+                </header>
+                <sheet>
+                    <widget name="web_ribbon" title="Era Ativa" bg_color="text-bg-success" invisible="not is_current"/>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1>
+                            <field name="name" placeholder="Ex.: Era Ativa (2026–Presente)"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="start_year"/>
+                            <field name="end_year"/>
+                            <field name="is_current" invisible="1"/>
+                        </group>
+                        <group>
+                            <field name="mission_title" placeholder="Declaração oficial da Missão..."/>
+                            <field name="mission_description" placeholder="Contexto da Era estratégica..."/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Valores Fundamentais">
+                            <field name="value_ids">
+                                <list editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="name"/>
+                                    <field name="description"/>
+                                    <field name="color" widget="color"/>
+                                    <field name="aligned_count" string="Alinhados"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_horizonte_era" model="ir.actions.act_window">
+        <field name="name">Eras &amp; Missão</field>
+        <field name="res_model">horizonte.era</field>
+        <field name="view_mode">kanban,list,form</field>
+    </record>
+
+    <!-- Valores Fundamentais -->
+    <record id="view_horizonte_value_kanban" model="ir.ui.view">
+        <field name="name">horizonte.value.kanban</field>
+        <field name="model">horizonte.value</field>
+        <field name="arch" type="xml">
+            <kanban class="o_kanban_mobile">
+                <field name="color"/>
+                <field name="aligned_count"/>
+                <templates>
+                    <t t-name="card">
+                        <div class="p-1" t-attf-style="border-top: 4px solid {{record.color.raw_value || '#2563eb'}};">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <field name="name" class="fw-bold fs-5"/>
+                                <span class="badge rounded-pill text-bg-light border">
+                                    <t t-out="record.aligned_count.raw_value"/> item(ns)
+                                </span>
+                            </div>
+                            <field name="era_id" class="small text-muted d-block mb-2"/>
+                            <field name="description" class="text-muted small mb-2"/>
+                            <div class="d-flex justify-content-end mt-2 pt-2 border-top">
+                                <button name="action_open_strategy_lens"
+                                        type="object"
+                                        class="btn btn-sm btn-outline-primary">
+                                    <i class="fa fa-filter me-1"/>Ver na Árvore (Lente) →
+                                </button>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="view_horizonte_value_list" model="ir.ui.view">
+        <field name="name">horizonte.value.list</field>
+        <field name="model">horizonte.value</field>
+        <field name="arch" type="xml">
+            <list string="Valores Fundamentais">
+                <field name="sequence" widget="handle"/>
+                <field name="name" class="fw-bold"/>
+                <field name="era_id"/>
+                <field name="color" widget="color"/>
+                <field name="aligned_count" string="Itens Alinhados"/>
+                <button name="action_open_strategy_lens"
+                        string="Abrir Lente"
+                        type="object"
+                        class="btn-link"
+                        icon="fa-external-link"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_horizonte_value_form" model="ir.ui.view">
+        <field name="name">horizonte.value.form</field>
+        <field name="model">horizonte.value</field>
+        <field name="arch" type="xml">
+            <form string="Valor Fundamental">
+                <header>
+                    <button name="action_open_strategy_lens"
+                            string="Ver na Árvore (Lente de Valor)"
+                            type="object"
+                            class="btn-primary"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1>
+                            <field name="name" placeholder="Ex.: Excelência em Cada Entrega"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="era_id"/>
+                            <field name="color" widget="color"/>
+                            <field name="sequence"/>
+                        </group>
+                        <group>
+                            <field name="icon"/>
+                            <field name="aligned_count"/>
+                        </group>
+                    </group>
+                    <group string="Descrição">
+                        <field name="description" nolabel="1" colspan="2"/>
+                    </group>
+                    <notebook>
+                        <page string="Objetivos, KRs e KPIs Alinhados">
+                            <field name="aligned_node_ids" readonly="1">
+                                <list>
+                                    <field name="node_type"/>
+                                    <field name="name"/>
+                                    <field name="effective_cycle_id"/>
+                                    <field name="progress" widget="progressbar"/>
+                                    <field name="status" widget="badge"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_horizonte_value" model="ir.actions.act_window">
+        <field name="name">Valores Fundamentais</field>
+        <field name="res_model">horizonte.value</field>
+        <field name="view_mode">kanban,list,form</field>
+    </record>
+</odoo>

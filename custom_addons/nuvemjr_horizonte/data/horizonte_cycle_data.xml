@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="cycle_2024_s1" model="horizonte.cycle">
+        <field name="code">2024-S1</field>
+        <field name="year">2024</field>
+        <field name="semester">1</field>
+        <field name="start_date">2024-01-01</field>
+        <field name="end_date">2024-06-30</field>
+        <field name="external_uid">cyc-2024-s1</field>
+    </record>
+    <record id="cycle_2024_s2" model="horizonte.cycle">
+        <field name="code">2024-S2</field>
+        <field name="year">2024</field>
+        <field name="semester">2</field>
+        <field name="start_date">2024-07-01</field>
+        <field name="end_date">2024-12-31</field>
+        <field name="external_uid">cyc-2024-s2</field>
+    </record>
+    <record id="cycle_2025_s1" model="horizonte.cycle">
+        <field name="code">2025-S1</field>
+        <field name="year">2025</field>
+        <field name="semester">1</field>
+        <field name="start_date">2025-01-01</field>
+        <field name="end_date">2025-06-30</field>
+        <field name="external_uid">cyc-2025-s1</field>
+    </record>
+    <record id="cycle_2025_s2" model="horizonte.cycle">
+        <field name="code">2025-S2</field>
+        <field name="year">2025</field>
+        <field name="semester">2</field>
+        <field name="start_date">2025-07-01</field>
+        <field name="end_date">2025-12-31</field>
+        <field name="external_uid">cyc-2025-s2</field>
+    </record>
+    <record id="cycle_2026_s1" model="horizonte.cycle">
+        <field name="code">2026-S1</field>
+        <field name="year">2026</field>
+        <field name="semester">1</field>
+        <field name="start_date">2026-01-01</field>
+        <field name="end_date">2026-06-30</field>
+        <field name="external_uid">cyc-2026-s1</field>
+    </record>
+    <record id="cycle_2026_s2" model="horizonte.cycle">
+        <field name="code">2026-S2</field>
+        <field name="year">2026</field>
+        <field name="semester">2</field>
+        <field name="start_date">2026-07-01</field>
+        <field name="end_date">2026-12-31</field>
+        <field name="external_uid">cyc-2026-s2</field>
+    </record>
+    <record id="cycle_2027_s1" model="horizonte.cycle">
+        <field name="code">2027-S1</field>
+        <field name="year">2027</field>
+        <field name="semester">1</field>
+        <field name="start_date">2027-01-01</field>
+        <field name="end_date">2027-06-30</field>
+        <field name="external_uid">cyc-2027-s1</field>
+    </record>
+    <record id="cycle_2027_s2" model="horizonte.cycle">
+        <field name="code">2027-S2</field>
+        <field name="year">2027</field>
+        <field name="semester">2</field>
+        <field name="start_date">2027-07-01</field>
+        <field name="end_date">2027-12-31</field>
+        <field name="external_uid">cyc-2027-s2</field>
+    </record>
+</odoo>

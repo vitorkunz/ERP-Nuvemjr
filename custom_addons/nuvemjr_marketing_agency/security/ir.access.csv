@@ -107,6 +107,9 @@ restrict_nuvemjr_conselheiro_utm_medium,Nuvem Jr. Conselheiro Restrict Write utm
 restrict_nuvemjr_conselheiro_utm_source,Nuvem Jr. Conselheiro Restrict Write utm.source,utm.source,,cud,"[(0, '=', 1)] if (user.has_group('nuvemjr_marketing_agency.group_nuvemjr_conselheiro') and not user.has_group('base.group_system')) else [(1, '=', 1)]"
 restrict_nuvemjr_conselheiro_account_age_cfg,Nuvem Jr. Conselheiro Restrict Write account.age.report.configuration,account.age.report.configuration,,cud,"[(0, '=', 1)] if (user.has_group('nuvemjr_marketing_agency.group_nuvemjr_conselheiro') and not user.has_group('base.group_system')) else [(1, '=', 1)]"
 restrict_nuvemjr_conselheiro_account_age_cfg_line,Nuvem Jr. Conselheiro Restrict Write account.age.report.configuration.line,account.age.report.configuration.line,,cud,"[(0, '=', 1)] if (user.has_group('nuvemjr_marketing_agency.group_nuvemjr_conselheiro') and not user.has_group('base.group_system')) else [(1, '=', 1)]"
+access_nuvemjr_contador_sale_report,Nuvem Jr. Contador Read sale.report,sale.report,nuvemjr_marketing_agency.group_nuvemjr_contador,r,
+access_nuvemjr_contador_sale_order_template,Nuvem Jr. Contador Read sale.order.template,sale.order.template,nuvemjr_marketing_agency.group_nuvemjr_contador,r,
+access_nuvemjr_contador_sale_order_template_line,Nuvem Jr. Contador Read sale.order.template.line,sale.order.template.line,nuvemjr_marketing_agency.group_nuvemjr_contador,r,
 access_nuvemjr_user_l10n_br_zip,Nuvem Jr. User Access l10n_br.zip,l10n_br.zip,base.group_user,cru,
 access_nuvemjr_user_l10n_br_zip_search,Nuvem Jr. User Access l10n_br.zip.search,l10n_br.zip.search,base.group_user,crud,
 restrict_nuvemjr_conselheiro_l10n_br_zip,Nuvem Jr. Conselheiro Restrict Write l10n_br.zip,l10n_br.zip,,cud,"[(0, '=', 1)] if (user.has_group('nuvemjr_marketing_agency.group_nuvemjr_conselheiro') and not user.has_group('base.group_system')) else [(1, '=', 1)]"

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="nuvemjr_horizonte.KpiSparklineWidget">
+        <div class="hz_sparkline_box p-2 rounded border bg-light">
+            <t t-set="c" t-value="this.chart()"/>
+            <t t-if="c">
+                <div class="d-flex justify-content-between small text-muted mb-1">
+                    <span>Base: <strong t-out="c.baseline"/></span>
+                    <span>Meta: <strong class="text-primary" t-out="c.target"/></span>
+                    <span>Check-ins: <strong t-out="c.count"/></span>
+                </div>
+                <svg t-attf-viewBox="0 0 {{c.width}} {{c.height}}" class="w-100 hz_sparkline_svg">
+                    <line x1="8" t-att-x2="c.width - 8"
+                          t-att-y1="c.targetY" t-att-y2="c.targetY"
+                          stroke="#94a3b8" stroke-dasharray="4 3" stroke-width="1.2"/>
+                    <polyline fill="none" stroke="#059669" stroke-width="2.2"
+                              stroke-linecap="round" stroke-linejoin="round"
+                              t-att-points="c.polyline"/>
+                    <t t-foreach="c.coords" t-as="pt" t-key="pt_index">
+                        <circle t-att-cx="pt.x" t-att-cy="pt.y" r="3" fill="#059669">
+                            <title><t t-out="pt.label"/>: <t t-out="pt.val"/> <t t-out="c.unit"/></title>
+                        </circle>
+                    </t>
+                </svg>
+            </t>
+            <div t-else="" class="small text-muted text-center py-2">
+                Sem histórico de medições ainda.
+            </div>
+        </div>
+    </t>
+</templates>

@@ -720,6 +720,34 @@ def ensure_nuvemjr_roles_and_mappings(env):
     if admfin_role and sales_menu_grp and sales_menu_grp not in admfin_role.implied_ids:
         admfin_role.sudo().write({"implied_ids": [(4, sales_menu_grp.id)]})
 
+    contador_role = env.ref("nuvemjr_marketing_agency.role_nuvemjr_contador", raise_if_not_found=False)
+    contador_grp = env.ref("nuvemjr_marketing_agency.group_nuvemjr_contador", raise_if_not_found=False)
+    if not contador_role and contador_grp:
+        contador_role = env["res.users.role"].sudo().search(
+            [("name", "=", "Nuvem Jr. — Contador")], limit=1
+        )
+        if not contador_role:
+            contador_role = env["res.users.role"].sudo().create(
+                {
+                    "name": "Nuvem Jr. — Contador",
+                    "sequence": 100,
+                    "comment": (
+                        "Contador da Nuvem Jr.: acesso restrito aos módulos de Financeiro "
+                        "(Contabilidade/DRE/Contratos), Vendas e Despesas."
+                    ),
+                    "implied_ids": [(6, 0, [contador_grp.id])],
+                }
+            )
+        env["ir.model.data"].sudo().create(
+            {
+                "name": "role_nuvemjr_contador",
+                "module": "nuvemjr_marketing_agency",
+                "model": "res.users.role",
+                "res_id": contador_role.id,
+                "noupdate": True,
+            }
+        )
+
     dept_mappings = [
         ("nuvemjr_marketing_agency.hr_dept_comercial", "nuvemjr_marketing_agency.role_nuvemjr_comercial"),
         ("nuvemjr_marketing_agency.hr_dept_marketing", "nuvemjr_marketing_agency.role_nuvemjr_marketing"),
@@ -751,6 +779,84 @@ def ensure_nuvemjr_roles_and_mappings(env):
                 {
                     "nuvemjr_role_id": role.id,
                     "nuvemjr_role_exclusive": exclusive,
+                }
+            )
+
+    # Garante permissões do módulo Horizonte nas roles da Nuvem Jr. (idempotente para bancos existentes)
+    horizonte_role_groups = [
+        ("nuvemjr_marketing_agency.role_nuvemjr_diretoria", "nuvemjr_horizonte.group_horizonte_admin"),
+        ("nuvemjr_marketing_agency.role_nuvemjr_comercial", "nuvemjr_horizonte.group_horizonte_contributor"),
+        ("nuvemjr_marketing_agency.role_nuvemjr_marketing", "nuvemjr_horizonte.group_horizonte_contributor"),
+        ("nuvemjr_marketing_agency.role_nuvemjr_projetos", "nuvemjr_horizonte.group_horizonte_contributor"),
+        ("nuvemjr_marketing_agency.role_nuvemjr_gp", "nuvemjr_horizonte.group_horizonte_contributor"),
+        ("nuvemjr_marketing_agency.role_nuvemjr_adm_fin", "nuvemjr_horizonte.group_horizonte_contributor"),
+        ("nuvemjr_marketing_agency.role_nuvemjr_trainee", "nuvemjr_horizonte.group_horizonte_viewer"),
+        ("nuvemjr_marketing_agency.role_nuvemjr_conselheiro", "nuvemjr_horizonte.group_horizonte_viewer"),
+    ]
+    for role_xmlid, grp_xmlid in horizonte_role_groups:
+        role = env.ref(role_xmlid, raise_if_not_found=False)
+        grp = env.ref(grp_xmlid, raise_if_not_found=False)
+        if role and grp and grp not in role.implied_ids:
+            role.sudo().write({"implied_ids": [(4, grp.id)]})
+
+
+def ensure_horizonte_department_metadata(env):
+    """Define cores, slugs e escopo estratégico do Portal Horizonte nas diretorias da Nuvem Jr."""
+    if "horizonte_color" not in env["hr.department"]._fields:
+        return
+    specs = [
+        (
+            "nuvemjr_marketing_agency.hr_dept_presidencia",
+            "#2563eb",
+            "t-presidencia",
+            "fa-university",
+            "Liderança institucional, conselho e novos parceiros seniores.",
+        ),
+        (
+            "nuvemjr_marketing_agency.hr_dept_adm_fin",
+            "#0891b2",
+            "t-adm-fin",
+            "fa-line-chart",
+            "Gestão financeira, precificação, orçamento e frente de inovação.",
+        ),
+        (
+            "nuvemjr_marketing_agency.hr_dept_comercial",
+            "#059669",
+            "t-comercial",
+            "fa-handshake-o",
+            "Vendas, parcerias com EJs, propostas de cultura e grupos de trabalho.",
+        ),
+        (
+            "nuvemjr_marketing_agency.hr_dept_marketing",
+            "#ea580c",
+            "t-marketing",
+            "fa-bullhorn",
+            "Comunicação, campanhas de vendas, redes sociais, blog e site.",
+        ),
+        (
+            "nuvemjr_marketing_agency.hr_dept_projetos",
+            "#7c3aed",
+            "t-projetos",
+            "fa-rocket",
+            "Consultoria, jornada do cliente, briefing e capacitações técnicas.",
+        ),
+        (
+            "nuvemjr_marketing_agency.hr_dept_gestao_pessoas",
+            "#d97706",
+            "t-gp",
+            "fa-users",
+            "Jornada do membro, acompanhamento e desempenho, seleção e desligamento.",
+        ),
+    ]
+    for xmlid, color, slug, icon, desc in specs:
+        dept = env.ref(xmlid, raise_if_not_found=False)
+        if dept:
+            dept.sudo().write(
+                {
+                    "horizonte_color": color,
+                    "horizonte_external_slug": slug,
+                    "horizonte_icon": icon,
+                    "horizonte_description": desc,
                 }
             )
 
@@ -842,6 +948,33 @@ def ensure_test_role_users(env):
             if emp.active:
                 emp.action_archive()
             user.action_apply_nuvemjr_alumni_role()
+
+    # Usuário de teste dedicado para a role Contador (perfil contábil externo sem vínculo de diretoria)
+    contador_role = env.ref("nuvemjr_marketing_agency.role_nuvemjr_contador", raise_if_not_found=False)
+    if contador_role:
+        contador_login = "teste.contador@nuvemjr.com.br"
+        contador_user = Users.with_context(active_test=False).search(
+            [("login", "=", contador_login)], limit=1
+        )
+        if not contador_user:
+            contador_user = Users.create(
+                {
+                    "name": "[Teste] Contador Nuvem",
+                    "login": contador_login,
+                    "email": contador_login,
+                    "password": "nuvem123",
+                    "company_id": company.id,
+                    "company_ids": [(6, 0, [company.id])],
+                }
+            )
+        if contador_role not in contador_user.role_line_ids.mapped("role_id"):
+            contador_user.write(
+                {
+                    "active": True,
+                    "role_line_ids": [(5, 0, 0), (0, 0, {"role_id": contador_role.id})],
+                }
+            )
+            contador_user.set_groups_from_roles(force=True)
 
 
 _CITY_NAME_ALIASES = {
@@ -1007,6 +1140,7 @@ def post_init_hook(env):
     _setup_demo_timesheet(env)
     ensure_offboarding_master_data(env)
     ensure_nuvemjr_roles_and_mappings(env)
+    ensure_horizonte_department_metadata(env)
     deduplicate_brazilian_cities(env)
     apply_nuvemjr_brazilian_localization(env)
     apply_nuvemjr_website_setup(env)

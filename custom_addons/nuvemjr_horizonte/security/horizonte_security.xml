@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="privilege_horizonte" model="res.groups.privilege">
+        <field name="name">Horizonte — Planejamento Estratégico</field>
+        <field name="sequence">85</field>
+    </record>
+
+    <record id="group_horizonte_viewer" model="res.groups">
+        <field name="name">Visualizador</field>
+        <field name="privilege_id" ref="privilege_horizonte"/>
+        <field name="sequence">10</field>
+        <field name="comment">Acesso somente leitura à Árvore Estratégica, Identidade, Painel Executivo e exportação de snapshots.</field>
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+
+    <record id="group_horizonte_contributor" model="res.groups">
+        <field name="name">Contribuidor (Diretoria)</field>
+        <field name="privilege_id" ref="privilege_horizonte"/>
+        <field name="sequence">20</field>
+        <field name="comment">Pode registrar check-ins e editar KRs/KPIs da própria diretoria ou atribuídos diretamente a si.</field>
+        <field name="implied_ids" eval="[(4, ref('group_horizonte_viewer'))]"/>
+    </record>
+
+    <record id="group_horizonte_admin" model="res.groups">
+        <field name="name">Administrador</field>
+        <field name="privilege_id" ref="privilege_horizonte"/>
+        <field name="sequence">30</field>
+        <field name="comment">Gestão plena de Eras, Missão, Valores, Ciclos, Objetivos Anuais, KRs, KPIs, Consultas Automáticas Odoo e Snapshots JSON.</field>
+        <field name="implied_ids" eval="[(4, ref('group_horizonte_contributor'))]"/>
+        <field name="user_ids" eval="[(4, ref('base.user_root')), (4, ref('base.user_admin'))]"/>
+    </record>
+</odoo>

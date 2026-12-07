@@ -1,0 +1,16 @@
+id,name,model_id,group_id/id,operation,domain
+access_horizonte_cycle_viewer,Horizonte Cycle Viewer Read,horizonte.cycle,nuvemjr_horizonte.group_horizonte_viewer,r,
+access_horizonte_cycle_admin,Horizonte Cycle Admin CRUD,horizonte.cycle,nuvemjr_horizonte.group_horizonte_admin,crud,
+access_horizonte_era_viewer,Horizonte Era Viewer Read,horizonte.era,nuvemjr_horizonte.group_horizonte_viewer,r,
+access_horizonte_era_admin,Horizonte Era Admin CRUD,horizonte.era,nuvemjr_horizonte.group_horizonte_admin,crud,
+access_horizonte_value_viewer,Horizonte Value Viewer Read,horizonte.value,nuvemjr_horizonte.group_horizonte_viewer,r,
+access_horizonte_value_admin,Horizonte Value Admin CRUD,horizonte.value,nuvemjr_horizonte.group_horizonte_admin,crud,
+access_horizonte_node_viewer,Horizonte Node Viewer Read,horizonte.node,nuvemjr_horizonte.group_horizonte_viewer,r,
+access_horizonte_node_contributor,Horizonte Node Contributor Own Dept CU,horizonte.node,nuvemjr_horizonte.group_horizonte_contributor,cu,"[('node_type', 'in', ('key_result', 'kpi')), '|', ('effective_assignee_ids', 'in', [user.id]), ('effective_department_ids', 'in', user.employee_public_ids.department_id.ids)]"
+access_horizonte_node_admin,Horizonte Node Admin CRUD,horizonte.node,nuvemjr_horizonte.group_horizonte_admin,crud,
+access_horizonte_metric_update_viewer,Horizonte Metric Update Viewer Read,horizonte.metric.update,nuvemjr_horizonte.group_horizonte_viewer,r,
+access_horizonte_metric_update_contributor,Horizonte Metric Update Contributor Create,horizonte.metric.update,nuvemjr_horizonte.group_horizonte_contributor,c,"[('node_id.node_type', '=', 'kpi'), '|', ('node_id.effective_assignee_ids', 'in', [user.id]), ('node_id.effective_department_ids', 'in', user.employee_public_ids.department_id.ids)]"
+access_horizonte_metric_update_admin,Horizonte Metric Update Admin CRUD,horizonte.metric.update,nuvemjr_horizonte.group_horizonte_admin,crud,
+access_horizonte_checkin_wizard_contributor,Horizonte Checkin Wizard Contributor,horizonte.checkin.wizard,nuvemjr_horizonte.group_horizonte_contributor,crud,
+access_horizonte_checkin_wizard_admin,Horizonte Checkin Wizard Admin,horizonte.checkin.wizard,nuvemjr_horizonte.group_horizonte_admin,crud,
+access_horizonte_snapshot_wizard_viewer,Horizonte Snapshot Wizard Viewer,horizonte.snapshot.wizard,nuvemjr_horizonte.group_horizonte_viewer,crud,

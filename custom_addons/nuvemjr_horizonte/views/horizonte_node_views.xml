@@ -1,0 +1,342 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Formulário Completo (usado também no FormViewDialog da Árvore Estratégica) -->
+    <record id="view_horizonte_node_form" model="ir.ui.view">
+        <field name="name">horizonte.node.form</field>
+        <field name="model">horizonte.node</field>
+        <field name="arch" type="xml">
+            <form string="Item Estratégico">
+                <header>
+                    <button name="action_open_checkin_wizard"
+                            string="Registrar Check-in"
+                            type="object"
+                            class="btn-primary"
+                            invisible="node_type != 'kpi' or not id"
+                            groups="nuvemjr_horizonte.group_horizonte_contributor"/>
+                    <button name="action_sync_odoo_metric"
+                            string="Sincronizar Agora (Odoo)"
+                            type="object"
+                            class="btn-secondary"
+                            invisible="node_type != 'kpi' or metric_source != 'odoo_query' or not id"
+                            groups="nuvemjr_horizonte.group_horizonte_admin"/>
+                    <field name="status" widget="statusbar" options="{'clickable': '1'}"/>
+                </header>
+                <sheet>
+                    <widget name="web_ribbon" title="Em Risco" bg_color="text-bg-danger" invisible="not is_at_risk"/>
+                    <field name="sparkline_json" invisible="1"/>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1>
+                            <field name="name" placeholder="Título do Objetivo, Resultado-Chave ou KPI..."/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group string="Estrutura &amp; Ciclo">
+                            <field name="node_type" readonly="id"/>
+                            <field name="parent_id"
+                                   invisible="node_type == 'objective'"
+                                   required="node_type != 'objective'"
+                                   domain="node_type == 'key_result' and [('node_type', '=', 'objective')] or [('node_type', 'in', ('key_result', 'objective'))]"
+                                   readonly="id and not context.get('allow_reparent')"/>
+                            <field name="year" invisible="node_type != 'objective'" required="node_type == 'objective'"/>
+                            <field name="cycle_id" invisible="node_type == 'objective'"/>
+                            <field name="effective_cycle_id" invisible="node_type == 'objective'"/>
+                            <field name="quarter" invisible="node_type == 'objective'"/>
+                            <field name="weight"/>
+                        </group>
+                        <group string="Progresso &amp; Responsabilidade">
+                            <field name="progress" widget="progressbar"/>
+                            <field name="expected_pace" string="Ritmo Esperado (%)"/>
+                            <field name="manual_progress" invisible="node_type == 'kpi'"/>
+                            <field name="is_transversal"/>
+                            <field name="department_ids" widget="many2many_tags"/>
+                            <field name="assignee_ids" widget="many2many_avatar_user"/>
+                            <field name="aligned_value_ids" widget="many2many_tags"/>
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <page string="Métricas &amp; Check-ins" invisible="node_type != 'kpi'">
+                            <group>
+                                <group string="Parâmetros do Indicador">
+                                    <field name="unit" placeholder="R$, %, projetos, dias..."/>
+                                    <field name="direction"/>
+                                    <field name="baseline"/>
+                                    <field name="current_value"/>
+                                    <field name="target_value"/>
+                                </group>
+                                <group string="Tendência Histórica">
+                                    <widget name="horizonte_kpi_sparkline"/>
+                                    <field name="last_checkin_date"/>
+                                    <field name="checkin_count"/>
+                                </group>
+                            </group>
+                            <field name="metric_update_ids" readonly="1">
+                                <list>
+                                    <field name="recorded_at"/>
+                                    <field name="value"/>
+                                    <field name="source" widget="badge"/>
+                                    <field name="user_id" widget="many2one_avatar_user"/>
+                                    <field name="note"/>
+                                </list>
+                            </field>
+                        </page>
+
+                        <page string="Automação Odoo"
+                              invisible="node_type != 'kpi'"
+                              groups="nuvemjr_horizonte.group_horizonte_admin">
+                            <group>
+                                <group>
+                                    <field name="metric_source"/>
+                                    <field name="query_model_id"
+                                           invisible="metric_source != 'odoo_query'"
+                                           required="metric_source == 'odoo_query'"/>
+                                    <field name="query_aggregation"
+                                           invisible="metric_source != 'odoo_query'"
+                                           required="metric_source == 'odoo_query'"/>
+                                    <field name="query_field_id"
+                                           invisible="metric_source != 'odoo_query' or query_aggregation == 'count'"
+                                           required="metric_source == 'odoo_query' and query_aggregation != 'count'"/>
+                                </group>
+                                <group>
+                                    <field name="query_domain"
+                                           invisible="metric_source != 'odoo_query'"
+                                           placeholder="[('state', '=', 'sale')]"/>
+                                    <field name="query_auto_sync" invisible="metric_source != 'odoo_query'"/>
+                                    <field name="last_sync_date" invisible="metric_source != 'odoo_query'"/>
+                                    <field name="last_sync_error" invisible="not last_sync_error"/>
+                                </group>
+                            </group>
+                        </page>
+
+                        <page string="Itens Filhos" invisible="node_type == 'kpi'">
+                            <field name="child_ids" readonly="1">
+                                <list>
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="node_type" widget="badge"/>
+                                    <field name="name" class="fw-bold"/>
+                                    <field name="effective_cycle_id"/>
+                                    <field name="weight"/>
+                                    <field name="progress" widget="progressbar"/>
+                                    <field name="status" widget="badge"/>
+                                    <field name="is_at_risk" widget="boolean"/>
+                                </list>
+                            </field>
+                        </page>
+
+                        <page string="Descrição &amp; Aparência">
+                            <group>
+                                <group>
+                                    <field name="color" widget="color"/>
+                                    <field name="sequence"/>
+                                </group>
+                                <group>
+                                    <field name="icon"/>
+                                </group>
+                            </group>
+                            <field name="description" placeholder="Detalhes estratégicos, critérios de sucesso ou premissas..."/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- Lista Geral -->
+    <record id="view_horizonte_node_list" model="ir.ui.view">
+        <field name="name">horizonte.node.list</field>
+        <field name="model">horizonte.node</field>
+        <field name="arch" type="xml">
+            <list string="OKRs &amp; KPIs" decoration-danger="is_at_risk and status != 'done'" decoration-success="status == 'done'">
+                <field name="node_type" widget="badge"/>
+                <field name="name" class="fw-bold"/>
+                <field name="parent_id" optional="show"/>
+                <field name="effective_year" string="Ano"/>
+                <field name="effective_cycle_id" string="Ciclo"/>
+                <field name="department_ids" widget="many2many_tags"/>
+                <field name="assignee_ids" widget="many2many_avatar_user" optional="show"/>
+                <field name="progress" widget="progressbar"/>
+                <field name="expected_pace" string="Ritmo (%)" optional="show"/>
+                <field name="status" widget="badge"
+                       decoration-success="status == 'done'"
+                       decoration-info="status == 'on_track'"
+                       decoration-warning="status == 'at_risk'"
+                       decoration-danger="status == 'off_track'"/>
+                <field name="is_at_risk" widget="boolean" string="Em Risco"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Kanban Geral -->
+    <record id="view_horizonte_node_kanban" model="ir.ui.view">
+        <field name="name">horizonte.node.kanban</field>
+        <field name="model">horizonte.node</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="status" class="o_kanban_small_column">
+                <field name="node_type"/>
+                <field name="color"/>
+                <field name="progress"/>
+                <field name="is_at_risk"/>
+                <templates>
+                    <t t-name="card">
+                        <div class="p-1" t-attf-style="border-left: 4px solid {{record.color.raw_value || '#0058bd'}};">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <field name="node_type" widget="badge"/>
+                                <span t-if="record.is_at_risk.raw_value" class="badge text-bg-danger">Em Risco</span>
+                            </div>
+                            <field name="name" class="fw-bold d-block mb-1"/>
+                            <field name="effective_cycle_id" class="small text-muted d-block mb-2"/>
+                            <field name="progress" widget="progressbar" class="mb-2"/>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <field name="department_ids" widget="many2many_tags"/>
+                                <field name="assignee_ids" widget="many2many_avatar_user"/>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <!-- Search View -->
+    <record id="view_horizonte_node_search" model="ir.ui.view">
+        <field name="name">horizonte.node.search</field>
+        <field name="model">horizonte.node</field>
+        <field name="arch" type="xml">
+            <search string="Buscar OKRs e KPIs">
+                <field name="name"/>
+                <field name="parent_id"/>
+                <field name="department_ids"/>
+                <field name="assignee_ids"/>
+                <field name="effective_cycle_id"/>
+                <field name="aligned_value_ids"/>
+                <filter string="Em Risco" name="at_risk" domain="[('is_at_risk', '=', True)]"/>
+                <filter string="Objetivos Anuais" name="objectives" domain="[('node_type', '=', 'objective')]"/>
+                <filter string="Resultados-Chave (KRs)" name="key_results" domain="[('node_type', '=', 'key_result')]"/>
+                <filter string="KPIs" name="kpis" domain="[('node_type', '=', 'kpi')]"/>
+                <filter string="Meus Itens" name="my_items" domain="[('effective_assignee_ids', 'in', [uid])]"/>
+                <group>
+                    <filter string="Tipo" name="group_type" context="{'group_by': 'node_type'}"/>
+                    <filter string="Ciclo" name="group_cycle" context="{'group_by': 'effective_cycle_id'}"/>
+                    <filter string="Ano" name="group_year" context="{'group_by': 'effective_year'}"/>
+                    <filter string="Status" name="group_status" context="{'group_by': 'status'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Painel Executivo: Itens em Risco -->
+    <record id="view_horizonte_at_risk_list" model="ir.ui.view">
+        <field name="name">horizonte.node.at_risk.list</field>
+        <field name="model">horizonte.node</field>
+        <field name="arch" type="xml">
+            <list string="Itens que Precisam de Atenção (Em Risco)" decoration-danger="is_at_risk">
+                <field name="node_type" widget="badge"/>
+                <field name="name" class="fw-bold"/>
+                <field name="parent_id" optional="show"/>
+                <field name="effective_cycle_id" string="Ciclo"/>
+                <field name="department_ids" widget="many2many_tags"/>
+                <field name="progress" widget="progressbar"/>
+                <field name="expected_pace" string="Ritmo Esperado (%)"/>
+                <field name="status" widget="badge"/>
+                <field name="days_since_checkin" string="Dias s/ Check-in" optional="show"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Painel Executivo: Fila de Check-in de KPIs -->
+    <record id="view_horizonte_checkin_queue_list" model="ir.ui.view">
+        <field name="name">horizonte.node.checkin_queue.list</field>
+        <field name="model">horizonte.node</field>
+        <field name="arch" type="xml">
+            <list string="Fila de Check-in de KPIs" create="0" delete="0" default_order="checkin_count asc, last_checkin_date asc, id asc">
+                <field name="checkin_count" column_invisible="1"/>
+                <field name="name" class="fw-bold"/>
+                <field name="parent_id" string="KR / Objetivo"/>
+                <field name="effective_cycle_id" string="Ciclo"/>
+                <field name="department_ids" widget="many2many_tags"/>
+                <field name="current_value" string="Atual"/>
+                <field name="target_value" string="Meta"/>
+                <field name="unit" string="Un."/>
+                <field name="progress" widget="progressbar"/>
+                <field name="last_checkin_date" string="Última Medição"/>
+                <field name="days_since_checkin" string="Dias (-1 = Nunca)"/>
+                <button name="action_open_checkin_wizard"
+                        string="Check-in"
+                        type="object"
+                        icon="fa-plus-circle"
+                        class="btn-primary"
+                        groups="nuvemjr_horizonte.group_horizonte_contributor"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Graph & Pivot -->
+    <record id="view_horizonte_node_graph" model="ir.ui.view">
+        <field name="name">horizonte.node.graph</field>
+        <field name="model">horizonte.node</field>
+        <field name="arch" type="xml">
+            <graph string="Análise de Progresso Estratégico" type="bar">
+                <field name="effective_cycle_id"/>
+                <field name="node_type"/>
+                <field name="progress" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="view_horizonte_node_pivot" model="ir.ui.view">
+        <field name="name">horizonte.node.pivot</field>
+        <field name="model">horizonte.node</field>
+        <field name="arch" type="xml">
+            <pivot string="Matriz Estratégica de OKRs">
+                <field name="effective_cycle_id" type="row"/>
+                <field name="node_type" type="col"/>
+                <field name="progress" type="measure"/>
+                <field name="expected_pace" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <!-- Window Actions -->
+    <record id="action_horizonte_all_nodes" model="ir.actions.act_window">
+        <field name="name">Todos os OKRs &amp; KPIs</field>
+        <field name="res_model">horizonte.node</field>
+        <field name="view_mode">list,kanban,form</field>
+        <field name="search_view_id" ref="view_horizonte_node_search"/>
+    </record>
+
+    <record id="action_horizonte_at_risk" model="ir.actions.act_window">
+        <field name="name">Itens em Risco (Atenção)</field>
+        <field name="res_model">horizonte.node</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('is_at_risk', '=', True)]</field>
+        <field name="search_view_id" ref="view_horizonte_node_search"/>
+        <field name="view_ids" eval="[
+            (5, 0, 0),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('view_horizonte_at_risk_list')}),
+            (0, 0, {'view_mode': 'form', 'view_id': ref('view_horizonte_node_form')}),
+        ]"/>
+    </record>
+
+    <record id="action_horizonte_checkin_queue" model="ir.actions.act_window">
+        <field name="name">Fila de Check-in de KPIs</field>
+        <field name="res_model">horizonte.node</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('node_type', '=', 'kpi')]</field>
+        <field name="context">{'order': 'last_checkin_date asc nulls first, id asc'}</field>
+        <field name="search_view_id" ref="view_horizonte_node_search"/>
+        <field name="view_ids" eval="[
+            (5, 0, 0),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('view_horizonte_checkin_queue_list')}),
+            (0, 0, {'view_mode': 'form', 'view_id': ref('view_horizonte_node_form')}),
+        ]"/>
+    </record>
+
+    <record id="action_horizonte_analytics" model="ir.actions.act_window">
+        <field name="name">Análise &amp; Gráficos Estratégicos</field>
+        <field name="res_model">horizonte.node</field>
+        <field name="view_mode">graph,pivot,list,form</field>
+        <field name="search_view_id" ref="view_horizonte_node_search"/>
+    </record>
+</odoo>

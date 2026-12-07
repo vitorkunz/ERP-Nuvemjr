@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_horizonte_checkin_wizard_form" model="ir.ui.view">
+        <field name="name">horizonte.checkin.wizard.form</field>
+        <field name="model">horizonte.checkin.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Registrar Check-in de KPI">
+                <group>
+                    <group string="Indicador">
+                        <field name="node_id" readonly="context.get('default_node_id')" options="{'no_open': True}"/>
+                        <field name="unit"/>
+                        <field name="direction"/>
+                    </group>
+                    <group string="Referência Atual">
+                        <field name="baseline"/>
+                        <field name="current_value"/>
+                        <field name="target_value"/>
+                    </group>
+                </group>
+                <group string="Nova Medição">
+                    <field name="new_value"/>
+                    <field name="note" placeholder="Contexto, avanços, bloqueios ou próximos passos..."/>
+                </group>
+                <footer>
+                    <button name="action_confirm"
+                            string="Registrar Check-in"
+                            type="object"
+                            class="btn-primary"/>
+                    <button string="Cancelar" special="cancel" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>
