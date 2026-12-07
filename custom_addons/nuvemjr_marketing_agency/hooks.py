@@ -513,14 +513,14 @@ def _configure_app_menu_order(env):
         # Comercial, Projetos e Financeiro
         ("crm.crm_menu_root", 60),
         ("sale.sale_menu_root", 70),
+        ("subscription_oca.sale_subscription_root", 75),
         ("project.menu_main_pm", 80),
         ("hr_timesheet.timesheet_menu_root", 90),
         ("account.menu_finance", 100),
-        ("hr_expense.menu_hr_expense_root", 110),
         # Pessoas / Gente & Gestão
         ("hr.menu_hr_root", 120),
         ("hr_recruitment.menu_hr_recruitment_root", 130),
-        ("hr_holidays.menu_hr_holidays_root", 140),
+        ("hr_appraisal_oca.menu_hr_appraisal_root", 140),
         # Site, Marketing e Eventos
         ("website.menu_website_configuration", 150),
         ("mass_mailing.mass_mailing_menu_root", 160),
@@ -640,11 +640,10 @@ def _grant_conselheiro_submenus(env):
         "account.menu_finance_configuration",
         "crm.crm_menu_config",
         "sale.menu_sale_config",
+        "subscription_oca.sale_subscription_configuration_menu",
         "project.menu_project_config",
         "hr.menu_human_resources_configuration",
         "hr_recruitment.menu_hr_recruitment_configuration",
-        "hr_expense.menu_hr_expense_configuration",
-        "hr_holidays.menu_hr_holidays_configuration",
         "event.menu_event_configuration",
         "mass_mailing.mass_mailing_configuration",
         "survey.menu_surveys_configuration",
@@ -675,13 +674,12 @@ def _grant_conselheiro_submenus(env):
         "spreadsheet_dashboard.spreadsheet_dashboard_menu_root",
         "crm.crm_menu_root",
         "sale.sale_menu_root",
+        "subscription_oca.sale_subscription_root",
         "project.menu_main_pm",
         "hr_timesheet.timesheet_menu_root",
         "account.menu_finance",
-        "hr_expense.menu_hr_expense_root",
         "hr.menu_hr_root",
         "hr_recruitment.menu_hr_recruitment_root",
-        "hr_holidays.menu_hr_holidays_root",
         "mass_mailing.mass_mailing_menu_root",
         "event.event_main_menu",
         "survey.menu_surveys",
@@ -733,7 +731,7 @@ def ensure_nuvemjr_roles_and_mappings(env):
                     "sequence": 100,
                     "comment": (
                         "Contador da Nuvem Jr.: acesso restrito aos módulos de Financeiro "
-                        "(Contabilidade/DRE/Contratos), Vendas e Despesas."
+                        "(Contabilidade/DRE/Contratos) e Vendas."
                     ),
                     "implied_ids": [(6, 0, [contador_grp.id])],
                 }
@@ -798,6 +796,43 @@ def ensure_nuvemjr_roles_and_mappings(env):
         grp = env.ref(grp_xmlid, raise_if_not_found=False)
         if role and grp and grp not in role.implied_ids:
             role.sudo().write({"implied_ids": [(4, grp.id)]})
+
+    # Garante permissões de Assinaturas e Avaliações nas roles da Nuvem Jr. (idempotente para bancos existentes)
+    sub_app_role_groups = [
+        ("nuvemjr_marketing_agency.role_nuvemjr_diretoria", "nuvemjr_marketing_agency.group_menu_subscriptions"),
+        ("nuvemjr_marketing_agency.role_nuvemjr_diretoria", "hr_appraisal_oca.group_appraisal_hr_officer"),
+        ("nuvemjr_marketing_agency.role_nuvemjr_gp", "hr_appraisal_oca.group_appraisal_hr_officer"),
+        ("nuvemjr_marketing_agency.role_nuvemjr_comercial", "nuvemjr_marketing_agency.group_menu_subscriptions"),
+        ("nuvemjr_marketing_agency.role_nuvemjr_comercial", "hr_appraisal_oca.group_appraisal_user"),
+        ("nuvemjr_marketing_agency.role_nuvemjr_adm_fin", "nuvemjr_marketing_agency.group_menu_subscriptions"),
+        ("nuvemjr_marketing_agency.role_nuvemjr_adm_fin", "hr_appraisal_oca.group_appraisal_user"),
+        ("nuvemjr_marketing_agency.role_nuvemjr_marketing", "hr_appraisal_oca.group_appraisal_user"),
+        ("nuvemjr_marketing_agency.role_nuvemjr_projetos", "hr_appraisal_oca.group_appraisal_user"),
+        ("nuvemjr_marketing_agency.role_nuvemjr_trainee", "hr_appraisal_oca.group_appraisal_user"),
+    ]
+    for role_xmlid, grp_xmlid in sub_app_role_groups:
+        role = env.ref(role_xmlid, raise_if_not_found=False)
+        grp = env.ref(grp_xmlid, raise_if_not_found=False)
+        if role and grp and grp not in role.implied_ids:
+            role.sudo().write({"implied_ids": [(4, grp.id)]})
+
+    restricted_role_cleanup = [
+        "nuvemjr_marketing_agency.role_nuvemjr_conselheiro",
+        "nuvemjr_marketing_agency.role_nuvemjr_contador",
+        "nuvemjr_marketing_agency.role_nuvemjr_alumni",
+    ]
+    for role_xmlid in restricted_role_cleanup:
+        role = env.ref(role_xmlid, raise_if_not_found=False)
+        if not role:
+            continue
+        for grp_xmlid in (
+            "nuvemjr_marketing_agency.group_menu_subscriptions",
+            "hr_appraisal_oca.group_appraisal_user",
+            "hr_appraisal_oca.group_appraisal_hr_officer",
+        ):
+            grp = env.ref(grp_xmlid, raise_if_not_found=False)
+            if grp and grp in role.implied_ids:
+                role.sudo().write({"implied_ids": [(3, grp.id)]})
 
 
 def ensure_horizonte_department_metadata(env):
@@ -1132,6 +1167,214 @@ def _set_default_sidebar_invisible(env):
         users.write({"sidebar_type": "invisible"})
 
 
+def ensure_subscription_and_appraisal_setup(env):
+    """Configura produtos assináveis, modelo padrão de avaliação e traduções pt_BR."""
+    langs = [
+        code
+        for code in env["res.lang"].sudo().search([]).mapped("code")
+        if code.startswith("pt")
+    ]
+    if "pt_BR" not in langs and env["res.lang"].sudo().search([("code", "=", "pt_BR")], limit=1):
+        langs.append("pt_BR")
+
+    # 1. Produtos de Retainer assináveis
+    sub_tmpl = env.ref(
+        "nuvemjr_marketing_agency.sub_tmpl_retainer_mensal",
+        raise_if_not_found=False,
+    )
+    if sub_tmpl:
+        for prod_xmlid in (
+            "nuvemjr_marketing_agency.product_prod_redes_sociais",
+            "nuvemjr_marketing_agency.product_prod_trafego_pago",
+        ):
+            prod = env.ref(prod_xmlid, raise_if_not_found=False)
+            if prod and "subscribable" in prod.product_tmpl_id._fields:
+                tmpl_vals = {}
+                if not prod.product_tmpl_id.subscribable:
+                    tmpl_vals["subscribable"] = True
+                if not prod.product_tmpl_id.subscription_template_id:
+                    tmpl_vals["subscription_template_id"] = sub_tmpl.id
+                if tmpl_vals:
+                    prod.product_tmpl_id.sudo().write(tmpl_vals)
+
+    # 2. Estágios de assinatura em pt_BR (preserva en_US para testes OCA)
+    stage_translations = [
+        (
+            "subscription_oca.subscription_stage_draft",
+            "Rascunho",
+            "Rascunho, ainda em definição comercial ou de escopo.",
+        ),
+        (
+            "subscription_oca.subscription_stage_ready",
+            "Pronta para iniciar",
+            "Assinatura pronta para iniciar, aguardando a data de início ou ativação manual.",
+        ),
+        (
+            "subscription_oca.subscription_stage_in_progress",
+            "Em andamento",
+            "Assinatura ativa em faturamento recorrente automático conforme o modelo configurado.",
+        ),
+        (
+            "subscription_oca.subscription_stage_closed",
+            "Encerrada",
+            "Estágio final de uma assinatura encerrada.",
+        ),
+    ]
+    for xmlid, pt_name, pt_desc in stage_translations:
+        stage = env.ref(xmlid, raise_if_not_found=False)
+        if stage:
+            for lang_code in langs or ["pt_BR"]:
+                stage.sudo().with_context(lang=lang_code).write(
+                    {"name": pt_name, "description": pt_desc}
+                )
+
+    # 3. Motivos de encerramento padrão em português (somente se ainda estiverem em inglês)
+    reason_translations = [
+        (
+            "subscription_oca.close_reason_expensive",
+            "The subscription is too expensive",
+            "A assinatura está muito cara",
+        ),
+        (
+            "subscription_oca.close_reason_requirement",
+            "Subscription does not meet my requirements",
+            "A assinatura não atende mais às necessidades",
+        ),
+        (
+            "subscription_oca.close_reason_ended",
+            "The subscription ended",
+            "Prazo contratual encerrado",
+        ),
+        (
+            "subscription_oca.close_reason_use",
+            "I don't really use it",
+            "Baixa utilização do serviço",
+        ),
+        (
+            "subscription_oca.close_reason_other",
+            "Other",
+            "Outro",
+        ),
+    ]
+    for xmlid, old_en, pt_name in reason_translations:
+        reason = env.ref(xmlid, raise_if_not_found=False)
+        if reason and reason.name == old_en:
+            reason.sudo().write({"name": pt_name})
+
+    # 4. Template padrão de avaliação de desempenho
+    default_appraisal_tmpl = env.ref(
+        "nuvemjr_marketing_agency.appraisal_tmpl_semestral",
+        raise_if_not_found=False,
+    )
+    if default_appraisal_tmpl:
+        icp = env["ir.config_parameter"].sudo()
+        if not icp.get_int("hr_appraisal_oca.default_appraisal_template_id", 0):
+            icp.set_str(
+                "hr_appraisal_oca.default_appraisal_template_id",
+                str(default_appraisal_tmpl.id),
+            )
+
+    # 5. Tipo de atividade e e-mails de avaliação em pt_BR (com identidade visual Nuvem Jr.)
+    act_type = env.ref("hr_appraisal_oca.mail_act_hr_appraisal_cfr", raise_if_not_found=False)
+    if act_type:
+        for lang_code in langs or ["pt_BR"]:
+            act_type.sudo().with_context(lang=lang_code).write(
+                {"name": "Avaliação de Desempenho", "summary": "Avaliações"}
+            )
+
+    mail_translations = [
+        (
+            "hr_appraisal_oca.mail_template_appraisal_request",
+            {
+                "name": "RH: Solicitação de Avaliação pela Liderança",
+                "subject": "Avaliação Solicitada",
+                "description": "Enviado manualmente ao membro pelo avaliador ao solicitar uma avaliação",
+                "body_html": (
+                    '<div style="margin: 0px; padding: 0px;">'
+                    '<p style="margin: 0px; padding: 0px; font-size: 13px;">'
+                    'Olá, <t t-if="object.employee_id.work_email"><t t-out="object.employee_id.name or \'\'"/>,</t> '
+                    '<t t-foreach="object.manager_ids" t-as="manager">'
+                    '<t t-if="user.id not in object.manager_user_ids.ids"><t t-out="manager.name or \'\'"/>, </t>'
+                    "</t><br/>"
+                    'Uma avaliação de desempenho foi solicitada por <t t-out="user.name or \'\'"/>.<br/><br/>'
+                    '<t t-if="ctx.get(\'user_body\')">'
+                    '<div style="margin: 16px 0px; padding: 8px 16px; background-color: #F1F1F1;">'
+                    '<t t-out="ctx.get(\'user_body\')"/></div></t>'
+                    '<t t-if="ctx.get(\'recipient_users\')">'
+                    '<p style="margin: 16px 0px; padding: 8px 16px; text-align: center;">'
+                    '<t t-set="link" t-value="\'/mail/view?model=hr.appraisal&amp;res_id=%s\' % object.id"/>'
+                    '<a style="background-color:#3080F9; padding: 8px 16px; text-decoration: none; color: #fff; border-radius: 5px;" '
+                    't-att-href="link">Ver Avaliação</a></p></t></p></div>'
+                ),
+            },
+        ),
+        (
+            "hr_appraisal_oca.mail_template_appraisal_request_from_employee",
+            {
+                "name": "RH: Solicitação de Avaliação pelo Membro",
+                "subject": "{{ user.name or ''}} solicitou uma Avaliação",
+                "description": "Enviado manualmente ao avaliador pelo membro que solicita uma avaliação",
+                "body_html": (
+                    '<div style="margin: 0px; padding: 0px;">'
+                    '<p style="margin: 0px; padding: 0px; font-size: 13px;">'
+                    'Olá, <t t-foreach="object.manager_ids" t-as="manager">'
+                    '<t t-if="manager.work_email"><t t-out="manager.name or \'\'"/>, </t></t><br/>'
+                    '<t t-out="user.name or \'\'"/> solicitou uma avaliação de desempenho.<br/><br/>'
+                    '<t t-if="ctx.get(\'user_body\')">'
+                    '<div style="margin: 16px 0px; padding: 8px 16px; background-color: #F1F1F1;">'
+                    '<t t-out="ctx.get(\'user_body\')"/></div></t>'
+                    '<t t-if="ctx.get(\'recipient_users\')">'
+                    '<p style="margin: 16px 0px; padding: 8px 16px; text-align: center;">'
+                    '<t t-set="link" t-value="\'/mail/view?model=hr.appraisal&amp;res_id=%s\' % object.id"/>'
+                    '<a style="background-color:#3080F9; padding: 8px 16px; text-decoration: none; color: #fff; border-radius: 5px;" '
+                    't-att-href="link">Ver Avaliação</a></p></t></p></div>'
+                ),
+            },
+        ),
+        (
+            "hr_appraisal_oca.mail_template_appraisal_confirmation",
+            {
+                "name": "RH: Confirmação de Avaliação",
+                "subject": "{{object.employee_id.name}}: Avaliação Confirmada",
+                "description": "Enviado automaticamente ao membro e ao avaliador quando a avaliação é confirmada",
+                "body_html": (
+                    '<div style="margin: 0px; padding: 0px;">'
+                    '<p style="margin: 0px; padding: 0px; font-size: 13px;">'
+                    'A avaliação de desempenho de <t t-out="object.employee_id.name or \'membro\'"/> foi confirmada.<br/><br/>'
+                    "Agendem juntos a data da conversa de avaliação e preencham os feedbacks.<br/><br/>"
+                    '<t t-if="ctx.get(\'recipient_users\')">'
+                    '<p style="margin: 16px 0px; text-align: center;">'
+                    '<t t-set="link" t-value="\'/mail/view?model=hr.appraisal&amp;res_id=%s\' % object.id"/>'
+                    '<a style="background-color:#3080F9; padding: 8px 16px; text-decoration: none; color: #fff; border-radius: 5px;" '
+                    't-att-href="link">Ver Avaliação</a></p></t></p></div>'
+                ),
+            },
+        ),
+        (
+            "hr_appraisal_oca.mail_template_appraisal_completed",
+            {
+                "name": "RH: Avaliação Concluída",
+                "subject": "Sua Avaliação foi concluída",
+                "description": "Enviado automaticamente ao membro e ao avaliador quando a avaliação é concluída",
+                "body_html": (
+                    '<div>A avaliação foi marcada como <strong style="font-weight:bold;">Concluída</strong> '
+                    'por <t t-out="user.name or \'\'"/>.<br/><br/>'
+                    '<t t-if="ctx.get(\'recipient_users\')">'
+                    '<p style="margin-top:24px;margin-bottom:16px">'
+                    '<t t-set="link" t-value="\'/mail/view?model=hr.appraisal&amp;res_id=%s\' % object.id"/>'
+                    '<a style="text-decoration:none;background-color:#3080F9;padding:10px;color:#fff;border-radius:5px;" '
+                    't-att-href="link">Ver Avaliação</a></p></t></div>'
+                ),
+            },
+        ),
+    ]
+    for xmlid, vals in mail_translations:
+        tmpl = env.ref(xmlid, raise_if_not_found=False)
+        if tmpl:
+            for lang_code in langs or ["pt_BR"]:
+                tmpl.sudo().with_context(lang=lang_code).write(vals)
+
+
 def post_init_hook(env):
     _configure_crm_stages(env)
     _link_service_income_account(env)
@@ -1141,6 +1384,7 @@ def post_init_hook(env):
     ensure_offboarding_master_data(env)
     ensure_nuvemjr_roles_and_mappings(env)
     ensure_horizonte_department_metadata(env)
+    ensure_subscription_and_appraisal_setup(env)
     deduplicate_brazilian_cities(env)
     apply_nuvemjr_brazilian_localization(env)
     apply_nuvemjr_website_setup(env)

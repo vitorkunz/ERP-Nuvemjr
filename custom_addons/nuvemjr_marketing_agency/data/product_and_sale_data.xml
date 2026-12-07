@@ -65,6 +65,8 @@
         <field name="invoice_policy">order</field>
         <field name="service_tracking">project_only</field>
         <field name="project_template_id" ref="project_tmpl_redes_sociais"/>
+        <field name="subscribable" eval="True"/>
+        <field name="subscription_template_id" ref="sub_tmpl_retainer_mensal"/>
         <field name="description_sale">Planejamento editorial, produção de artes/copy, agendamento e relatório mensal de performance.</field>
     </record>
 
@@ -79,6 +81,8 @@
         <field name="invoice_policy">order</field>
         <field name="service_tracking">project_only</field>
         <field name="project_template_id" ref="project_tmpl_trafego_pago"/>
+        <field name="subscribable" eval="True"/>
+        <field name="subscription_template_id" ref="sub_tmpl_retainer_mensal"/>
         <field name="description_sale">Estruturação, otimização contínua e relatório mensal de campanhas em Meta Ads e Google Ads.</field>
     </record>
 

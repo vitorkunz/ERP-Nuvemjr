@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Restringe visibilidade de botões/campos de Assinaturas em telas compartilhadas (Contatos, Vendas, Faturas e Produtos) -->
+    <record id="nuvemjr_res_partner_subscription_security" model="ir.ui.view">
+        <field name="name">nuvemjr.res.partner.subscription.security</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="subscription_oca.res_partner_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//button[@name='action_view_subscription_ids']" position="attributes">
+                <attribute name="groups">base.group_system,nuvemjr_marketing_agency.group_menu_subscriptions,nuvemjr_marketing_agency.group_nuvemjr_conselheiro,nuvemjr_marketing_agency.group_nuvemjr_contador</attribute>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="nuvemjr_sale_order_subscription_security" model="ir.ui.view">
+        <field name="name">nuvemjr.sale.order.subscription.security</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="subscription_oca.view_sale_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//button[@name='action_view_subscriptions']" position="attributes">
+                <attribute name="groups">base.group_system,nuvemjr_marketing_agency.group_menu_subscriptions,nuvemjr_marketing_agency.group_nuvemjr_conselheiro,nuvemjr_marketing_agency.group_nuvemjr_contador</attribute>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="nuvemjr_account_move_subscription_security" model="ir.ui.view">
+        <field name="name">nuvemjr.account.move.subscription.security</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="subscription_oca.view_move_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='subscription_id']" position="attributes">
+                <attribute name="groups">base.group_system,nuvemjr_marketing_agency.group_menu_subscriptions,nuvemjr_marketing_agency.group_nuvemjr_conselheiro,nuvemjr_marketing_agency.group_nuvemjr_contador</attribute>
+            </xpath>
+            <xpath expr="//button[@name='action_open_subscription']" position="attributes">
+                <attribute name="groups">base.group_system,nuvemjr_marketing_agency.group_menu_subscriptions,nuvemjr_marketing_agency.group_nuvemjr_conselheiro,nuvemjr_marketing_agency.group_nuvemjr_contador</attribute>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="nuvemjr_product_template_subscription_security" model="ir.ui.view">
+        <field name="name">nuvemjr.product.template.subscription.security</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="subscription_oca.product_template_form_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='subscribable']/ancestor::group[1]" position="attributes">
+                <attribute name="groups">base.group_system,nuvemjr_marketing_agency.group_menu_subscriptions,nuvemjr_marketing_agency.group_nuvemjr_conselheiro,nuvemjr_marketing_agency.group_nuvemjr_contador</attribute>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Oculta campos/botão de Avaliações no cadastro de Funcionário para quem não pertence a Avaliação (ex.: Conselheiro) -->
+    <record id="nuvemjr_hr_employee_appraisal_security" model="ir.ui.view">
+        <field name="name">nuvemjr.hr.employee.appraisal.security</field>
+        <field name="model">hr.employee</field>
+        <field name="inherit_id" ref="hr_appraisal_oca.view_employee_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='last_appraisal_id']" position="attributes">
+                <attribute name="groups">hr_appraisal_oca.group_appraisal_user</attribute>
+            </xpath>
+            <xpath expr="//field[@name='last_appraisal_state']" position="attributes">
+                <attribute name="groups">hr_appraisal_oca.group_appraisal_user</attribute>
+            </xpath>
+            <xpath expr="//field[@name='can_open_last_appraisal']" position="attributes">
+                <attribute name="groups">hr_appraisal_oca.group_appraisal_user</attribute>
+            </xpath>
+            <xpath expr="//button[@name='action_open_last_appraisal']" position="attributes">
+                <attribute name="groups">hr_appraisal_oca.group_appraisal_user</attribute>
+            </xpath>
+        </field>
+    </record>
+</odoo>

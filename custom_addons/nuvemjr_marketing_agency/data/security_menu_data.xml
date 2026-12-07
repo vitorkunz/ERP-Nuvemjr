@@ -4,19 +4,13 @@
         <field name="name">Acesso ao App Vendas (Nuvem Jr.)</field>
     </record>
 
+    <record id="group_menu_subscriptions" model="res.groups">
+        <field name="name">Acesso ao App Assinaturas (Nuvem Jr.)</field>
+    </record>
+
     <!-- Oculta Vendas de quem não é Admin, Comercial, Projetos, Adm-Fin, Conselheiro ou Contador (mantendo CRM restrito) -->
     <record id="sale.sale_menu_root" model="ir.ui.menu">
         <field name="group_ids" eval="[(6, 0, [ref('base.group_system'), ref('group_menu_sales'), ref('group_nuvemjr_conselheiro'), ref('group_nuvemjr_contador')])]"/>
-    </record>
-
-    <!-- Oculta Folga de quem não é Admin, GP ou Conselheiro -->
-    <record id="hr_holidays.menu_hr_holidays_root" model="ir.ui.menu">
-        <field name="group_ids" eval="[(6, 0, [ref('base.group_system'), ref('hr_holidays.group_hr_holidays_user'), ref('group_nuvemjr_conselheiro')])]"/>
-    </record>
-
-    <!-- Oculta Despesas de quem não é Admin, GP, Adm-Fin ou Conselheiro -->
-    <record id="hr_expense.menu_hr_expense_root" model="ir.ui.menu">
-        <field name="group_ids" eval="[(6, 0, [ref('base.group_system'), ref('hr_expense.group_hr_expense_user'), ref('group_nuvemjr_conselheiro')])]"/>
     </record>
 
     <!-- Oculta Planilha de Horas de quem não é Admin, GP ou Conselheiro (evita exibição por implied_ids de project_manager) -->
@@ -78,5 +72,15 @@
     </record>
     <record id="sale.res_partner_menu" model="ir.ui.menu">
         <field name="group_ids" eval="[(4, ref('group_nuvemjr_contador'))]"/>
+    </record>
+
+    <!-- Restringe o app Assinaturas (OCA) a Admin, Diretoria, Adm-Fin, Comercial, Conselheiro e Contador -->
+    <record id="subscription_oca.sale_subscription_root" model="ir.ui.menu">
+        <field name="group_ids" eval="[(6, 0, [ref('base.group_system'), ref('group_menu_subscriptions'), ref('group_nuvemjr_conselheiro'), ref('group_nuvemjr_contador')])]"/>
+    </record>
+
+    <!-- Oculta Configurações de Assinaturas de Conselheiro e Contador -->
+    <record id="subscription_oca.sale_subscription_configuration_menu" model="ir.ui.menu">
+        <field name="group_ids" eval="[(6, 0, [ref('base.group_system'), ref('group_menu_subscriptions')])]"/>
     </record>
 </odoo>

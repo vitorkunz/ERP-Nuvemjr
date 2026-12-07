@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!-- Tags de Assinatura -->
+    <record id="subscription_tag_retainer" model="sale.subscription.tag">
+        <field name="name">Retainer Mensal</field>
+    </record>
+    <record id="subscription_tag_social" model="sale.subscription.tag">
+        <field name="name">Social Media</field>
+    </record>
+    <record id="subscription_tag_ads" model="sale.subscription.tag">
+        <field name="name">Tráfego Pago</field>
+    </record>
+
+    <!-- Modelos de Assinatura (todos com faturamento em Rascunho para conferência do Adm-Fin) -->
+    <record id="sub_tmpl_retainer_mensal" model="sale.subscription.template">
+        <field name="name">Retainer Mensal (Contínuo)</field>
+        <field name="code">RET</field>
+        <field name="recurring_interval">1</field>
+        <field name="recurring_rule_type">months</field>
+        <field name="recurring_rule_boundary">unlimited</field>
+        <field name="invoicing_mode">draft</field>
+        <field name="description">Prestação mensal contínua de serviços recorrentes de comunicação e marketing pela Nuvem Jr., com faturamento mensal gerado em rascunho para validação do Administrativo-Financeiro.</field>
+    </record>
+
+    <record id="sub_tmpl_retainer_trimestral" model="sale.subscription.template">
+        <field name="name">Retainer Mensal — Ciclo Trimestral (3 meses)</field>
+        <field name="code">RET3</field>
+        <field name="recurring_interval">1</field>
+        <field name="recurring_rule_type">months</field>
+        <field name="recurring_rule_boundary">limited</field>
+        <field name="recurring_rule_count">3</field>
+        <field name="invoicing_mode">draft</field>
+        <field name="description">Ciclo trimestral (3 mensalidades) de serviços recorrentes Nuvem Jr., com encerramento automático ao final do terceiro mês caso não seja renovado.</field>
+    </record>
+
+    <record id="sub_tmpl_retainer_semestral" model="sale.subscription.template">
+        <field name="name">Retainer Mensal — Ciclo Semestral (6 meses)</field>
+        <field name="code">RET6</field>
+        <field name="recurring_interval">1</field>
+        <field name="recurring_rule_type">months</field>
+        <field name="recurring_rule_boundary">limited</field>
+        <field name="recurring_rule_count">6</field>
+        <field name="invoicing_mode">draft</field>
+        <field name="description">Ciclo semestral (6 mensalidades) de serviços recorrentes Nuvem Jr., com encerramento automático ao final do sexto mês caso não seja renovado.</field>
+    </record>
+</odoo>

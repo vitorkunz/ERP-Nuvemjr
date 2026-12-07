@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!-- Tags de Avaliação de Desempenho -->
+    <record id="appraisal_tag_semestral" model="hr.appraisal.tag">
+        <field name="name">Avaliação Semestral</field>
+        <field name="color">4</field>
+    </record>
+    <record id="appraisal_tag_1on1" model="hr.appraisal.tag">
+        <field name="name">1:1 Mensal</field>
+        <field name="color">10</field>
+    </record>
+    <record id="appraisal_tag_trainee" model="hr.appraisal.tag">
+        <field name="name">Processo Trainee</field>
+        <field name="color">2</field>
+    </record>
+    <record id="appraisal_tag_projeto" model="hr.appraisal.tag">
+        <field name="name">Feedback de Projeto</field>
+        <field name="color">6</field>
+    </record>
+    <record id="appraisal_tag_pdi" model="hr.appraisal.tag">
+        <field name="name">PDI / Desenvolvimento</field>
+        <field name="color">8</field>
+    </record>
+
+    <!-- Template 1 (Padrão): Avaliação de Desempenho Semestral -->
+    <record id="appraisal_tmpl_semestral" model="hr.appraisal.template">
+        <field name="description">Avaliação de Desempenho Semestral — Nuvem Jr.</field>
+        <field name="appraisal_employee_feedback_template" type="html">
+            <div>
+                <h3>Autoavaliação Semestral</h3>
+                <p><strong>1. Principais entregas e resultados no semestre:</strong></p>
+                <p>Descreva os projetos, metas e rotinas da diretoria em que você atuou e os resultados alcançados.</p>
+                <p><strong>2. Alinhamento cultural e vivência no MEJ:</strong></p>
+                <p>Como você avalia seu protagonismo, trabalho em equipe, comunicação e aderência aos valores da Nuvem Jr.?</p>
+                <p><strong>3. Pontos fortes e aprendizados:</strong></p>
+                <p>Quais competências técnicas ou comportamentais você mais desenvolveu neste ciclo?</p>
+                <p><strong>4. Pontos de melhoria e PDI (Plano de Desenvolvimento Individual):</strong></p>
+                <p>O que você deseja aprimorar no próximo semestre e de qual apoio da liderança ou de GP precisa?</p>
+            </div>
+        </field>
+        <field name="appraisal_manager_feedback_template" type="html">
+            <div>
+                <h3>Avaliação da Liderança / Gestão de Pessoas</h3>
+                <p><strong>1. Qualidade das entregas e comprometimento:</strong></p>
+                <p>Avalie consistência, prazos, proatividade e impacto nas entregas de projetos e rotinas.</p>
+                <p><strong>2. Competências comportamentais e colaboração:</strong></p>
+                <p>Comunicação, postura em equipe, abertura a feedbacks e protagonismo na EJ.</p>
+                <p><strong>3. Destaques positivos:</strong></p>
+                <p>Principais fortalezas observadas no período.</p>
+                <p><strong>4. Direcionamentos e PDI para o próximo ciclo:</strong></p>
+                <p>Metas de desenvolvimento, capacitações recomendadas e combinados de acompanhamento.</p>
+            </div>
+        </field>
+    </record>
+
+    <!-- Template 2: Acompanhamento 1:1 Mensal -->
+    <record id="appraisal_tmpl_1on1" model="hr.appraisal.template">
+        <field name="description">Acompanhamento 1:1 Mensal</field>
+        <field name="appraisal_employee_feedback_template" type="html">
+            <div>
+                <h3>Check-in 1:1 — Visão do Membro</h3>
+                <p><strong>1. Como está seu bem-estar e motivação neste mês?</strong></p>
+                <p></p>
+                <p><strong>2. Equilíbrio entre Nuvem Jr., UFSM e vida pessoal:</strong></p>
+                <p>A carga de demandas está adequada?</p>
+                <p><strong>3. Principais travas ou necessidades de apoio:</strong></p>
+                <p></p>
+            </div>
+        </field>
+        <field name="appraisal_manager_feedback_template" type="html">
+            <div>
+                <h3>Check-in 1:1 — Visão da Liderança</h3>
+                <p><strong>1. Percepção sobre o momento do membro e clima na área:</strong></p>
+                <p></p>
+                <p><strong>2. Feedbacks rápidos do mês (reconhecimentos e ajustes):</strong></p>
+                <p></p>
+                <p><strong>3. Ações combinadas até o próximo 1:1:</strong></p>
+                <p></p>
+            </div>
+        </field>
+    </record>
+
+    <!-- Template 3: Avaliação de Processo Trainee -->
+    <record id="appraisal_tmpl_trainee" model="hr.appraisal.template">
+        <field name="description">Avaliação de Processo Trainee</field>
+        <field name="appraisal_employee_feedback_template" type="html">
+            <div>
+                <h3>Autoavaliação do Trainee</h3>
+                <p><strong>1. Aprendizados nas capacitações e no projeto trainee:</strong></p>
+                <p></p>
+                <p><strong>2. Integração com o time e identificação com os valores da Nuvem Jr.:</strong></p>
+                <p></p>
+                <p><strong>3. Diretoria(s) de maior interesse para efetivação e por quê:</strong></p>
+                <p></p>
+            </div>
+        </field>
+        <field name="appraisal_manager_feedback_template" type="html">
+            <div>
+                <h3>Parecer de Gestão de Pessoas / Mentoria Trainee</h3>
+                <p><strong>1. Assiduidade, participação e entrega no projeto trainee:</strong></p>
+                <p></p>
+                <p><strong>2. Evolução técnica, postura e aderência cultural:</strong></p>
+                <p></p>
+                <p><strong>3. Parecer de efetivação e diretoria sugerida:</strong></p>
+                <p></p>
+            </div>
+        </field>
+    </record>
+</odoo>

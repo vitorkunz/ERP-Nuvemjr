@@ -10,10 +10,11 @@
         <field name="implied_ids" eval="[(6, 0, [
             ref('base.group_user'),
             ref('account.group_account_readonly'),
-            ref('hr_holidays.group_hr_holidays_employee'),
             ref('project.group_project_user'),
             ref('sales_team.group_sale_salesman_all_leads'),
             ref('nuvemjr_marketing_agency.group_menu_sales'),
+            ref('nuvemjr_marketing_agency.group_menu_subscriptions'),
+            ref('hr_appraisal_oca.group_appraisal_user'),
             ref('nuvemjr_horizonte.group_horizonte_contributor'),
         ])]"/>
     </record>
@@ -25,7 +26,6 @@
         <field name="implied_ids" eval="[(6, 0, [
             ref('base.group_user'),
             ref('account.group_account_readonly'),
-            ref('hr_holidays.group_hr_holidays_employee'),
             ref('project.group_project_user'),
             ref('sales_team.group_sale_salesman_all_leads'),
             ref('event.group_event_user'),
@@ -34,6 +34,7 @@
             ref('survey.group_survey_user'),
             ref('website.group_website_designer'),
             ref('social_media_base.group_social_media_manager'),
+            ref('hr_appraisal_oca.group_appraisal_user'),
             ref('nuvemjr_horizonte.group_horizonte_contributor'),
         ])]"/>
     </record>
@@ -45,12 +46,12 @@
         <field name="implied_ids" eval="[(6, 0, [
             ref('base.group_user'),
             ref('account.group_account_readonly'),
-            ref('hr_holidays.group_hr_holidays_employee'),
             ref('project.group_project_user'),
             ref('project.group_project_manager'),
             ref('sales_team.group_sale_salesman_all_leads'),
             ref('nuvemjr_marketing_agency.group_menu_sales'),
             ref('survey.group_survey_user'),
+            ref('hr_appraisal_oca.group_appraisal_user'),
             ref('nuvemjr_horizonte.group_horizonte_contributor'),
         ])]"/>
     </record>
@@ -58,21 +59,19 @@
     <record id="role_nuvemjr_gp" model="res.users.role">
         <field name="name">Nuvem Jr. — Gestão de Pessoas</field>
         <field name="sequence">40</field>
-        <field name="comment">Membros efetivos (Assessor/Gerente) de Gestão de Pessoas: RH, Recrutamento, Folgas, Planilha de Horas, Despesas e Eventos.</field>
+        <field name="comment">Membros efetivos (Assessor/Gerente) de Gestão de Pessoas: RH, Recrutamento, Planilha de Horas e Eventos.</field>
         <field name="implied_ids" eval="[(6, 0, [
             ref('base.group_user'),
             ref('account.group_account_readonly'),
-            ref('hr_holidays.group_hr_holidays_employee'),
             ref('project.group_project_user'),
             ref('sales_team.group_sale_salesman_all_leads'),
             ref('event.group_event_user'),
             ref('hr.group_hr_user'),
-            ref('hr_expense.group_hr_expense_user'),
-            ref('hr_holidays.group_hr_holidays_user'),
             ref('hr_recruitment.group_hr_recruitment_user'),
             ref('hr_timesheet.group_hr_timesheet_approver'),
             ref('hr_timesheet.group_hr_timesheet_user'),
             ref('website.group_website_restricted_editor'),
+            ref('hr_appraisal_oca.group_appraisal_hr_officer'),
             ref('nuvemjr_horizonte.group_horizonte_contributor'),
         ])]"/>
     </record>
@@ -80,17 +79,17 @@
     <record id="role_nuvemjr_adm_fin" model="res.users.role">
         <field name="name">Nuvem Jr. — Administrativo-Financeiro</field>
         <field name="sequence">50</field>
-        <field name="comment">Membros efetivos (Assessor/Gerente) do Administrativo-Financeiro: Financeiro/Contabilidade, Vendas, Despesas, DRE/MIS Builder e gestão de Roles/Direitos de Acesso.</field>
+        <field name="comment">Membros efetivos (Assessor/Gerente) do Administrativo-Financeiro: Financeiro/Contabilidade, Vendas, DRE/MIS Builder e gestão de Roles/Direitos de Acesso.</field>
         <field name="implied_ids" eval="[(6, 0, [
             ref('base.group_user'),
             ref('account.group_account_user'),
-            ref('hr_holidays.group_hr_holidays_employee'),
             ref('project.group_project_user'),
             ref('sales_team.group_sale_salesman_all_leads'),
             ref('nuvemjr_marketing_agency.group_menu_sales'),
-            ref('hr_expense.group_hr_expense_user'),
+            ref('nuvemjr_marketing_agency.group_menu_subscriptions'),
             ref('mis_builder.group_edit_annotation'),
             ref('base.group_erp_manager'),
+            ref('hr_appraisal_oca.group_appraisal_user'),
             ref('nuvemjr_horizonte.group_horizonte_contributor'),
         ])]"/>
     </record>
@@ -108,9 +107,6 @@
             ref('account.group_account_manager'),
             ref('event.group_event_manager'),
             ref('hr.group_hr_manager'),
-            ref('hr_expense.group_hr_expense_manager'),
-            ref('hr_holidays.group_hr_holidays_manager'),
-            ref('hr_holidays.group_hr_holidays_responsible'),
             ref('hr_recruitment.group_hr_recruitment_manager'),
             ref('hr_timesheet.group_hr_timesheet_user'),
             ref('hr_timesheet.group_timesheet_manager'),
@@ -118,6 +114,7 @@
             ref('mass_mailing.group_mass_mailing_user'),
             ref('mis_builder.group_edit_annotation'),
             ref('nuvemjr_marketing_agency.group_menu_sales'),
+            ref('nuvemjr_marketing_agency.group_menu_subscriptions'),
             ref('product.group_product_manager'),
             ref('project.group_project_manager'),
             ref('project.group_project_user'),
@@ -127,6 +124,7 @@
             ref('survey.group_survey_manager'),
             ref('website.group_website_designer'),
             ref('social_media_base.group_social_media_manager'),
+            ref('hr_appraisal_oca.group_appraisal_hr_officer'),
             ref('nuvemjr_horizonte.group_horizonte_admin'),
         ])]"/>
     </record>
@@ -134,12 +132,12 @@
     <record id="role_nuvemjr_trainee" model="res.users.role">
         <field name="name">Nuvem Jr. — Trainee</field>
         <field name="sequence">70</field>
-        <field name="comment">Trainees em processo formativo: acesso a Projetos/Tarefas, Discuss, Calendário, Contatos e Folgas próprias (sem CRM, Vendas, Financeiro ou RH).</field>
+        <field name="comment">Trainees em processo formativo: acesso a Projetos/Tarefas, Discuss, Calendário e Contatos (sem CRM, Vendas, Financeiro ou RH).</field>
         <field name="implied_ids" eval="[(6, 0, [
             ref('base.group_user'),
             ref('base.group_user_regular'),
             ref('project.group_project_user'),
-            ref('hr_holidays.group_hr_holidays_employee'),
+            ref('hr_appraisal_oca.group_appraisal_user'),
             ref('nuvemjr_horizonte.group_horizonte_viewer'),
         ])]"/>
     </record>
@@ -168,7 +166,7 @@
     <record id="role_nuvemjr_contador" model="res.users.role">
         <field name="name">Nuvem Jr. — Contador</field>
         <field name="sequence">100</field>
-        <field name="comment">Contador da Nuvem Jr.: acesso restrito aos módulos de Financeiro (Contabilidade/DRE/Contratos), Vendas e Despesas.</field>
+        <field name="comment">Contador da Nuvem Jr.: acesso restrito aos módulos de Financeiro (Contabilidade/DRE/Contratos) e Vendas.</field>
         <field name="implied_ids" eval="[(6, 0, [
             ref('nuvemjr_marketing_agency.group_nuvemjr_contador'),
         ])]"/>

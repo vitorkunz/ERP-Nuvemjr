@@ -72,7 +72,8 @@ $CandidateAddons = @(
     "c:\Odoo ERP\vendor\oca_account_reconcile",
     "c:\Odoo ERP\vendor\oca_bank_statement_import",
     "c:\Odoo ERP\vendor\oca_l10n_brazil",
-    "c:\Odoo ERP\vendor\oca_social"
+    "c:\Odoo ERP\vendor\oca_social",
+    "c:\Odoo ERP\vendor\oca_hr"
 )
 $ExistingAddons = $CandidateAddons | Where-Object { Test-Path $_ }
 $NewAddonsPath = $ExistingAddons -join ","
