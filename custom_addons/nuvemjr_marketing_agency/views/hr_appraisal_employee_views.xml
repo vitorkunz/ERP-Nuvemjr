@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Smart button sempre visível e aba "Avaliações" na ficha de Funcionário (hr.employee) -->
+    <record id="nuvemjr_hr_employee_appraisals_form" model="ir.ui.view">
+        <field name="name">nuvemjr.hr.employee.appraisals.form</field>
+        <field name="model">hr.employee</field>
+        <field name="inherit_id" ref="hr_appraisal_oca.view_employee_form"/>
+        <field name="arch" type="xml">
+            <!-- Restringe campos de avaliação do módulo base para evitar AccessError em Conselheiro -->
+            <xpath expr="//field[@name='last_appraisal_id']" position="attributes">
+                <attribute name="groups">hr_appraisal_oca.group_appraisal_user</attribute>
+            </xpath>
+            <xpath expr="//field[@name='last_appraisal_state']" position="attributes">
+                <attribute name="groups">hr_appraisal_oca.group_appraisal_user</attribute>
+            </xpath>
+            <xpath expr="//field[@name='can_open_last_appraisal']" position="attributes">
+                <attribute name="groups">hr_appraisal_oca.group_appraisal_user</attribute>
+            </xpath>
+            <!-- Substitui o botão oculto do OCA por um smart button sempre visível com contagem -->
+            <xpath expr="//button[@name='action_open_last_appraisal']" position="replace">
+                <button
+                    name="action_open_nuvemjr_appraisals"
+                    type="object"
+                    class="oe_stat_button"
+                    icon="assignment"
+                    groups="hr_appraisal_oca.group_appraisal_user"
+                >
+                    <field name="nuvemjr_appraisal_count" widget="statinfo" string="Avaliações"/>
+                </button>
+            </xpath>
+            <!-- Adiciona aba dedicada de Avaliações no perfil do membro -->
+            <xpath expr="//notebook" position="inside">
+                <page name="appraisals" string="Avaliações" groups="hr_appraisal_oca.group_appraisal_user">
+                    <div class="mb-2">
+                        <button
+                            name="action_create_nuvemjr_appraisal"
+                            type="object"
+                            string="Nova Avaliação"
+                            class="btn-primary"
+                            icon="add"
+                        />
+                    </div>
+                    <field name="appraisal_ids" readonly="1" nolabel="1" context="{'default_employee_id': id}">
+                        <list>
+                            <field name="date_close"/>
+                            <field name="manager_ids" widget="many2many_tags"/>
+                            <field name="appraisal_template_id"/>
+                            <field name="tag_ids" widget="many2many_tags" options="{'color_field': 'color'}"/>
+                            <field
+                                name="state"
+                                widget="badge"
+                                decoration-info="state == '1_new'"
+                                decoration-warning="state == '2_pending'"
+                                decoration-success="state == '3_done'"
+                            />
+                        </list>
+                    </field>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Smart button e aba "Avaliações" também na ficha pública (para Gerentes/Assessores sem grupo HR) -->
+    <record id="nuvemjr_hr_employee_public_appraisals_form" model="ir.ui.view">
+        <field name="name">nuvemjr.hr.employee.public.appraisals.form</field>
+        <field name="model">hr.employee.public</field>
+        <field name="inherit_id" ref="hr.hr_employee_public_view_form"/>
+        <field name="arch" type="xml">
+            <div name="button_box" position="inside">
+                <button
+                    name="action_open_nuvemjr_appraisals"
+                    type="object"
+                    class="oe_stat_button"
+                    icon="assignment"
+                    groups="hr_appraisal_oca.group_appraisal_user"
+                >
+                    <field name="nuvemjr_appraisal_count" widget="statinfo" string="Avaliações"/>
+                </button>
+            </div>
+            <xpath expr="//notebook" position="inside">
+                <page name="appraisals" string="Avaliações" groups="hr_appraisal_oca.group_appraisal_user">
+                    <div class="mb-2">
+                        <button
+                            name="action_create_nuvemjr_appraisal"
+                            type="object"
+                            string="Nova Avaliação"
+                            class="btn-primary"
+                            icon="add"
+                        />
+                    </div>
+                    <field name="nuvemjr_appraisal_ids" readonly="1" nolabel="1">
+                        <list>
+                            <field name="date_close"/>
+                            <field name="manager_ids" widget="many2many_tags"/>
+                            <field name="appraisal_template_id"/>
+                            <field name="tag_ids" widget="many2many_tags" options="{'color_field': 'color'}"/>
+                            <field
+                                name="state"
+                                widget="badge"
+                                decoration-info="state == '1_new'"
+                                decoration-warning="state == '2_pending'"
+                                decoration-success="state == '3_done'"
+                            />
+                        </list>
+                    </field>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>

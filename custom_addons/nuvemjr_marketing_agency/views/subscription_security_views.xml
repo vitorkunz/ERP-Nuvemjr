@@ -47,25 +47,4 @@
             </xpath>
         </field>
     </record>
-
-    <!-- Oculta campos/botão de Avaliações no cadastro de Funcionário para quem não pertence a Avaliação (ex.: Conselheiro) -->
-    <record id="nuvemjr_hr_employee_appraisal_security" model="ir.ui.view">
-        <field name="name">nuvemjr.hr.employee.appraisal.security</field>
-        <field name="model">hr.employee</field>
-        <field name="inherit_id" ref="hr_appraisal_oca.view_employee_form"/>
-        <field name="arch" type="xml">
-            <xpath expr="//field[@name='last_appraisal_id']" position="attributes">
-                <attribute name="groups">hr_appraisal_oca.group_appraisal_user</attribute>
-            </xpath>
-            <xpath expr="//field[@name='last_appraisal_state']" position="attributes">
-                <attribute name="groups">hr_appraisal_oca.group_appraisal_user</attribute>
-            </xpath>
-            <xpath expr="//field[@name='can_open_last_appraisal']" position="attributes">
-                <attribute name="groups">hr_appraisal_oca.group_appraisal_user</attribute>
-            </xpath>
-            <xpath expr="//button[@name='action_open_last_appraisal']" position="attributes">
-                <attribute name="groups">hr_appraisal_oca.group_appraisal_user</attribute>
-            </xpath>
-        </field>
-    </record>
 </odoo>

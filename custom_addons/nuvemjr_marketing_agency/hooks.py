@@ -513,10 +513,10 @@ def _configure_app_menu_order(env):
         # Comercial, Projetos e Financeiro
         ("crm.crm_menu_root", 60),
         ("sale.sale_menu_root", 70),
-        ("subscription_oca.sale_subscription_root", 75),
         ("project.menu_main_pm", 80),
         ("hr_timesheet.timesheet_menu_root", 90),
         ("account.menu_finance", 100),
+        ("subscription_oca.sale_subscription_root", 105),
         # Pessoas / Gente & Gestão
         ("hr.menu_hr_root", 120),
         ("hr_recruitment.menu_hr_recruitment_root", 130),
@@ -1373,6 +1373,174 @@ def ensure_subscription_and_appraisal_setup(env):
         if tmpl:
             for lang_code in langs or ["pt_BR"]:
                 tmpl.sudo().with_context(lang=lang_code).write(vals)
+
+
+def _clean_migrated_sub_line_name(raw_name):
+    """Normaliza descrição de linha de fatura futura removendo sufixos de mês específico."""
+    import re
+
+    text = (raw_name or "").strip()
+    lower = text.lower()
+    if "trafego pago" in lower or "tráfego pago" in lower:
+        return "Repasse Colab — Tráfego Pago Facto"
+    if "social media" in lower and "nuvem" in lower:
+        return "Gestão de Social Media da Nuvem"
+    if lower.startswith("social media"):
+        return "Gestão de Redes Sociais (Mensal)"
+    first_line = text.splitlines()[0].strip() if text else ""
+    first_line = re.sub(
+        r"\s*[-–]\s*(janeiro|fevereiro|mar[çc]o|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro)(\s*/?\s*\d{2,4})?$",
+        "",
+        first_line,
+        flags=re.IGNORECASE,
+    ).strip()
+    return first_line or "Serviço Recorrente"
+
+
+def migrate_future_draft_invoices_to_subscriptions(env):
+    """Migra faturas futuras em rascunho de clientes ativos para Assinaturas (subscription_oca)."""
+    if "sale.subscription" not in env:
+        return
+    Move = env["account.move"].sudo()
+    Subscription = env["sale.subscription"].sudo()
+    SubLine = env["sale.subscription.line"].sudo()
+
+    company = env.ref("base.main_company", raise_if_not_found=False) or env.company
+    tmpl_retainer = env.ref(
+        "nuvemjr_marketing_agency.sub_tmpl_retainer_mensal", raise_if_not_found=False
+    )
+    prod_social = env.ref(
+        "nuvemjr_marketing_agency.product_prod_redes_sociais", raise_if_not_found=False
+    )
+    prod_ads = env.ref(
+        "nuvemjr_marketing_agency.product_prod_trafego_pago", raise_if_not_found=False
+    )
+    tag_retainer = env.ref(
+        "nuvemjr_marketing_agency.subscription_tag_retainer", raise_if_not_found=False
+    )
+    tag_social = env.ref(
+        "nuvemjr_marketing_agency.subscription_tag_social", raise_if_not_found=False
+    )
+    tag_ads = env.ref(
+        "nuvemjr_marketing_agency.subscription_tag_ads", raise_if_not_found=False
+    )
+    if not tmpl_retainer or not prod_social:
+        return
+
+    draft_moves = Move.search(
+        [
+            ("move_type", "=", "out_invoice"),
+            ("state", "=", "draft"),
+            ("subscription_id", "=", False),
+            ("partner_id", "!=", company.partner_id.id),
+            ("invoice_date", ">=", date(2026, 12, 1)),
+        ],
+        order="partner_id, invoice_date asc, id asc",
+    )
+    if not draft_moves:
+        return
+
+    by_partner = {}
+    for move in draft_moves:
+        by_partner.setdefault(move.partner_id, Move)
+        by_partner[move.partner_id] |= move
+
+    default_pricelist = env["product.pricelist"].sudo().search(
+        [("currency_id", "=", company.currency_id.id)], limit=1
+    ) or env["product.pricelist"].sudo().search([], limit=1)
+
+    for partner, moves in by_partner.items():
+        first_date = moves[0].invoice_date
+        last_date = moves[-1].invoice_date
+        next_date = last_date + relativedelta(months=1)
+        latest_move = moves[-1]
+        mig_code = f"RET-MIG-{partner.id}"
+
+        sub = Subscription.search(
+            [("partner_id", "=", partner.id), ("code", "=", mig_code)], limit=1
+        )
+        if not sub:
+            pricelist = (
+                partner.with_company(company).property_product_pricelist
+                or default_pricelist
+            )
+            tag_ids = []
+            if tag_retainer:
+                tag_ids.append(tag_retainer.id)
+
+            product_lines = latest_move.invoice_line_ids.filtered(
+                lambda l: l.display_type == "product"
+            )
+            line_specs = []
+            for inv_line in product_lines:
+                raw_name = inv_line.name or ""
+                lower_name = raw_name.lower()
+                prod = inv_line.product_id
+                if not prod:
+                    if ("trafego" in lower_name or "tráfego" in lower_name or "ads" in lower_name) and prod_ads:
+                        prod = prod_ads
+                    else:
+                        prod = prod_social
+                if ("social" in lower_name or prod == prod_social) and tag_social and tag_social.id not in tag_ids:
+                    tag_ids.append(tag_social.id)
+                if ("trafego" in lower_name or "tráfego" in lower_name or "ads" in lower_name or prod == prod_ads) and tag_ads and tag_ads.id not in tag_ids:
+                    tag_ids.append(tag_ads.id)
+                line_specs.append(
+                    {
+                        "product_id": prod.id,
+                        "name": _clean_migrated_sub_line_name(raw_name),
+                        "product_uom_qty": inv_line.quantity or 1.0,
+                        "price_unit": inv_line.price_unit,
+                        "discount": inv_line.discount,
+                        "tax_ids": [(6, 0, inv_line.tax_ids.ids)],
+                        "analytic_distribution": inv_line.analytic_distribution or False,
+                    }
+                )
+
+            sub = Subscription.create(
+                {
+                    "partner_id": partner.id,
+                    "company_id": company.id,
+                    "template_id": tmpl_retainer.id,
+                    "code": mig_code,
+                    "pricelist_id": pricelist.id,
+                    "fiscal_position_id": latest_move.fiscal_position_id.id or False,
+                    "journal_id": latest_move.journal_id.id or False,
+                    "user_id": latest_move.invoice_user_id.id or env.uid,
+                    "tag_ids": [(6, 0, tag_ids)],
+                    "description": (
+                        f"Assinatura migrada das faturas futuras em rascunho "
+                        f"({first_date.strftime('%m/%Y')} a {last_date.strftime('%m/%Y')})."
+                    ),
+                }
+            )
+            for spec in line_specs:
+                sub_line = SubLine.create(
+                    {
+                        "sale_subscription_id": sub.id,
+                        "product_id": spec["product_id"],
+                        "product_uom_qty": spec["product_uom_qty"],
+                        "analytic_distribution": spec["analytic_distribution"],
+                    }
+                )
+                sub_line.write(
+                    {
+                        "name": spec["name"],
+                        "price_unit": spec["price_unit"],
+                        "discount": spec["discount"],
+                        "tax_ids": spec["tax_ids"],
+                    }
+                )
+
+            sub.action_start_subscription()
+            sub.write(
+                {
+                    "date_start": first_date,
+                    "recurring_next_date": next_date,
+                }
+            )
+
+        moves.write({"subscription_id": sub.id, "invoice_origin": sub.name})
 
 
 def post_init_hook(env):
