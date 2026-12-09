@@ -21,13 +21,12 @@
                         <field name="mission_title" class="fs-6 fst-italic mb-2"/>
                         <div class="d-flex justify-content-between align-items-center mt-2 pt-2 border-top">
                             <span class="small text-muted">
-                                <i class="fa fa-compass me-1"/>
                                 <t t-out="record.value_count.raw_value"/> valor(es)
                             </span>
                             <button name="action_open_strategy_board"
                                     type="object"
                                     class="btn btn-sm btn-outline-primary">
-                                Ver na Árvore →
+                                Ver OKRs →
                             </button>
                         </div>
                     </t>
@@ -58,7 +57,7 @@
             <form string="Era Estratégica &amp; Missão">
                 <header>
                     <button name="action_open_strategy_board"
-                            string="Ver na Árvore Estratégica"
+                            string="Ver OKRs da Era"
                             type="object"
                             class="btn-primary"/>
                 </header>
@@ -88,7 +87,6 @@
                                     <field name="sequence" widget="handle"/>
                                     <field name="name"/>
                                     <field name="description"/>
-                                    <field name="color" widget="color"/>
                                     <field name="aligned_count" string="Alinhados"/>
                                 </list>
                             </field>
@@ -112,26 +110,23 @@
         <field name="model">horizonte.value</field>
         <field name="arch" type="xml">
             <kanban class="o_kanban_mobile">
-                <field name="color"/>
                 <field name="aligned_count"/>
                 <templates>
                     <t t-name="card">
-                        <div class="p-1" t-attf-style="border-top: 4px solid {{record.color.raw_value || '#2563eb'}};">
-                            <div class="d-flex justify-content-between align-items-center mb-1">
-                                <field name="name" class="fw-bold fs-5"/>
-                                <span class="badge rounded-pill text-bg-light border">
-                                    <t t-out="record.aligned_count.raw_value"/> item(ns)
-                                </span>
-                            </div>
-                            <field name="era_id" class="small text-muted d-block mb-2"/>
-                            <field name="description" class="text-muted small mb-2"/>
-                            <div class="d-flex justify-content-end mt-2 pt-2 border-top">
-                                <button name="action_open_strategy_lens"
-                                        type="object"
-                                        class="btn btn-sm btn-outline-primary">
-                                    <i class="fa fa-filter me-1"/>Ver na Árvore (Lente) →
-                                </button>
-                            </div>
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <field name="name" class="fw-bold fs-5"/>
+                            <span class="badge rounded-pill text-bg-light border">
+                                <t t-out="record.aligned_count.raw_value"/> item(ns)
+                            </span>
+                        </div>
+                        <field name="era_id" class="small text-muted d-block mb-2"/>
+                        <field name="description" class="text-muted small mb-2"/>
+                        <div class="d-flex justify-content-end mt-2 pt-2 border-top">
+                            <button name="action_open_strategy_lens"
+                                    type="object"
+                                    class="btn btn-sm btn-outline-primary">
+                                Ver OKRs →
+                            </button>
                         </div>
                     </t>
                 </templates>
@@ -147,10 +142,9 @@
                 <field name="sequence" widget="handle"/>
                 <field name="name" class="fw-bold"/>
                 <field name="era_id"/>
-                <field name="color" widget="color"/>
-                <field name="aligned_count" string="Itens Alinhados"/>
+                <field name="aligned_count" string="Qtd. Alinhados"/>
                 <button name="action_open_strategy_lens"
-                        string="Abrir Lente"
+                        string="Ver OKRs"
                         type="object"
                         class="btn-link"
                         icon="fa-external-link"/>
@@ -165,7 +159,7 @@
             <form string="Valor Fundamental">
                 <header>
                     <button name="action_open_strategy_lens"
-                            string="Ver na Árvore (Lente de Valor)"
+                            string="Ver OKRs Alinhados"
                             type="object"
                             class="btn-primary"/>
                 </header>
@@ -179,11 +173,9 @@
                     <group>
                         <group>
                             <field name="era_id"/>
-                            <field name="color" widget="color"/>
                             <field name="sequence"/>
                         </group>
                         <group>
-                            <field name="icon"/>
                             <field name="aligned_count"/>
                         </group>
                     </group>

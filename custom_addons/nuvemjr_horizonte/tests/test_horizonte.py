@@ -19,10 +19,10 @@ class TestHorizonte(TransactionCase):
         cls.Update = cls.env["horizonte.metric.update"]
 
         cls.dept_comercial = cls.env["hr.department"].create(
-            {"name": "Horizonte Test Comercial", "horizonte_color": "#059669"}
+            {"name": "Horizonte Test Comercial"}
         )
         cls.dept_marketing = cls.env["hr.department"].create(
-            {"name": "Horizonte Test Marketing", "horizonte_color": "#ea580c"}
+            {"name": "Horizonte Test Marketing"}
         )
 
         grp_admin = cls.env.ref("nuvemjr_horizonte.group_horizonte_admin")
@@ -119,10 +119,8 @@ class TestHorizonte(TransactionCase):
         self.assertAlmostEqual(kpi_up.progress, 50.0, places=1)
         self.assertAlmostEqual(kr1.progress, 50.0, places=1)
         self.assertAlmostEqual(kr2.progress, 80.0, places=1)
-        # Weighted: (50*1 + 80*3) / 4 = 72.5
         self.assertAlmostEqual(obj.progress, 72.5, places=1)
 
-        # Down KPI (60 -> 40, current 45 => 75%)
         kpi_down = self.Node.create(
             {
                 "node_type": "kpi",
@@ -136,7 +134,6 @@ class TestHorizonte(TransactionCase):
         )
         self.assertAlmostEqual(kpi_down.progress, 75.0, places=1)
 
-        # Direct KPI under Objective fallback
         obj_direct = self.Node.create(
             {"node_type": "objective", "name": "Obj Direct KPI", "year": 2026}
         )
@@ -182,12 +179,10 @@ class TestHorizonte(TransactionCase):
         self.assertGreater(kr_pace, 55.0)
         self.assertTrue(kr_risk)
 
-        # Done always clears at_risk
         kr.status = "done"
         _, kr_risk_done = kr._evaluate_pace_and_risk_for_date(oct_18)
         self.assertFalse(kr_risk_done)
 
-        # Manual at_risk forces at_risk even at 95%
         kr.write({"status": "at_risk", "manual_progress": 95.0})
         _, kr_risk_manual = kr._evaluate_pace_and_risk_for_date(oct_18)
         self.assertTrue(kr_risk_manual)
@@ -205,16 +200,16 @@ class TestHorizonte(TransactionCase):
                 {"node_type": "key_result", "name": "Bad KR", "parent_id": kr.id}
             )
 
-        # Non-overlapping eras
-        self.Era.create(
-            {"start_year": 2030, "end_year": 2032, "mission_title": "Era 2030-2032"}
+        era = self.Era.create(
+            {"start_year": 2010, "end_year": 2012, "mission_title": "Era 2010-2012"}
         )
+        self.assertEqual(era.name, "Ciclo Estratégico (2010–2012)")
         with self.assertRaises(ValidationError):
             self.Era.create(
-                {"start_year": 2031, "end_year": 2034, "mission_title": "Overlap Era"}
+                {"start_year": 2011, "end_year": 2014, "mission_title": "Overlap Era"}
             )
 
-    def test_04_checkin_ledger_and_chatter(self):
+    def test_04_checkin_ledger_and_direct_edit(self):
         obj = self.Node.create({"node_type": "objective", "name": "Obj Checkin", "year": 2026})
         kr = self.Node.create({"node_type": "key_result", "name": "KR Checkin", "parent_id": obj.id})
         kpi = self.Node.create(
@@ -242,76 +237,47 @@ class TestHorizonte(TransactionCase):
         self.assertEqual(kpi.checkin_count, 1)
         self.assertGreater(len(kpi.message_ids), before_msgs)
 
-    def test_05_odoo_query_autosync_and_safety(self):
-        obj = self.Node.create({"node_type": "objective", "name": "Obj Query", "year": 2026})
+        # Direct inline edit on current_value should auto-create a check-in without recursion
+        kpi.write({"current_value": 800.0})
+        self.assertAlmostEqual(kpi.progress, 80.0)
+        self.assertAlmostEqual(obj.progress, 80.0)
+        self.assertEqual(kpi.checkin_count, 2)
+
+    def test_05_auto_metric_presets_and_safety(self):
+        obj = self.Node.create({"node_type": "objective", "name": "Obj Preset", "year": 2026})
         kr = self.Node.create(
             {
                 "node_type": "key_result",
-                "name": "KR Query",
+                "name": "KR Preset",
                 "parent_id": obj.id,
                 "department_ids": [Command.set([self.dept_comercial.id])],
             }
         )
-        cycle_model = self.env["ir.model"]._get("horizonte.cycle")
-        year_field = self.env["ir.model.fields"].search(
-            [("model_id", "=", cycle_model.id), ("name", "=", "year")], limit=1
-        )
-        kpi_count = self.Node.with_user(self.user_admin).create(
+        active_emp_count = self.env["hr.employee"].sudo().search_count([("active", "=", True)])
+        kpi_hr = self.Node.with_user(self.user_admin).create(
             {
                 "node_type": "kpi",
-                "name": "Total Ciclos 2026",
+                "name": "Membros Ativos",
                 "parent_id": kr.id,
                 "baseline": 0.0,
-                "target_value": 4.0,
-                "metric_source": "odoo_query",
-                "query_model_id": cycle_model.id,
-                "query_domain": "[('year', '=', 2026)]",
-                "query_aggregation": "count",
-                "query_auto_sync": True,
+                "target_value": float(max(active_emp_count, 1)),
+                "auto_metric": "hr_active_members",
             }
         )
-        kpi_count.with_user(self.user_admin).action_sync_odoo_metric(force=True)
-        self.assertAlmostEqual(kpi_count.current_value, 2.0)
-        self.assertAlmostEqual(kpi_count.progress, 50.0)
+        kpi_hr.with_user(self.user_admin).action_sync_odoo_metric(force=True)
+        self.assertAlmostEqual(kpi_hr.current_value, float(active_emp_count))
+        self.assertTrue(kpi_hr.last_sync_date)
 
-        # Sum test
-        kpi_sum = self.Node.with_user(self.user_admin).create(
-            {
-                "node_type": "kpi",
-                "name": "Soma Anos 2026",
-                "parent_id": kr.id,
-                "baseline": 0.0,
-                "target_value": 5000.0,
-                "metric_source": "odoo_query",
-                "query_model_id": cycle_model.id,
-                "query_domain": "[('year', '=', 2026)]",
-                "query_aggregation": "sum",
-                "query_field_id": year_field.id,
-            }
-        )
-        kpi_sum.with_user(self.user_admin).action_sync_odoo_metric(force=True)
-        self.assertAlmostEqual(kpi_sum.current_value, 4052.0)
-
-        # Unsafe domain expression must fail ValidationError
-        with self.assertRaises(ValidationError):
-            self.Node.with_user(self.user_admin).create(
-                {
-                    "node_type": "kpi",
-                    "name": "Bad Query",
-                    "parent_id": kr.id,
-                    "metric_source": "odoo_query",
-                    "query_model_id": cycle_model.id,
-                    "query_domain": "__import__('os').system('echo pwned')",
-                    "query_aggregation": "count",
-                }
-            )
-
-        # Contributor cannot alter query config
+        # Contributor cannot alter auto_metric preset
         with self.assertRaises(AccessError):
-            kpi_count.with_user(self.user_comercial).write({"query_domain": "[]"})
+            kpi_hr.with_user(self.user_comercial).write({"auto_metric": "manual"})
 
     def test_06_json_snapshot_import_export_roundtrip(self):
-        wiz = self.env["horizonte.snapshot.wizard"].with_user(self.user_admin).create({"mode": "import"})
+        wiz = (
+            self.env["horizonte.snapshot.wizard"]
+            .with_user(self.user_admin)
+            .create({"mode": "import", "import_strategy": "replace", "confirm_replace": True})
+        )
         wiz.action_load_template_seed()
         self.assertIn("Objetivos Anuais: 2", wiz.preview_report)
         self.assertIn("Resultados-Chave (KRs): 32", wiz.preview_report)
@@ -325,8 +291,11 @@ class TestHorizonte(TransactionCase):
         self.assertGreaterEqual(self.Value.search_count([]), 6)
         self.assertGreater(self.Node.search_count([("is_transversal", "=", True)]), 0)
 
-        # Export back to JSON v4
-        export_wiz = self.env["horizonte.snapshot.wizard"].with_user(self.user_viewer).create({"mode": "export"})
+        export_wiz = (
+            self.env["horizonte.snapshot.wizard"]
+            .with_user(self.user_viewer)
+            .create({"mode": "export"})
+        )
         export_wiz.action_export_snapshot()
         self.assertTrue(export_wiz.export_file)
         raw_export = (
@@ -377,15 +346,17 @@ class TestHorizonte(TransactionCase):
             }
         )
 
-        # Comercial Contributor: can edit Comercial KR/KPI, create KPI under Comercial KR, log check-in
+        # Comercial Contributor: edit KR/KPI, direct current_value edit, inline metric_update edit
         kr_com.with_user(self.user_comercial).write({"manual_progress": 55.0})
         new_kpi = self.Node.with_user(self.user_comercial).create(
             {"node_type": "kpi", "name": "KPI Comercial Extra", "parent_id": kr_com.id}
         )
         self.assertEqual(new_kpi.effective_department_ids, self.dept_comercial)
-        self.Update.with_user(self.user_comercial).create(
+        mu = self.Update.with_user(self.user_comercial).create(
             {"node_id": kpi_com.id, "value": 30.0, "note": "Check-in Comercial"}
         )
+        mu.with_user(self.user_comercial).write({"value": 35.0})
+        self.assertAlmostEqual(kpi_com.current_value, 35.0)
 
         # Comercial Contributor: blocked on Marketing KR/KPI, Objectives, Deletion
         with self.assertRaises(AccessError):
@@ -410,7 +381,7 @@ class TestHorizonte(TransactionCase):
         with self.assertRaises(AccessError):
             self.Node.with_user(self.user_outsider).search([])
 
-        # Conselheiro (if nuvemjr_marketing_agency installed): read + Chatter comment
+        # Conselheiro: read + Chatter comment
         conselheiro_role = self.env.ref(
             "nuvemjr_marketing_agency.role_nuvemjr_conselheiro", raise_if_not_found=False
         )
@@ -429,33 +400,40 @@ class TestHorizonte(TransactionCase):
             with self.assertRaises(AccessError):
                 kpi_com.with_user(cons_user).write({"name": "Hacked"})
 
-    def test_08_strategy_board_rpc_payload(self):
-        obj = self.Node.with_user(self.user_admin).create(
-            {"node_type": "objective", "name": "Obj RPC", "year": 2026}
+    def test_08_dashboard_summary_rpc(self):
+        obj1 = self.Node.with_user(self.user_admin).create(
+            {
+                "node_type": "objective",
+                "name": "Obj Summary 1",
+                "year": 2035,
+                "manual_progress": 80.0,
+            }
         )
-        kr_com = self.Node.with_user(self.user_admin).create(
+        obj2 = self.Node.with_user(self.user_admin).create(
+            {
+                "node_type": "objective",
+                "name": "Obj Summary 2",
+                "year": 2035,
+                "manual_progress": 40.0,
+            }
+        )
+        kr = self.Node.with_user(self.user_admin).create(
             {
                 "node_type": "key_result",
-                "name": "KR RPC Com",
-                "parent_id": obj.id,
+                "name": "KR Summary",
+                "parent_id": obj1.id,
+                "manual_progress": 80.0,
                 "department_ids": [Command.set([self.dept_comercial.id])],
             }
         )
-        kr_mkt = self.Node.with_user(self.user_admin).create(
-            {
-                "node_type": "key_result",
-                "name": "KR RPC Mkt",
-                "parent_id": obj.id,
-                "department_ids": [Command.set([self.dept_marketing.id])],
-            }
+        summary = self.Node.with_user(self.user_viewer).get_dashboard_summary(
+            [("effective_year", "=", 2035)]
         )
-
-        com_payload = self.Node.with_user(self.user_comercial).get_strategy_board_data()
-        by_id = {n["id"]: n for n in com_payload["nodes"]}
-        self.assertFalse(by_id[obj.id]["can_edit"])
-        self.assertTrue(by_id[kr_com.id]["can_edit"])
-        self.assertFalse(by_id[kr_mkt.id]["can_edit"])
-
-        viewer_payload = self.Node.with_user(self.user_viewer).get_strategy_board_data()
-        v_by_id = {n["id"]: n for n in viewer_payload["nodes"]}
-        self.assertFalse(v_by_id[kr_com.id]["can_edit"])
+        self.assertAlmostEqual(summary["overall_progress"], 60.0, places=1)
+        self.assertEqual(summary["counts"]["objectives"], 2)
+        self.assertEqual(summary["counts"]["key_results"], 1)
+        by_id = {o["id"]: o for o in summary["objectives"]}
+        self.assertAlmostEqual(by_id[obj1.id]["progress"], 80.0, places=1)
+        self.assertAlmostEqual(by_id[obj2.id]["progress"], 40.0, places=1)
+        self.assertEqual(by_id[obj1.id]["kr_count"], 1)
+        self.assertEqual(kr.parent_id.id, obj1.id)

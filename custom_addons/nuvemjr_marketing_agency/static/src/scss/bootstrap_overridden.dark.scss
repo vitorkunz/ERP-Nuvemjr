@@ -1,0 +1,59 @@
+// =============================================================================
+// Design System Nuvem Jr. — Overrides Bootstrap Dark Mode (Odoo 20 Nativo)
+// Carregado ANTES de web/static/src/scss/bootstrap_overridden.scss em:
+//   - web.assets_web_dark
+//   - web.assets_backend_lazy_dark
+// =============================================================================
+
+$color-contrast-dark: #000000;
+$color-contrast-light: #FFFFFF;
+
+// Tooltips & Popovers
+$tooltip-color: #F4F4F5;
+$tooltip-bg: #090A0D;
+$popover-bg: #1F222A;
+$popover-border-color: #3A3F4B;
+
+// Toasts
+$toast-background-color: rgba(24, 26, 32, 0.92);
+$toast-header-background-color: rgba(31, 34, 42, 0.96);
+
+// Modals
+$modal-backdrop-opacity: 0.55;
+$modal-content-bg: #181A20;
+
+// Tables
+$table-hover-bg-factor: 0.06;
+$table-striped-bg-factor: 0.03;
+
+// Dropdowns & List Groups
+$dropdown-bg: #1F222A;
+$dropdown-border-color: #3A3F4B;
+$dropdown-link-color: #F4F4F5;
+$dropdown-link-hover-color: #FFFFFF;
+$dropdown-link-hover-bg: rgba(255, 255, 255, 0.08);
+$dropdown-link-active-color: #FFFFFF;
+$dropdown-link-active-bg: rgba(48, 128, 249, 0.24);
+$dropdown-divider-bg: #2A2D36;
+
+$list-group-bg: #181A20;
+$list-group-color: #F4F4F5;
+$list-group-border-color: #2A2D36;
+$list-group-hover-bg: rgba(255, 255, 255, 0.06);
+$list-group-action-color: #D4D8E0;
+$list-group-action-hover-color: #FFFFFF;
+
+// Navs & Forms
+$nav-tabs-link-active-bg: #181A20;
+$nav-tabs-link-active-color: #FFFFFF;
+$nav-tabs-link-active-border-color: #2A2D36 #2A2D36 #181A20;
+
+$form-switch-checked-color: #FFFFFF;
+$form-check-input-checked-color: #FFFFFF;
+$form-check-input-indeterminate-color: #FFFFFF;
+$input-placeholder-color: #71717A;
+$input-color: #F4F4F5;
+
+$kbd-color: #F4F4F5;
+$kbd-bg: #272A33;
+$kbd-box-shadow: 0 1px 1px rgba(0, 0, 0, 0.5), inset 0 -1px 0 #3A3F4B;

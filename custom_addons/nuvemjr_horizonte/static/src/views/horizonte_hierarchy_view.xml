@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="nuvemjr_horizonte.DashboardHierarchyRenderer" t-inherit="web_hierarchy.HierarchyRenderer" t-inherit-mode="primary">
+        <xpath expr="//div[hasclass('o_hierarchy_renderer')]" position="attributes">
+            <attribute name="class" add="flex-column align-items-center" separator=" "/>
+        </xpath>
+        <xpath expr="//div[hasclass('o_hierarchy_container')]" position="before">
+            <HorizonteDashboard/>
+        </xpath>
+    </t>
+</templates>

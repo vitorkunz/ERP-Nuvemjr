@@ -1,25 +1,14 @@
-import ast
-import json
 import logging
-from datetime import date
-
-from markupsafe import Markup
+from datetime import date, datetime, time
 
 from odoo import Command, api, fields, models
-from odoo.exceptions import AccessError, ValidationError
-from odoo.fields import Domain
+from odoo.exceptions import AccessError, UserError, ValidationError
 
 _logger = logging.getLogger(__name__)
 
 ADMIN_ONLY_FIELDS = {
-    "metric_source",
-    "query_model_id",
-    "query_domain",
-    "query_aggregation",
-    "query_field_id",
-    "query_auto_sync",
+    "auto_metric",
     "last_sync_date",
-    "last_sync_error",
 }
 
 
@@ -58,8 +47,14 @@ class HorizonteNode(models.Model):
         inverse_name="parent_id",
         string="Itens Filhos",
     )
-    color = fields.Char(string="Cor (Hex)", default="#0058bd")
-    icon = fields.Char(string="Ícone")
+    child_count = fields.Integer(
+        string="Qtd. Filhos",
+        compute="_compute_child_count",
+    )
+    hierarchy_color = fields.Integer(
+        string="Cor Semântica",
+        compute="_compute_hierarchy_color",
+    )
     status = fields.Selection(
         selection=[
             ("not_started", "Não Iniciado"),
@@ -86,10 +81,6 @@ class HorizonteNode(models.Model):
         string="Ano",
         default=lambda self: fields.Date.context_today(self).year,
         tracking=True,
-    )
-    quarter = fields.Selection(
-        selection=[("1", "Q1"), ("2", "Q2"), ("3", "Q3"), ("4", "Q4")],
-        string="Trimestre",
     )
     cycle_id = fields.Many2one(
         comodel_name="horizonte.cycle",
@@ -139,7 +130,6 @@ class HorizonteNode(models.Model):
         string="Valores Fundamentais",
     )
 
-    # Campos armazenados para herança de permissão/filtro de KPIs filhos
     effective_department_ids = fields.Many2many(
         comodel_name="hr.department",
         relation="horizonte_node_eff_dept_rel",
@@ -198,62 +188,25 @@ class HorizonteNode(models.Model):
         string="Dias sem Check-in",
         compute="_compute_days_since_checkin",
     )
-    sparkline_json = fields.Text(
-        string="Dados do Sparkline",
-        compute="_compute_sparkline_json",
-    )
 
-    # ── Automação Opcional via Consulta Odoo (Admin-only) ───────────────
-    metric_source = fields.Selection(
+    # ── Automação Simplificada por Preset (Admin-only) ──────────────────
+    auto_metric = fields.Selection(
         selection=[
-            ("manual", "Check-in Manual"),
-            ("odoo_query", "Consulta Automática Odoo"),
+            ("manual", "Manual (Check-ins)"),
+            ("sale_revenue", "Vendas Confirmadas — R$ (Vendas)"),
+            ("sale_count", "Pedidos Confirmados — Qtd (Vendas)"),
+            ("invoiced_revenue", "Receita Faturada — R$ (Financeiro)"),
+            ("crm_won_revenue", "Negócios Ganhos — R$ (CRM)"),
+            ("crm_won_count", "Negócios Ganhos — Qtd (CRM)"),
+            ("crm_leads_count", "Novos Leads — Qtd (CRM)"),
+            ("projects_active", "Projetos Ativos — Qtd (Projetos)"),
+            ("hr_active_members", "Membros Efetivos Ativos — Qtd (RH)"),
         ],
-        string="Fonte da Métrica",
+        string="Fonte do Indicador",
         default="manual",
         required=True,
     )
-    query_model_id = fields.Many2one(
-        comodel_name="ir.model",
-        string="Modelo Odoo",
-        ondelete="set null",
-        domain="[('transient', '=', False)]",
-    )
-    query_model_name = fields.Char(
-        related="query_model_id.model",
-        string="Nome Técnico do Modelo",
-        readonly=True,
-    )
-    query_domain = fields.Char(
-        string="Filtro (Domain)",
-        default="[]",
-        help="Lista de domínio Odoo válida, ex.: [('state', '=', 'sale')]",
-    )
-    query_aggregation = fields.Selection(
-        selection=[
-            ("count", "Contagem de Registros"),
-            ("sum", "Soma de Campo"),
-            ("avg", "Média de Campo"),
-        ],
-        string="Agregação",
-        default="count",
-    )
-    query_field_id = fields.Many2one(
-        comodel_name="ir.model.fields",
-        string="Campo Numérico",
-        ondelete="set null",
-        domain=(
-            "[('model_id', '=', query_model_id), "
-            "('ttype', 'in', ('integer', 'float', 'monetary')), "
-            "('store', '=', True)]"
-        ),
-    )
-    query_auto_sync = fields.Boolean(
-        string="Sincronizar Diariamente",
-        default=False,
-    )
     last_sync_date = fields.Datetime(string="Última Sincronização", readonly=True)
-    last_sync_error = fields.Char(string="Último Erro de Sincronização", readonly=True)
 
     # ── Motor de Progresso & Detecção Temporal de Risco ─────────────────
     progress = fields.Float(
@@ -277,6 +230,23 @@ class HorizonteNode(models.Model):
     )
 
     # ── Computes ────────────────────────────────────────────────────────
+    @api.depends("child_ids")
+    def _compute_child_count(self):
+        for rec in self:
+            rec.child_count = len(rec.child_ids)
+
+    @api.depends("node_type", "is_at_risk")
+    def _compute_hierarchy_color(self):
+        for rec in self:
+            if rec.is_at_risk:
+                rec.hierarchy_color = 1  # Vermelho/Rosa (Odoo danger)
+            elif rec.node_type == "objective":
+                rec.hierarchy_color = 4  # Azul (Odoo primary)
+            elif rec.node_type == "key_result":
+                rec.hierarchy_color = 2  # Laranja (Odoo warning/accent)
+            else:
+                rec.hierarchy_color = 10  # Verde (Odoo success)
+
     @api.depends("cycle_id", "parent_id.cycle_id", "parent_id.effective_cycle_id")
     def _compute_effective_cycle(self):
         for rec in self:
@@ -333,43 +303,8 @@ class HorizonteNode(models.Model):
             else:
                 rec.days_since_checkin = -1
 
-    @api.depends(
-        "node_type",
-        "baseline",
-        "target_value",
-        "current_value",
-        "direction",
-        "metric_update_ids.recorded_at",
-        "metric_update_ids.value",
-        "metric_update_ids.note",
-    )
-    def _compute_sparkline_json(self):
-        for rec in self:
-            if rec.node_type != "kpi":
-                rec.sparkline_json = False
-                continue
-            updates = rec.metric_update_ids.sorted(key=lambda u: (u.recorded_at, u.id))
-            points = [
-                {
-                    "date": fields.Datetime.to_string(u.recorded_at)[:10],
-                    "value": u.value,
-                    "note": u.note or "",
-                }
-                for u in updates
-            ]
-            rec.sparkline_json = json.dumps(
-                {
-                    "baseline": rec.baseline or 0.0,
-                    "target": rec.target_value or 0.0,
-                    "current": rec.current_value or 0.0,
-                    "unit": rec.unit or "",
-                    "direction": rec.direction or "up",
-                    "points": points,
-                }
-            )
-
     def _compute_kpi_progress_ratio(self):
-        """Porta exatamente kpiProgress() de src/lib/progress.ts (retorna 0.0 a 1.0)."""
+        """Calcula o progresso normalizado (0.0 a 1.0) para nós KPI."""
         self.ensure_one()
         if self.node_type != "kpi":
             return 0.0
@@ -505,37 +440,7 @@ class HorizonteNode(models.Model):
                     self.env._("O progresso manual deve estar entre 0%% e 100%%.")
                 )
 
-    @api.constrains("metric_source", "query_model_id", "query_domain", "query_aggregation", "query_field_id")
-    def _check_odoo_query_config(self):
-        for rec in self:
-            if rec.metric_source != "odoo_query":
-                continue
-            if not rec.query_model_id:
-                raise ValidationError(
-                    self.env._("Selecione um Modelo Odoo para a consulta automática.")
-                )
-            if rec.query_model_id.transient or rec.query_model_id.model not in self.env:
-                raise ValidationError(
-                    self.env._("O modelo selecionado não é válido para consulta automática.")
-                )
-            rec._parse_safe_domain()
-            if rec.query_aggregation in ("sum", "avg"):
-                if not rec.query_field_id or rec.query_field_id.model_id != rec.query_model_id:
-                    raise ValidationError(
-                        self.env._(
-                            "Selecione um campo numérico armazenado do modelo escolhido para Soma/Média."
-                        )
-                    )
-                if not rec.query_field_id.store or rec.query_field_id.ttype not in (
-                    "integer",
-                    "float",
-                    "monetary",
-                ):
-                    raise ValidationError(
-                        self.env._("O campo selecionado precisa ser numérico e armazenado no banco.")
-                    )
-
-    # ── Helpers de Segurança & RBAC ─────────────────────────────────────
+    # ── Helpers de Segurança, RBAC & Check-in Direto ────────────────────
     def _is_horizonte_admin(self):
         return self.env.su or self.env.user.has_group("nuvemjr_horizonte.group_horizonte_admin")
 
@@ -555,7 +460,7 @@ class HorizonteNode(models.Model):
                 if any(f in vals for f in ADMIN_ONLY_FIELDS):
                     raise AccessError(
                         self.env._(
-                            "Apenas Administradores do Horizonte podem configurar consultas automáticas Odoo."
+                            "Apenas Administradores do Horizonte podem configurar a Fonte Automática do indicador."
                         )
                     )
                 if vals.get("node_type", "objective") == "objective":
@@ -574,7 +479,7 @@ class HorizonteNode(models.Model):
             if any(f in vals for f in ADMIN_ONLY_FIELDS):
                 raise AccessError(
                     self.env._(
-                        "Apenas Administradores do Horizonte podem alterar configurações de consulta automática Odoo."
+                        "Apenas Administradores do Horizonte podem alterar a Fonte Automática do indicador."
                     )
                 )
             if "node_type" in vals:
@@ -585,94 +490,138 @@ class HorizonteNode(models.Model):
                 raise AccessError(
                     self.env._("Apenas Administradores podem mover itens entre Objetivos/KRs.")
                 )
-        return super().write(vals)
 
-    # ── Consulta Automática Odoo ────────────────────────────────────────
-    def _parse_safe_domain(self):
-        self.ensure_one()
-        raw_text = (self.query_domain or "[]").strip()
-        if not raw_text:
-            return []
-        try:
-            parsed = ast.literal_eval(raw_text)
-        except (ValueError, SyntaxError) as exc:
-            raise ValidationError(
-                self.env._(
-                    "Domínio inválido em '%(name)s': use apenas uma lista literal Python válida. Erro: %(err)s",
-                    name=self.name,
-                    err=exc,
-                )
-            ) from exc
+        auto_checkin = (
+            "current_value" in vals
+            and not self.env.context.get("horizonte_from_metric_update")
+            and not self.env.context.get("horizonte_skip_auto_checkin")
+        )
+        old_values = (
+            {rec.id: rec.current_value for rec in self if rec.node_type == "kpi"}
+            if auto_checkin
+            else {}
+        )
 
-        if not isinstance(parsed, (list, tuple)):
-            raise ValidationError(
-                self.env._("O filtro (domain) deve ser uma lista Python, ex.: [('active', '=', True)].")
+        res = super().write(vals)
+
+        if auto_checkin and old_values:
+            Update = self.env["horizonte.metric.update"].with_context(
+                horizonte_from_node_write=True
             )
-        domain_list = list(parsed)
-        for token in domain_list:
-            if token in ("&", "|", "!"):
-                continue
-            if (
-                isinstance(token, (list, tuple))
-                and len(token) == 3
-                and isinstance(token[0], str)
-                and isinstance(token[1], str)
-            ):
-                continue
-            raise ValidationError(
-                self.env._(
-                    "Token inválido no domínio: %r. Use apenas operadores '&', '|', '!' e triplas (campo, operador, valor).",
-                    token,
+            for rec in self:
+                if rec.id in old_values and abs((rec.current_value or 0.0) - (old_values[rec.id] or 0.0)) > 1e-9:
+                    Update.create(
+                        {
+                            "node_id": rec.id,
+                            "value": rec.current_value,
+                            "source": "manual",
+                        }
+                    )
+        return res
+
+    # ── Automação Simplificada por Preset ERP ───────────────────────────
+    def _get_metric_date_window(self):
+        self.ensure_one()
+        if self.effective_cycle_id:
+            return self.effective_cycle_id.start_date, self.effective_cycle_id.end_date
+        if self.effective_year:
+            return date(self.effective_year, 1, 1), date(self.effective_year, 12, 31)
+        return None, None
+
+    def _evaluate_auto_metric(self):
+        self.ensure_one()
+        preset = self.auto_metric or "manual"
+        if preset == "manual":
+            raise UserError(self.env._("Este indicador está configurado como Manual."))
+
+        start_d, end_d = self._get_metric_date_window()
+
+        def dt_bounds(field_name):
+            if not (start_d and end_d):
+                return []
+            start_dt = fields.Datetime.to_string(datetime.combine(start_d, time.min))
+            end_dt = fields.Datetime.to_string(datetime.combine(end_d, time.max))
+            return [(field_name, ">=", start_dt), (field_name, "<=", end_dt)]
+
+        def d_bounds(field_name):
+            if not (start_d and end_d):
+                return []
+            return [(field_name, ">=", start_d), (field_name, "<=", end_d)]
+
+        def require_model(model_name):
+            if model_name not in self.env:
+                raise UserError(
+                    self.env._("O módulo Odoo necessário (%s) não está instalado.", model_name)
+                )
+            return self.env[model_name].sudo()
+
+        def sum_field(model, domain, field_name):
+            rows = model._read_group(domain, [], [f"{field_name}:sum"])
+            return float(rows[0][0] or 0.0) if rows else 0.0
+
+        if preset == "sale_revenue":
+            m = require_model("sale.order")
+            return sum_field(m, [("state", "=", "sale")] + dt_bounds("date_order"), "amount_total")
+        if preset == "sale_count":
+            m = require_model("sale.order")
+            return float(m.search_count([("state", "=", "sale")] + dt_bounds("date_order")))
+        if preset == "invoiced_revenue":
+            m = require_model("account.move")
+            return sum_field(
+                m,
+                [("move_type", "=", "out_invoice"), ("state", "=", "posted")] + d_bounds("invoice_date"),
+                "amount_total_signed",
+            )
+        if preset == "crm_won_revenue":
+            m = require_model("crm.lead")
+            return sum_field(
+                m,
+                [("type", "=", "opportunity"), ("stage_id.is_won", "=", True)] + dt_bounds("date_closed"),
+                "expected_revenue",
+            )
+        if preset == "crm_won_count":
+            m = require_model("crm.lead")
+            return float(
+                m.search_count(
+                    [("type", "=", "opportunity"), ("stage_id.is_won", "=", True)] + dt_bounds("date_closed")
                 )
             )
-        try:
-            target_model = self.env[self.query_model_id.model].sudo()
-            Domain(domain_list).validate(target_model)
-        except Exception as exc:
-            raise ValidationError(
-                self.env._("Domínio incompatível com o modelo %(m)s: %(e)s", m=self.query_model_id.model, e=exc)
-            ) from exc
-        return domain_list
+        if preset == "crm_leads_count":
+            m = require_model("crm.lead")
+            return float(m.search_count(dt_bounds("create_date")))
+        if preset == "projects_active":
+            m = require_model("project.project")
+            dom = [("active", "=", True)]
+            if "is_template" in m._fields:
+                dom.append(("is_template", "=", False))
+            return float(m.search_count(dom))
+        if preset == "hr_active_members":
+            m = require_model("hr.employee")
+            return float(m.search_count([("active", "=", True)]))
 
-    def _evaluate_odoo_query(self):
-        self.ensure_one()
-        if self.metric_source != "odoo_query" or not self.query_model_id:
-            raise ValidationError(self.env._("KPI não configurado para consulta automática Odoo."))
-        domain = self._parse_safe_domain()
-        target_model = self.env[self.query_model_id.model].sudo()
-        agg = self.query_aggregation or "count"
-        if agg == "count":
-            return float(target_model.search_count(domain))
-        field_name = self.query_field_id.name
-        rows = target_model._read_group(domain, [], [f"{field_name}:{agg}"])
-        if rows and rows[0][0] is not None:
-            return float(rows[0][0])
         return 0.0
 
     def action_sync_odoo_metric(self, force=True):
-        """Executa a consulta Odoo configurada e registra um check-in no histórico."""
+        """Sincroniza o valor atual do KPI a partir do preset ERP selecionado."""
         if not self._is_horizonte_admin():
             raise AccessError(
-                self.env._("Apenas Administradores do Horizonte podem executar sincronização de consulta Odoo.")
+                self.env._("Apenas Administradores do Horizonte podem sincronizar indicadores automáticos.")
             )
         Update = self.env["horizonte.metric.update"].sudo()
+        preset_labels = dict(self._fields["auto_metric"].selection)
         now = fields.Datetime.now()
         synced_count = 0
         for rec in self:
-            if rec.node_type != "kpi" or rec.metric_source != "odoo_query":
+            if rec.node_type != "kpi" or rec.auto_metric == "manual":
                 continue
-            val = rec._evaluate_odoo_query()
-            rec.sudo().write({"last_sync_date": now, "last_sync_error": False})
+            val = rec._evaluate_auto_metric()
+            rec.sudo().write({"last_sync_date": now})
             if force or abs(val - (rec.current_value or 0.0)) > 1e-9 or not rec.metric_update_ids:
                 Update.create(
                     {
                         "node_id": rec.id,
                         "value": val,
-                        "note": self.env._(
-                            "Sincronização automática Odoo (%s · %s)",
-                            rec.query_model_id.model,
-                            rec.query_aggregation,
-                        ),
+                        "note": preset_labels.get(rec.auto_metric, rec.auto_metric),
                         "user_id": self.env.user.id,
                         "recorded_at": now,
                         "source": "odoo_query",
@@ -683,9 +632,9 @@ class HorizonteNode(models.Model):
             "type": "ir.actions.client",
             "tag": "display_notification",
             "params": {
-                "title": self.env._("Sincronização Odoo concluída"),
+                "title": self.env._("Sincronização concluída"),
                 "message": self.env._(
-                    "%s indicador(es) atualizado(s) com sucesso.", synced_count or len(self)
+                    "%s indicador(es) atualizado(s).", synced_count or len(self)
                 ),
                 "type": "success",
                 "sticky": False,
@@ -694,15 +643,14 @@ class HorizonteNode(models.Model):
 
     @api.model
     def _cron_refresh_risk_and_sync_metrics(self):
-        """Cron diário: atualiza ritmo/risco temporal e sincroniza KPIs com Consulta Odoo ativa."""
+        """Cron diário: atualiza ritmo/risco temporal e sincroniza KPIs automáticos."""
         all_nodes = self.sudo().search([])
         all_nodes._compute_pace_and_risk()
 
         auto_kpis = self.sudo().search(
             [
                 ("node_type", "=", "kpi"),
-                ("metric_source", "=", "odoo_query"),
-                ("query_auto_sync", "=", True),
+                ("auto_metric", "!=", "manual"),
             ]
         )
         for kpi in auto_kpis:
@@ -711,14 +659,13 @@ class HorizonteNode(models.Model):
                     kpi.action_sync_odoo_metric(force=False)
             except Exception as exc:
                 _logger.warning("Erro ao sincronizar KPI Horizonte %s (%s): %s", kpi.id, kpi.name, exc)
-                kpi.write({"last_sync_error": str(exc)[:250]})
 
-    # ── Ações UI & RPC para o Quadro Estratégico OWL 3 ──────────────────
+    # ── Ações UI & Resumo Executivo Nativo ──────────────────────────────
     def action_open_checkin_wizard(self):
         self.ensure_one()
         return {
             "type": "ir.actions.act_window",
-            "name": self.env._("Registrar Check-in — %s", self.name),
+            "name": self.env._("Check-in — %s", self.name),
             "res_model": "horizonte.checkin.wizard",
             "view_mode": "form",
             "target": "new",
@@ -728,156 +675,77 @@ class HorizonteNode(models.Model):
             },
         }
 
+    def action_view_children(self):
+        self.ensure_one()
+        child_type = "key_result" if self.node_type == "objective" else "kpi"
+        return {
+            "type": "ir.actions.act_window",
+            "name": self.env._("Itens Filhos — %s", self.name),
+            "res_model": "horizonte.node",
+            "view_mode": "list,kanban,form",
+            "domain": [("parent_id", "=", self.id)],
+            "context": {
+                "default_parent_id": self.id,
+                "default_node_type": child_type,
+                "default_year": self.effective_year or fields.Date.context_today(self).year,
+                "default_cycle_id": self.effective_cycle_id.id if self.effective_cycle_id else False,
+            },
+        }
+
     @api.model
-    def get_strategy_board_data(self):
-        """Retorna todo o estado necessário para a Árvore Estratégica OWL 3 em 1 chamada."""
-        user = self.env.user
-        is_admin = self._is_horizonte_admin()
-        is_contributor = is_admin or user.has_group("nuvemjr_horizonte.group_horizonte_contributor")
-        user_depts = self._user_department_ids()
-
-        cycles = [
-            {
-                "id": c.id,
-                "code": c.code,
-                "year": c.year,
-                "semester": int(c.semester),
-                "start_date": fields.Date.to_string(c.start_date),
-                "end_date": fields.Date.to_string(c.end_date),
-                "is_current": c.is_current,
-                "elapsed_ratio": c.elapsed_ratio,
-            }
-            for c in self.env["horizonte.cycle"].search([], order="year asc, semester asc")
-        ]
-
-        all_nodes = self.search([], order="sequence asc, id asc")
-        used_dept_ids = set(all_nodes.mapped("department_ids").ids)
-        departments = []
-        for d in self.env["hr.department"].sudo().search([], order="name asc"):
-            if (
-                d.horizonte_external_slug
-                or d.id in used_dept_ids
-                or d.name not in ("Conselho", "Alumni")
-            ):
-                departments.append(
-                    {
-                        "id": d.id,
-                        "name": d.name,
-                        "color": d.horizonte_color or "#2563eb",
-                        "icon": d.horizonte_icon or "fa-building-o",
-                        "description": d.horizonte_description or "",
-                        "slug": d.horizonte_external_slug or "",
-                    }
-                )
-
-        users = [
-            {
-                "id": u.id,
-                "name": u.name,
-                "department_id": u.department_id.id if u.department_id else False,
-            }
-            for u in self.env["res.users"]
-            .sudo()
-            .search([("share", "=", False), ("active", "=", True)], order="name asc")
-        ]
-
-        eras = [
-            {
-                "id": e.id,
-                "name": e.name,
-                "start_year": e.start_year,
-                "end_year": e.end_year or False,
-                "is_current": e.is_current,
-                "mission_title": e.mission_title,
-                "mission_description": e.mission_description or "",
-            }
-            for e in self.env["horizonte.era"].search([])
-        ]
-
-        values = [
-            {
-                "id": v.id,
-                "era_id": v.era_id.id,
-                "name": v.name,
-                "description": v.description or "",
-                "color": v.color or "#2563eb",
-                "icon": v.icon or "fa-compass",
-                "start_year": v.start_year,
-                "end_year": v.end_year or False,
-            }
-            for v in self.env["horizonte.value"].search([])
-        ]
-
-        nodes_payload = []
-        for n in all_nodes:
-            eff_dept_ids = n.effective_department_ids.ids
-            eff_user_ids = n.effective_assignee_ids.ids
-            can_edit = bool(
-                is_admin
-                or (
-                    is_contributor
-                    and n.node_type in ("key_result", "kpi")
-                    and (
-                        user.id in eff_user_ids
-                        or bool(user_depts.intersection(eff_dept_ids))
-                    )
-                )
+    def get_dashboard_summary(self, domain=None):
+        """Retorna os contadores de Progresso Geral, por Objetivo e Risco para o cabeçalho OWL 3."""
+        matched = self.search(domain or [])
+        if domain:
+            root_ids = set()
+            for n in matched:
+                if n.node_type == "objective":
+                    root_ids.add(n.id)
+                elif n.parent_path:
+                    try:
+                        root_ids.add(int(n.parent_path.split("/")[0]))
+                    except ValueError:
+                        pass
+            objectives = self.search(
+                [("id", "in", list(root_ids)), ("node_type", "=", "objective")],
+                order="sequence asc, id asc",
             )
-            nodes_payload.append(
-                {
-                    "id": n.id,
-                    "parent_id": n.parent_id.id if n.parent_id else False,
-                    "node_type": n.node_type,
-                    "name": n.name,
-                    "description": n.description or "",
-                    "color": n.color or "#0058bd",
-                    "icon": n.icon or "",
-                    "year": n.year or False,
-                    "quarter": int(n.quarter) if n.quarter else False,
-                    "cycle_id": n.cycle_id.id if n.cycle_id else False,
-                    "effective_cycle_id": n.effective_cycle_id.id if n.effective_cycle_id else False,
-                    "effective_year": n.effective_year or False,
-                    "status": n.status,
-                    "weight": n.weight,
-                    "sequence": n.sequence,
-                    "is_transversal": n.is_transversal,
-                    "department_ids": n.department_ids.ids,
-                    "effective_department_ids": eff_dept_ids,
-                    "assignee_ids": n.assignee_ids.ids,
-                    "effective_assignee_ids": eff_user_ids,
-                    "aligned_value_ids": n.aligned_value_ids.ids,
-                    "unit": n.unit or "",
-                    "baseline": n.baseline,
-                    "target_value": n.target_value,
-                    "current_value": n.current_value,
-                    "direction": n.direction or "up",
-                    "manual_progress": n.manual_progress,
-                    "metric_source": n.metric_source,
-                    "last_sync_date": fields.Datetime.to_string(n.last_sync_date) if n.last_sync_date else False,
-                    "last_sync_error": n.last_sync_error or "",
-                    "progress": n.progress,
-                    "expected_pace": n.expected_pace,
-                    "is_at_risk": n.is_at_risk,
-                    "checkin_count": n.checkin_count,
-                    "last_checkin_date": (
-                        fields.Datetime.to_string(n.last_checkin_date) if n.last_checkin_date else False
-                    ),
-                    "days_since_checkin": n.days_since_checkin,
-                    "can_edit": can_edit,
-                }
+        else:
+            objectives = self.search(
+                [("node_type", "=", "objective")],
+                order="sequence asc, id asc",
             )
+
+        total_w = sum((o.weight or 1.0) for o in objectives)
+        overall_progress = (
+            round(sum(o.progress * (o.weight or 1.0) for o in objectives) / total_w, 1)
+            if total_w > 0
+            else 0.0
+        )
+
+        years = [o.year for o in objectives if o.year]
+        target_year = max(years) if years else fields.Date.context_today(self).year
+        era = self.env["horizonte.era"].get_active_for_year(target_year)
 
         return {
-            "permissions": {
-                "is_admin": is_admin,
-                "is_contributor": is_contributor,
-                "user_id": user.id,
-                "user_department_ids": list(user_depts),
+            "overall_progress": overall_progress,
+            "era_name": era.name if era else "",
+            "mission_title": era.mission_title if era else "",
+            "objectives": [
+                {
+                    "id": o.id,
+                    "name": o.name,
+                    "year": o.year,
+                    "progress": round(o.progress, 1),
+                    "kr_count": len(o.child_ids.filtered(lambda c: c.node_type == "key_result")),
+                    "is_at_risk": o.is_at_risk,
+                }
+                for o in objectives
+            ],
+            "counts": {
+                "objectives": len(objectives),
+                "key_results": len(matched.filtered(lambda n: n.node_type == "key_result")),
+                "kpis": len(matched.filtered(lambda n: n.node_type == "kpi")),
+                "at_risk": len(matched.filtered("is_at_risk")),
             },
-            "cycles": cycles,
-            "departments": departments,
-            "users": users,
-            "eras": eras,
-            "values": values,
-            "nodes": nodes_payload,
         }

@@ -1,0 +1,156 @@
+// =============================================================================
+// Design System Nuvem Jr. — Variáveis Primárias Dark Mode (Odoo 20 Nativo)
+// Carregado ANTES de web/static/src/scss/primary_variables.scss em:
+//   - web.assets_web_dark
+//   - web.assets_backend_lazy_dark
+// =============================================================================
+
+$o-webclient-color-scheme: dark;
+
+// Neutros Stitch invertidos para que os 67 arquivos *.dark.scss do core Odoo 20
+// e os utilitários Bootstrap/Odoo renderizem superfícies escuras com alto contraste.
+$o-white: #181A20;
+$o-black: #FFFFFF;
+
+$o-gray-100: #121316;
+$o-gray-200: #1F222A;
+$o-gray-300: #2A2D36;
+$o-gray-400: #3A3F4B;
+$o-gray-500: #6B7280;
+$o-gray-600: #9CA3AF;
+$o-gray-700: #B4BAC6;
+$o-gray-800: #D4D8E0;
+$o-gray-900: #F4F4F5;
+
+// Mantém o contraste automático do Bootstrap apontando para preto/branco reais.
+$color-contrast-dark: #000000;
+$color-contrast-light: #FFFFFF;
+
+// Superfícies & Texto Semânticos
+$o-view-background-color: #181A20;
+$o-webclient-background-color: #121316;
+$o-border-color: #2A2D36;
+$o-form-separator-color: #2A2D36;
+$o-shadow-color: #000000;
+
+$o-main-text-color: #F4F4F5;
+$o-main-headings-color: #FFFFFF;
+$o-main-color-muted: #A1A1AA;
+$o-main-link-color: #60A5FA;
+$o-main-favorite-color: #FFE327;
+$o-main-code-color: #F472B6;
+
+// Estado Ativo & Componentes
+$o-component-active-color: #FFFFFF;
+$o-component-active-bg: rgba(48, 128, 249, 0.24);
+$o-component-active-border: #3080F9;
+
+$o-list-group-active-color: #FFFFFF;
+$o-list-group-active-bg: rgba(48, 128, 249, 0.22);
+
+$o-form-lightsecondary: #3A3F4B;
+$o-form-check-input-border-color: #525866;
+
+$o-brand-lightsecondary: #1F222A;
+$o-input-bg: #0F1117;
+$o-input-invalid-bg: rgba(245, 42, 149, 0.14);
+
+// Cores de Texto Contextuais com contraste >= 4.5:1 sobre #181A20
+$o-theme-text-colors: (
+    "primary": #60A5FA,
+    "success": #4ADE80,
+    "info": #38BDF8,
+    "warning": #FFE327,
+    "danger": #FB7185,
+);
+
+// Paleta de Tags & Badges (o_tag_color_N, o_badge_color_N) adaptada ao Dark Mode
+$o-colors-border:
+    #52525B, #EF4444, #F97316, #EAB308,
+    #38BDF8, #C084FC, #FB923C, #2DD4BF,
+    #60A5FA, #F472B6, #4ADE80, #A78BFA;
+
+$o-colors-bg-subtle:
+    #27272A, #451A1A, #432210, #423309,
+    #0C3449, #3B1D4A, #3F2719, #0D3B38,
+    #172A4D, #4A1830, #123B22, #2B214D;
+
+$o-colors-text-emphasis:
+    #E4E4E7, #FECACA, #FED7AA, #FEF08A,
+    #BAE6FD, #F3E8FF, #FFEDD5, #CCFBF1,
+    #DBEAFE, #FCE7F3, #DCFCE7, #EDE9FE;
+
+// Botões Bootstrap (sempre usar #FFFFFF literal para texto sobre cores saturadas, nunca $o-white)
+$o-btns-bs-override: (
+    "primary": (
+        background: #3080F9,
+        border: #3080F9,
+        color: #FFFFFF,
+
+        hover-background: #4172BC,
+        hover-border: #4172BC,
+        hover-color: #FFFFFF,
+
+        active-background: #2563EB,
+        active-border: #3080F9,
+        active-color: #FFFFFF,
+
+        disabled-background: #3080F9,
+        disabled-border: #3080F9,
+        disabled-color: #FFFFFF,
+    ),
+    "secondary": (
+        background: #272A33,
+        border: #3A3F4B,
+        color: #F4F4F5,
+
+        hover-background: #323642,
+        hover-border: #4B5263,
+        hover-color: #FFFFFF,
+
+        active-background: rgba(48, 128, 249, 0.24),
+        active-border: #3080F9,
+        active-color: #FFFFFF,
+
+        disabled-background: #272A33,
+        disabled-border: #3A3F4B,
+        disabled-color: #A1A1AA,
+    ),
+    "light": (
+        background: #1F222A,
+        border: #2E323D,
+        color: #F4F4F5,
+
+        hover-background: #2A2E3A,
+        hover-border: #3A3F4B,
+        hover-color: #FFFFFF,
+
+        active-background: rgba(48, 128, 249, 0.24),
+        active-border: #3080F9,
+        active-color: #FFFFFF,
+
+        disabled-background: #1F222A,
+        disabled-border: #2E323D,
+        disabled-color: #A1A1AA,
+    ),
+);
+
+$o-btns-bs-outline-override: (
+    "secondary": (
+        background: transparent,
+        border: #3A3F4B,
+        color: #E4E4E7,
+
+        hover-background: #272A33,
+        hover-border: #4B5263,
+        hover-color: #FFFFFF,
+
+        active-background: rgba(48, 128, 249, 0.24),
+        active-border: #3080F9,
+        active-color: #FFFFFF,
+
+        disabled-background: transparent,
+        disabled-border: #3A3F4B,
+        disabled-color: #A1A1AA,
+    ),
+);

@@ -132,9 +132,12 @@ class HorizonteEra(models.Model):
             if self.start_year <= today_year <= (self.end_year or 9999)
             else self.start_year
         )
+        search_view = self.env.ref("nuvemjr_horizonte.view_horizonte_node_search", raise_if_not_found=False)
         return {
-            "type": "ir.actions.client",
-            "tag": "nuvemjr_horizonte.strategy_board",
-            "name": self.env._("Árvore Estratégica"),
-            "params": {"year": target_year},
+            "type": "ir.actions.act_window",
+            "name": self.env._("OKRs — %s", target_year),
+            "res_model": "horizonte.node",
+            "view_mode": "hierarchy,kanban,list,form",
+            "domain": [("effective_year", "=", target_year)],
+            "search_view_id": [search_view.id, "search"] if search_view else False,
         }

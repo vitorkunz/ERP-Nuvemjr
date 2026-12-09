@@ -836,61 +836,47 @@ def ensure_nuvemjr_roles_and_mappings(env):
 
 
 def ensure_horizonte_department_metadata(env):
-    """Define cores, slugs e escopo estratégico do Portal Horizonte nas diretorias da Nuvem Jr."""
-    if "horizonte_color" not in env["hr.department"]._fields:
+    """Define slugs e escopo estratégico do Portal Horizonte nas diretorias da Nuvem Jr."""
+    if "horizonte_external_slug" not in env["hr.department"]._fields:
         return
     specs = [
         (
             "nuvemjr_marketing_agency.hr_dept_presidencia",
-            "#2563eb",
             "t-presidencia",
-            "fa-university",
             "Liderança institucional, conselho e novos parceiros seniores.",
         ),
         (
             "nuvemjr_marketing_agency.hr_dept_adm_fin",
-            "#0891b2",
             "t-adm-fin",
-            "fa-line-chart",
             "Gestão financeira, precificação, orçamento e frente de inovação.",
         ),
         (
             "nuvemjr_marketing_agency.hr_dept_comercial",
-            "#059669",
             "t-comercial",
-            "fa-handshake-o",
             "Vendas, parcerias com EJs, propostas de cultura e grupos de trabalho.",
         ),
         (
             "nuvemjr_marketing_agency.hr_dept_marketing",
-            "#ea580c",
             "t-marketing",
-            "fa-bullhorn",
             "Comunicação, campanhas de vendas, redes sociais, blog e site.",
         ),
         (
             "nuvemjr_marketing_agency.hr_dept_projetos",
-            "#7c3aed",
             "t-projetos",
-            "fa-rocket",
             "Consultoria, jornada do cliente, briefing e capacitações técnicas.",
         ),
         (
             "nuvemjr_marketing_agency.hr_dept_gestao_pessoas",
-            "#d97706",
             "t-gp",
-            "fa-users",
             "Jornada do membro, acompanhamento e desempenho, seleção e desligamento.",
         ),
     ]
-    for xmlid, color, slug, icon, desc in specs:
+    for xmlid, slug, desc in specs:
         dept = env.ref(xmlid, raise_if_not_found=False)
         if dept:
             dept.sudo().write(
                 {
-                    "horizonte_color": color,
                     "horizonte_external_slug": slug,
-                    "horizonte_icon": icon,
                     "horizonte_description": desc,
                 }
             )

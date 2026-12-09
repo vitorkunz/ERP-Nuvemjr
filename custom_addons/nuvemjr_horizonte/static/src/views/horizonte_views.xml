@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="nuvemjr_horizonte.DashboardKanbanRenderer">
+        <div class="o_horizonte_view_shell d-flex flex-column flex-grow-1 min-w-0 h-100 overflow-hidden">
+            <HorizonteDashboard/>
+            <t t-call="web.KanbanRenderer"/>
+        </div>
+    </t>
+
+    <t t-name="nuvemjr_horizonte.DashboardListRenderer">
+        <div class="o_horizonte_view_shell d-flex flex-column flex-grow-1 min-w-0 h-100 overflow-hidden">
+            <HorizonteDashboard/>
+            <t t-call="web.ListRenderer"/>
+        </div>
+    </t>
+</templates>

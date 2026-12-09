@@ -1,10 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <record id="action_horizonte_strategy_board" model="ir.actions.client">
-        <field name="name">Árvore Estratégica</field>
-        <field name="tag">nuvemjr_horizonte.strategy_board</field>
-    </record>
-
     <record id="action_horizonte_snapshot_wizard" model="ir.actions.act_window">
         <field name="name">Importar / Exportar Snapshot JSON</field>
         <field name="res_model">horizonte.snapshot.wizard</field>
@@ -19,36 +14,19 @@
               web_icon="nuvemjr_horizonte,static/description/icon.png"
               groups="nuvemjr_horizonte.group_horizonte_viewer"/>
 
-    <!-- 1. Árvore Estratégica (Padrão) -->
-    <menuitem id="menu_horizonte_strategy_board"
-              name="Árvore Estratégica"
+    <!-- 1. OKRs (Hierarchy, Kanban, List + Barra de Progresso Geral) -->
+    <menuitem id="menu_horizonte_okrs"
+              name="OKRs"
               parent="menu_horizonte_root"
-              action="action_horizonte_strategy_board"
+              action="action_horizonte_all_nodes"
               sequence="10"/>
 
-    <!-- 2. Painel Executivo -->
-    <menuitem id="menu_horizonte_executive"
-              name="Painel Executivo"
-              parent="menu_horizonte_root"
-              sequence="20"/>
-
-    <menuitem id="menu_horizonte_at_risk"
-              name="Itens em Risco"
-              parent="menu_horizonte_executive"
-              action="action_horizonte_at_risk"
-              sequence="10"/>
-
+    <!-- 2. Check-ins (KPIs) -->
     <menuitem id="menu_horizonte_checkin_queue"
-              name="Fila de Check-in (KPIs)"
-              parent="menu_horizonte_executive"
+              name="Check-ins (KPIs)"
+              parent="menu_horizonte_root"
               action="action_horizonte_checkin_queue"
               sequence="20"/>
-
-    <menuitem id="menu_horizonte_analytics"
-              name="Análise &amp; Gráficos"
-              parent="menu_horizonte_executive"
-              action="action_horizonte_analytics"
-              sequence="30"/>
 
     <!-- 3. Identidade Organizacional -->
     <menuitem id="menu_horizonte_identity"
@@ -68,11 +46,11 @@
               action="action_horizonte_value"
               sequence="20"/>
 
-    <!-- 4. OKRs & KPIs (Visão Tabular/Kanban) -->
-    <menuitem id="menu_horizonte_all_nodes"
-              name="OKRs &amp; KPIs"
+    <!-- 4. Análise (Graph & Pivot) -->
+    <menuitem id="menu_horizonte_analytics"
+              name="Análise"
               parent="menu_horizonte_root"
-              action="action_horizonte_all_nodes"
+              action="action_horizonte_analytics"
               sequence="40"/>
 
     <!-- 5. Configuração -->

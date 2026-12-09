@@ -4,28 +4,21 @@
         <field name="name">horizonte.checkin.wizard.form</field>
         <field name="model">horizonte.checkin.wizard</field>
         <field name="arch" type="xml">
-            <form string="Registrar Check-in de KPI">
+            <form string="Check-in de Indicador">
+                <div class="text-muted mb-2">
+                    <field name="node_id" readonly="1" options="{'no_open': True}" class="fw-bold text-dark d-inline"/>
+                    <span class="ms-2">
+                        (Atual: <field name="current_value" readonly="1" class="d-inline"/> →
+                        Meta: <field name="target_value" readonly="1" class="d-inline"/>
+                        <field name="unit" readonly="1" class="d-inline"/>)
+                    </span>
+                </div>
                 <group>
-                    <group string="Indicador">
-                        <field name="node_id" readonly="context.get('default_node_id')" options="{'no_open': True}"/>
-                        <field name="unit"/>
-                        <field name="direction"/>
-                    </group>
-                    <group string="Referência Atual">
-                        <field name="baseline"/>
-                        <field name="current_value"/>
-                        <field name="target_value"/>
-                    </group>
-                </group>
-                <group string="Nova Medição">
-                    <field name="new_value"/>
-                    <field name="note" placeholder="Contexto, avanços, bloqueios ou próximos passos..."/>
+                    <field name="new_value" string="Novo Valor"/>
+                    <field name="note" string="Observação" placeholder="Opcional: contexto ou próximos passos..."/>
                 </group>
                 <footer>
-                    <button name="action_confirm"
-                            string="Registrar Check-in"
-                            type="object"
-                            class="btn-primary"/>
+                    <button name="action_confirm" string="Salvar" type="object" class="btn-primary"/>
                     <button string="Cancelar" special="cancel" class="btn-secondary"/>
                 </footer>
             </form>

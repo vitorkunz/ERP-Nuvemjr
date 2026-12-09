@@ -1,10 +1,10 @@
 {
     "name": "Horizonte OKRs",
     "summary": (
-        "Plataforma de planejamento estratégico, identidade organizacional (Eras, Missão e Valores), "
-        "OKRs em cascata, KPIs com check-ins e sincronização opcional via consultas Odoo."
+        "Plataforma nativa Odoo para planejamento estratégico, identidade organizacional "
+        "(Eras, Missão e Valores), OKRs em cascata e KPIs com check-ins diretos."
     ),
-    "version": "20.0.1.0.0",
+    "version": "20.0.1.1.0",
     "category": "Productivity/Strategy",
     "author": "Nuvem Jr.",
     "license": "LGPL-3",
@@ -13,6 +13,7 @@
         "mail",
         "hr",
         "web",
+        "web_hierarchy",
     ],
     "data": [
         "security/horizonte_security.xml",
@@ -24,18 +25,19 @@
         "views/horizonte_cycle_views.xml",
         "views/horizonte_identity_views.xml",
         "views/horizonte_node_views.xml",
-        "views/hr_department_views.xml",
         "views/horizonte_menus.xml",
     ],
     "assets": {
         "web.assets_backend": [
-            "nuvemjr_horizonte/static/src/lib/dossier_theme.js",
-            "nuvemjr_horizonte/static/src/strategy_board/strategy_board_action.scss",
-            "nuvemjr_horizonte/static/src/strategy_board/strategy_board_action.js",
-            "nuvemjr_horizonte/static/src/strategy_board/strategy_board_action.xml",
-            "nuvemjr_horizonte/static/src/widgets/kpi_sparkline/kpi_sparkline.scss",
-            "nuvemjr_horizonte/static/src/widgets/kpi_sparkline/kpi_sparkline.js",
-            "nuvemjr_horizonte/static/src/widgets/kpi_sparkline/kpi_sparkline.xml",
+            "nuvemjr_horizonte/static/src/components/horizonte_dashboard.scss",
+            "nuvemjr_horizonte/static/src/components/horizonte_dashboard.js",
+            "nuvemjr_horizonte/static/src/components/horizonte_dashboard.xml",
+            "nuvemjr_horizonte/static/src/views/horizonte_views.js",
+            "nuvemjr_horizonte/static/src/views/horizonte_views.xml",
+        ],
+        "web.assets_backend_lazy": [
+            "nuvemjr_horizonte/static/src/views/horizonte_hierarchy_view.js",
+            "nuvemjr_horizonte/static/src/views/horizonte_hierarchy_view.xml",
         ],
     },
     "installable": True,

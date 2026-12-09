@@ -55,28 +55,31 @@ class HorizonteMetricUpdate(models.Model):
                     self.env._("Check-ins quantitativos só podem ser registrados em nós do tipo KPI.")
                 )
 
-    @api.model_create_multi
-    def create(self, vals_list):
-        if not self.env.su:
-            node_ids = [v["node_id"] for v in vals_list if v.get("node_id")]
-            if node_ids:
-                nodes = self.env["horizonte.node"].browse(node_ids)
-                nodes.check_access("write")
-
-        records = super().create(vals_list)
-        skip_chatter = bool(self.env.context.get("horizonte_skip_chatter"))
-        source_labels = dict(self._fields["source"].selection)
-
-        for node in records.mapped("node_id"):
+    def _sync_latest_to_nodes(self, nodes):
+        for node in nodes:
             latest = self.sudo().search(
                 [("node_id", "=", node.id)],
                 order="recorded_at desc, id desc",
                 limit=1,
             )
             if latest:
-                node.sudo().write({"current_value": latest.value})
+                node.sudo().with_context(horizonte_from_metric_update=True).write(
+                    {"current_value": latest.value}
+                )
 
-        if not skip_chatter:
+    @api.model_create_multi
+    def create(self, vals_list):
+        if not self.env.su:
+            node_ids = [v["node_id"] for v in vals_list if v.get("node_id")]
+            if node_ids:
+                self.env["horizonte.node"].browse(node_ids).check_access("write")
+
+        records = super().create(vals_list)
+        if not self.env.context.get("horizonte_from_node_write"):
+            self._sync_latest_to_nodes(records.mapped("node_id"))
+
+        if not self.env.context.get("horizonte_skip_chatter"):
+            source_labels = dict(self._fields["source"].selection)
             for rec in records:
                 unit_str = f" {rec.node_id.unit}" if rec.node_id.unit else ""
                 note_html = (
@@ -96,3 +99,9 @@ class HorizonteMetricUpdate(models.Model):
                     subtype_xmlid="mail.mt_note",
                 )
         return records
+
+    def write(self, vals):
+        res = super().write(vals)
+        if "value" in vals or "recorded_at" in vals:
+            self._sync_latest_to_nodes(self.mapped("node_id"))
+        return res

@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="nuvemjr_horizonte.HorizonteDashboard">
+        <div t-if="this.state.summary" class="o_horizonte_dashboard w-100 bg-view border-bottom px-3 py-2 d-flex flex-wrap align-items-stretch gap-3">
+            <!-- Progresso Geral -->
+            <div class="o_horizonte_kpi_card d-flex flex-column justify-content-center pe-3 border-end">
+                <span class="text-muted text-uppercase small fw-semibold">Progresso Geral</span>
+                <div class="d-flex align-items-baseline gap-2">
+                    <span class="h2 m-0 text-primary fw-bold">
+                        <t t-out="this.state.summary.overall_progress"/>%
+                    </span>
+                    <span class="small text-muted" t-if="this.state.summary.counts.objectives">
+                        (<t t-out="this.state.summary.counts.objectives"/> obj.)
+                    </span>
+                </div>
+                <span t-if="this.state.summary.mission_title"
+                      class="small text-muted text-truncate o_horizonte_mission_line"
+                      t-att-title="this.state.summary.mission_title"
+                      t-out="this.state.summary.mission_title"/>
+            </div>
+
+            <!-- Contadores Individuais por Objetivo -->
+            <div class="d-flex flex-wrap align-items-stretch gap-2 flex-grow-1">
+                <t t-foreach="this.state.summary.objectives" t-as="obj" t-key="obj.id">
+                    <div class="o_horizonte_obj_card border rounded px-3 py-2 cursor-pointer d-flex flex-column justify-content-between"
+                         t-on-click="() => this.openObjective(obj.id)"
+                         t-att-title="obj.name">
+                        <div class="d-flex align-items-center justify-content-between gap-2 mb-1">
+                            <span class="fw-semibold text-truncate o_horizonte_obj_title" t-out="obj.name"/>
+                            <span t-attf-class="fw-bold {{ obj.is_at_risk ? 'text-danger' : 'text-primary' }}">
+                                <t t-out="obj.progress"/>%
+                            </span>
+                        </div>
+                        <div class="progress o_horizonte_progress mb-1">
+                            <div t-attf-class="progress-bar {{ obj.is_at_risk ? 'bg-danger' : 'bg-primary' }}"
+                                 role="progressbar"
+                                 t-attf-style="width: {{ obj.progress }}%;"/>
+                        </div>
+                        <span class="small text-muted">
+                            <t t-out="obj.kr_count"/> KR(s)
+                            <t t-if="obj.year"> · <t t-out="obj.year"/></t>
+                        </span>
+                    </div>
+                </t>
+            </div>
+
+            <!-- Resumo & Filtro Rápido Em Risco -->
+            <div class="d-flex align-items-center gap-3 ps-2 border-start">
+                <div class="text-center">
+                    <div class="h4 m-0 fw-bold" t-out="this.state.summary.counts.key_results"/>
+                    <div class="small text-muted">KRs</div>
+                </div>
+                <div class="text-center">
+                    <div class="h4 m-0 fw-bold" t-out="this.state.summary.counts.kpis"/>
+                    <div class="small text-muted">KPIs</div>
+                </div>
+                <div class="text-center cursor-pointer px-2 py-1 rounded o_horizonte_risk_btn"
+                     t-on-click="() => this.toggleAtRiskFilter()"
+                     title="Filtrar itens em risco">
+                    <div t-attf-class="h4 m-0 fw-bold {{ this.state.summary.counts.at_risk ? 'text-danger' : 'text-success' }}"
+                         t-out="this.state.summary.counts.at_risk"/>
+                    <div class="small text-muted">Em Risco</div>
+                </div>
+            </div>
+        </div>
+    </t>
+</templates>

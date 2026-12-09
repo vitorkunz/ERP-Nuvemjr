@@ -17,8 +17,6 @@ class HorizonteValue(models.Model):
     )
     name = fields.Char(string="Valor Fundamental", required=True, tracking=True)
     description = fields.Text(string="Descrição")
-    color = fields.Char(string="Cor Temática (Hex)", default="#2563eb")
-    icon = fields.Char(string="Ícone", default="fa-compass")
     sequence = fields.Integer(string="Ordem", default=10)
 
     start_year = fields.Integer(
@@ -54,11 +52,14 @@ class HorizonteValue(models.Model):
             rec.aligned_count = len(rec.aligned_node_ids)
 
     def action_open_strategy_lens(self):
-        """Abre a Árvore Estratégica já filtrando pela Lente deste Valor."""
+        """Abre os OKRs filtrados por este Valor Fundamental."""
         self.ensure_one()
+        search_view = self.env.ref("nuvemjr_horizonte.view_horizonte_node_search", raise_if_not_found=False)
         return {
-            "type": "ir.actions.client",
-            "tag": "nuvemjr_horizonte.strategy_board",
-            "name": self.env._("Árvore Estratégica — Lente: %s", self.name),
-            "params": {"lens_value_id": self.id},
+            "type": "ir.actions.act_window",
+            "name": self.env._("OKRs — %s", self.name),
+            "res_model": "horizonte.node",
+            "view_mode": "hierarchy,kanban,list,form",
+            "domain": [("aligned_value_ids", "in", [self.id])],
+            "search_view_id": [search_view.id, "search"] if search_view else False,
         }

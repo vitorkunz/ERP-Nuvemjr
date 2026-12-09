@@ -107,7 +107,37 @@
             ),
         ],
         "web.assets_backend": [
+            ("remove", "social_media_base/static/src/scss/dark_theme.scss"),
+            ("remove", "social_media_base/static/src/js/app/dark_mode_systray.esm.js"),
+            ("remove", "social_media_base/static/src/xml/app/dark_mode_systray.xml"),
             "nuvemjr_marketing_agency/static/src/scss/nuvemjr_backend.scss",
+            "nuvemjr_marketing_agency/static/src/xml/color_scheme_systray.xml",
+            "nuvemjr_marketing_agency/static/src/js/color_scheme_systray.js",
+        ],
+        "web.assets_web_dark": [
+            (
+                "before",
+                "web/static/src/scss/primary_variables.scss",
+                "nuvemjr_marketing_agency/static/src/scss/primary_variables.dark.scss",
+            ),
+            (
+                "before",
+                "web/static/src/scss/bootstrap_overridden.scss",
+                "nuvemjr_marketing_agency/static/src/scss/bootstrap_overridden.dark.scss",
+            ),
+            "nuvemjr_marketing_agency/static/src/scss/nuvemjr_backend.dark.scss",
+        ],
+        "web.assets_backend_lazy_dark": [
+            (
+                "before",
+                "web/static/src/scss/primary_variables.scss",
+                "nuvemjr_marketing_agency/static/src/scss/primary_variables.dark.scss",
+            ),
+            (
+                "before",
+                "web/static/src/scss/bootstrap_overridden.scss",
+                "nuvemjr_marketing_agency/static/src/scss/bootstrap_overridden.dark.scss",
+            ),
         ],
         "web.assets_frontend": [
             "nuvemjr_marketing_agency/static/src/scss/nuvemjr_frontend.scss",

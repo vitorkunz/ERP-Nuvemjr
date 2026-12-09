@@ -1,0 +1,457 @@
+// =============================================================================
+// Design System Nuvem Jr. — Backend UI Dark Mode (Odoo 20 Nativo)
+// Carregado em web.assets_web_dark após nuvemjr_backend.scss e *.dark.scss core.
+// =============================================================================
+
+:root {
+    color-scheme: dark;
+    scrollbar-color: #3A3F4B #121316;
+}
+
+body.o_web_client {
+    background-color: #121316;
+    color: #F4F4F5;
+
+    --o-webclient-background-color: #121316;
+    --o-view-background-color: #181A20;
+    --o-main-text-color: #F4F4F5;
+    --o-main-color-muted: #A1A1AA;
+    --border-color: #2A2D36;
+    --bs-body-bg: #121316;
+    --bs-body-color: #F4F4F5;
+    --bs-border-color: #2A2D36;
+    --bs-secondary-bg: #1F222A;
+    --bs-tertiary-bg: #272A33;
+}
+
+// -----------------------------------------------------------------------------
+// Botões e Links
+// -----------------------------------------------------------------------------
+.o_web_client {
+    .btn-outline-primary {
+        color: #60A5FA;
+        border-color: #3080F9;
+
+        &:hover,
+        &:focus {
+            background-color: #3080F9;
+            border-color: #3080F9;
+            color: #FFFFFF;
+        }
+    }
+
+    .btn-link {
+        color: #60A5FA;
+
+        &:hover,
+        &:focus-visible {
+            color: #93C5FD;
+        }
+    }
+
+    .btn-close {
+        filter: invert(1) grayscale(100%) brightness(200%);
+    }
+
+    .o_input,
+    .form-control,
+    .form-select {
+        background-color: #0F1117;
+        color: #F4F4F5;
+        border-color: #3A3F4B;
+
+        &::placeholder {
+            color: #71717A;
+        }
+
+        &:focus {
+            background-color: #0F1117;
+            color: #FFFFFF;
+            border-color: #3080F9;
+            box-shadow: 0 0 0 0.2rem rgba(48, 128, 249, 0.25);
+        }
+    }
+}
+
+// -----------------------------------------------------------------------------
+// Control Panel, Search Pill, Breadcrumbs & Action Menus
+// -----------------------------------------------------------------------------
+.o_web_client .o_control_panel {
+    background-color: #121316;
+    border-bottom-color: #2A2D36;
+    color: #F4F4F5;
+
+    .o_breadcrumb,
+    .breadcrumb,
+    .breadcrumb-item,
+    .o_last_breadcrumb_item {
+        color: #F4F4F5;
+    }
+
+    .o_cp_action_menus .btn,
+    .o_cp_switch_buttons .btn,
+    .o_cp_pager .btn {
+        background-color: #1F222A;
+        border-color: #2E323D;
+        color: #E4E4E7;
+
+        &:hover,
+        &:focus-visible {
+            background-color: #2A2E3A;
+            border-color: #3A3F4B;
+            color: #FFFFFF;
+        }
+
+        &.active {
+            background-color: rgba(48, 128, 249, 0.24);
+            border-color: #3080F9;
+            color: #FFFFFF;
+        }
+    }
+
+    .o_cp_searchview {
+        background-color: #181A20 !important;
+        border-color: #3A3F4B !important;
+        color: #F4F4F5;
+
+        .o_searchview {
+            background-color: transparent !important;
+            border-color: transparent !important;
+            color: #F4F4F5;
+        }
+
+        .o_searchview_icon,
+        .o_searchview_dropdown_toggler {
+            background-color: transparent !important;
+            color: #A1A1AA;
+            border-color: #3A3F4B !important;
+
+            &:hover {
+                color: #FFFFFF;
+            }
+        }
+
+        .o_searchview_input {
+            background-color: transparent !important;
+            color: #F4F4F5 !important;
+
+            &::placeholder {
+                color: #71717A;
+            }
+        }
+
+        .o_searchview_facet {
+            background-color: #272A33 !important;
+            border-color: #3A3F4B !important;
+            color: #F4F4F5;
+
+            .o_searchview_facet_label {
+                background-color: rgba(48, 128, 249, 0.25) !important;
+                color: #93C5FD !important;
+            }
+
+            .o_facet_values {
+                background-color: #272A33 !important;
+                color: #F4F4F5 !important;
+            }
+
+            .o_facet_remove {
+                color: #A1A1AA !important;
+
+                &:hover {
+                    color: #FFFFFF !important;
+                }
+            }
+        }
+    }
+}
+
+// -----------------------------------------------------------------------------
+// Search Panel Lateral (ex.: Departamentos em Funcionários)
+// -----------------------------------------------------------------------------
+.o_web_client .o_search_panel {
+    background-color: #121316;
+    border-right: 1px solid #2A2D36;
+    color: #D4D8E0;
+
+    .o_search_panel_section_header {
+        color: #FFFFFF;
+    }
+
+    .list-group-item {
+        --list-group-bg: transparent;
+        --list-group-color: #D4D8E0;
+        color: #D4D8E0;
+
+        &:hover {
+            background-color: rgba(255, 255, 255, 0.05);
+            color: #FFFFFF;
+        }
+    }
+
+    .o_search_panel_category_value_header.active,
+    .list-group-item.active {
+        background-color: rgba(48, 128, 249, 0.22) !important;
+        border-color: rgba(48, 128, 249, 0.45) !important;
+        color: #FFFFFF !important;
+
+        .o_search_panel_label_title,
+        .o_search_panel_counter {
+            color: #FFFFFF !important;
+        }
+    }
+
+    .o_search_panel_category_value:hover > .o_search_panel_category_value_header {
+        --list-group-color: #FFFFFF;
+    }
+
+    .o_search_panel_counter {
+        color: #A1A1AA;
+    }
+}
+
+.o_web_client .o_search_panel_sidebar .o_search_panel_sidebar_button,
+.o_web_client .o_search_panel_toggle_btn {
+    background-color: #1F222A !important;
+    border-color: #3A3F4B !important;
+    color: #F4F4F5 !important;
+}
+
+// -----------------------------------------------------------------------------
+// Settings (Configurações Gerais & Módulos)
+// -----------------------------------------------------------------------------
+.o_web_client .o_base_settings_view .o_form_renderer {
+    --settings__tab-bg: #121316;
+    --settings__tab-bg--active: rgba(48, 128, 249, 0.22);
+    --settings__tab-color: #D4D8E0;
+    --settings__title-bg: #1F222A;
+
+    .o_setting_container {
+        background-color: #181A20;
+
+        .settings_tab {
+            background-color: #121316;
+            border-right: 1px solid #2A2D36;
+
+            .tab {
+                color: #D4D8E0;
+
+                &:hover,
+                &.selected {
+                    color: #FFFFFF;
+                }
+            }
+
+            .selected {
+                background-color: rgba(48, 128, 249, 0.22);
+                box-shadow: inset 3px 0 0 #3080F9;
+            }
+        }
+
+        .settings {
+            background-color: #181A20;
+            color: #F4F4F5;
+
+            > .app_settings_block h2 {
+                background-color: #1F222A;
+                color: #FFFFFF;
+                border-bottom: 1px solid #2A2D36;
+            }
+
+            .o_setting_box {
+                .o_form_label {
+                    color: #F4F4F5;
+                }
+
+                .text-muted {
+                    color: #A1A1AA !important;
+                }
+            }
+        }
+    }
+}
+
+// -----------------------------------------------------------------------------
+// Form View, Statusbar, Notebook & MuK Input Borders
+// -----------------------------------------------------------------------------
+.o_web_client .o_form_view {
+    .o_form_sheet_bg {
+        background-color: #121316;
+    }
+
+    .o_form_sheet {
+        background-color: #181A20;
+        border-color: #2A2D36;
+        color: #F4F4F5;
+    }
+
+    .o_form_statusbar {
+        background-color: #181A20;
+        border-bottom-color: #2A2D36;
+
+        .o_statusbar_status .o_arrow_button {
+            background-color: #1F222A;
+            border-color: #2E323D;
+            color: #D4D8E0;
+
+            &.o_arrow_button_current,
+            &.active {
+                background-color: rgba(48, 128, 249, 0.26);
+                color: #FFFFFF;
+            }
+        }
+    }
+
+    .o_notebook {
+        .nav-tabs {
+            border-bottom-color: #2A2D36;
+
+            .nav-link {
+                color: #A1A1AA;
+
+                &:hover {
+                    color: #FFFFFF;
+                    border-color: #2A2D36;
+                }
+
+                &.active {
+                    background-color: #181A20;
+                    border-color: #2A2D36 #2A2D36 #181A20;
+                    color: #FFFFFF;
+                }
+            }
+        }
+    }
+
+    &:not(.o_field_highlight)
+        .o_field_widget:not(.o_field_invalid):not(.o_field_highlight)
+        .o_input:not(:hover):not(:focus) {
+        --o-input-border-color: #3A3F4B;
+    }
+
+    &:not(.o_field_highlight)
+        .o_required_modifier.o_field_widget:not(.o_field_invalid):not(.o_field_highlight)
+        .o_input:not(:hover):not(:focus) {
+        --o-input-border-color: #525866;
+    }
+}
+
+// -----------------------------------------------------------------------------
+// Chatter & Mensagens (muk_web_chatter + core mail)
+// -----------------------------------------------------------------------------
+.o_web_client {
+    .o-mail-Chatter,
+    .o-mail-Chatter-top,
+    .o-mail-Thread {
+        background-color: #181A20;
+        border-color: #2A2D36;
+        color: #F4F4F5;
+    }
+
+    .o-mail-Chatter-top {
+        border-bottom: 1px solid #2A2D36;
+
+        .btn-light {
+            background-color: #272A33;
+            border-color: #3A3F4B;
+            color: #F4F4F5;
+
+            &:hover {
+                background-color: #323642;
+                color: #FFFFFF;
+            }
+        }
+    }
+
+    .o-mail-DateSection span {
+        background-color: #181A20;
+        color: #A1A1AA;
+    }
+
+    .o-mail-Message-date,
+    .o-mail-Message-header .text-muted {
+        color: #A1A1AA !important;
+    }
+}
+
+// -----------------------------------------------------------------------------
+// List Views & Kanban Cards
+// -----------------------------------------------------------------------------
+.o_web_client .o_list_renderer {
+    background-color: #181A20;
+    color: #F4F4F5;
+
+    .o_list_table {
+        --table-bg: #181A20;
+        --table-color: #F4F4F5;
+        --table-border-color: #2A2D36;
+        --table-hover-bg: #1F222A;
+        --table-hover-color: #FFFFFF;
+        color: #F4F4F5;
+
+        thead th {
+            background-color: #121316;
+            color: #E4E4E7;
+            border-color: #2A2D36;
+        }
+
+        tbody td {
+            color: #F4F4F5;
+            border-color: #2A2D36;
+        }
+    }
+}
+
+.o_web_client .o_kanban_renderer {
+    background-color: #121316;
+
+    .o_kanban_record {
+        background-color: #181A20;
+        border-color: #2A2D36;
+        color: #F4F4F5;
+
+        .bg-light,
+        .bg-100,
+        .bg-200 {
+            background-color: #1F222A !important;
+            color: #F4F4F5 !important;
+        }
+
+        .text-muted,
+        .text-secondary {
+            color: #A1A1AA !important;
+        }
+    }
+}
+
+// -----------------------------------------------------------------------------
+// MIS Builder (DRE) & Social Media Base Ajustes Pontuais
+// -----------------------------------------------------------------------------
+.o_web_client .mis_table {
+    .mis_row {
+        border-bottom-color: #2A2D36;
+    }
+
+    .mis_cell.mis_collabel {
+        background-color: #1F222A;
+        color: #FFFFFF;
+    }
+
+    .mis_row[style*="background-color: #EEF2FF"],
+    .mis_row[style*="background-color:#EEF2FF"],
+    .mis_row[style*="background-color: rgb(238, 242, 255)"] {
+        background-color: #1E293B !important;
+        color: #F4F4F5 !important;
+    }
+}
+
+.o_web_client .o_social_account_card .o_social_reconnect {
+    background: #3B2F1A;
+    border-color: #92400E;
+    color: #FDE68A;
+}
+
+.o_web_client .o_social_chip_network {
+    background: #1F222A;
+    border-color: #3A3F4B;
+}

@@ -173,8 +173,8 @@ class HorizonteSnapshotWizard(models.TransientModel):
                         "id": tid,
                         "name": d.name,
                         "description": d.horizonte_description or None,
-                        "color": d.horizonte_color or "#2563eb",
-                        "icon": d.horizonte_icon or None,
+                        "color": "#2563eb",
+                        "icon": None,
                         "created_at": fields.Datetime.to_string(d.create_date).replace(" ", "T") + "Z",
                     }
                 )
@@ -270,8 +270,8 @@ class HorizonteSnapshotWizard(models.TransientModel):
                     "type": "value",
                     "title": val.name,
                     "description": val.description or None,
-                    "color": val.color or "#2563eb",
-                    "icon": val.icon or None,
+                    "color": None,
+                    "icon": None,
                     "year": None,
                     "quarter": None,
                     "cycle_id": None,
@@ -310,10 +310,10 @@ class HorizonteSnapshotWizard(models.TransientModel):
                     "type": n.node_type,
                     "title": n.name,
                     "description": n.description or None,
-                    "color": n.color or None,
-                    "icon": n.icon or None,
+                    "color": None,
+                    "icon": None,
                     "year": n.year or None,
-                    "quarter": int(n.quarter) if n.quarter else None,
+                    "quarter": None,
                     "cycle_id": cycle_ext_id.get(n.cycle_id.id) if n.cycle_id else None,
                     "start_year": None,
                     "end_year": None,
@@ -454,7 +454,9 @@ class HorizonteSnapshotWizard(models.TransientModel):
         Cycle = self.env["horizonte.cycle"].sudo()
         Era = self.env["horizonte.era"].sudo()
         Value = self.env["horizonte.value"].sudo()
-        Node = self.env["horizonte.node"].sudo().with_context(horizonte_skip_chatter=True)
+        Node = self.env["horizonte.node"].sudo().with_context(
+            horizonte_skip_chatter=True, horizonte_skip_auto_checkin=True
+        )
         Update = self.env["horizonte.metric.update"].sudo().with_context(horizonte_skip_chatter=True)
 
         if self.import_strategy == "replace":
@@ -536,8 +538,6 @@ class HorizonteSnapshotWizard(models.TransientModel):
                 "era_id": parent_era.id,
                 "name": v.get("title") or "Valor",
                 "description": v.get("description") or False,
-                "color": v.get("color") or "#2563eb",
-                "icon": v.get("icon") or "fa-compass",
                 "sequence": int(v.get("sort_order") or 10),
                 "external_uid": vid,
             }
@@ -599,10 +599,7 @@ class HorizonteSnapshotWizard(models.TransientModel):
                 "parent_id": parent_rec.id if parent_rec else False,
                 "name": n.get("title") or "Sem título",
                 "description": n.get("description") or False,
-                "color": n.get("color") or "#0058bd",
-                "icon": n.get("icon") or False,
                 "year": int(n["year"]) if n.get("year") else (cycle_rec.year if cycle_rec else False),
-                "quarter": str(n["quarter"]) if n.get("quarter") else False,
                 "cycle_id": cycle_rec.id if cycle_rec else False,
                 "status": n.get("status") or "not_started",
                 "weight": float(n.get("weight") or 1.0),

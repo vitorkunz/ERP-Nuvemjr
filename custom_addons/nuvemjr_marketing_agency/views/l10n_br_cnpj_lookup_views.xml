@@ -7,14 +7,13 @@
         <field name="priority" eval="120"/>
         <field name="arch" type="xml">
             <xpath expr="//field[@name='vat_formatted_cnpj']" position="replace">
-                <div class="o_row" invisible="not show_l10n_br">
+                <div class="o_row d-flex align-items-center gap-2" invisible="not show_l10n_br">
                     <field name="vat_formatted_cnpj" nolabel="1" placeholder="00.000.000/0000-00"/>
                     <button
                         name="action_nuvemjr_cnpj_search"
                         type="object"
                         string="Consultar CNPJ"
-                        icon="fa-search"
-                        class="btn-secondary oe_inline"
+                        class="btn-secondary btn-sm text-nowrap"
                         invisible="not show_l10n_br"
                     />
                 </div>
@@ -28,16 +27,18 @@
         <field name="inherit_id" ref="l10n_br_crm.l10n_br_crm_leads_form"/>
         <field name="priority" eval="120"/>
         <field name="arch" type="xml">
+            <xpath expr="//group[@name='lead_partner']//div[hasclass('o_address_format')]" position="before">
+                <label for="street_name" string="Endereço" invisible="not show_l10n_br"/>
+            </xpath>
             <xpath expr="//group[@name='lead_partner']/field[@name='vat']" position="replace">
                 <label for="vat" string="CNPJ / CPF" invisible="not show_l10n_br"/>
-                <div class="o_row" invisible="not show_l10n_br">
+                <div class="o_row d-flex align-items-center gap-2" invisible="not show_l10n_br">
                     <field name="vat" nolabel="1" placeholder="00.000.000/0000-00"/>
                     <button
                         name="action_nuvemjr_cnpj_search"
                         type="object"
                         string="Consultar CNPJ"
-                        icon="fa-search"
-                        class="btn-secondary oe_inline"
+                        class="btn-secondary btn-sm text-nowrap"
                         invisible="not show_l10n_br"
                     />
                 </div>

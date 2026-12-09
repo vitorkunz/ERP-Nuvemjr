@@ -1,0 +1,47 @@
+.o_horizonte_dashboard {
+    .o_horizonte_kpi_card {
+        min-width: 190px;
+        max-width: 280px;
+    }
+
+    .o_horizonte_mission_line {
+        max-width: 260px;
+    }
+
+    .o_horizonte_obj_card {
+        min-width: 210px;
+        max-width: 300px;
+        flex: 1 1 220px;
+        transition: border-color 0.15s ease, background-color 0.15s ease;
+
+        &:hover {
+            border-color: var(--o-brand-primary, #3080F9) !important;
+            background-color: rgba(48, 128, 249, 0.04);
+        }
+    }
+
+    .o_horizonte_obj_title {
+        max-width: 200px;
+    }
+
+    .o_horizonte_progress {
+        height: 5px;
+    }
+
+    .o_horizonte_risk_btn:hover {
+        background-color: rgba(220, 53, 69, 0.08);
+    }
+}
+
+.o_horizonte_view_shell {
+    > .o_horizonte_dashboard {
+        flex: 0 0 auto;
+    }
+
+    > .o_kanban_renderer,
+    > .o_list_renderer {
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow: auto;
+    }
+}

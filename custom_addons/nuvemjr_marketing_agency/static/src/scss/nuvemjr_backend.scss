@@ -70,6 +70,34 @@ body.o_web_client {
         background-color: #F52A95 !important;
         color: #FFFFFF !important;
     }
+
+    .o_social_dark_toggle,
+    .o_nuvemjr_dark_toggle {
+        width: auto;
+        min-width: 28px;
+        height: var(--Navbar-entry-height, calc(var(--o-navbar-height, 46px) - 20px));
+        padding: 0 6px;
+        margin: 0;
+        color: #FFFFFF !important;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        align-self: center;
+        text-decoration: none;
+
+        svg {
+            width: 16px;
+            height: 16px;
+            display: block;
+            flex-shrink: 0;
+        }
+
+        &:hover,
+        &:focus-visible {
+            background-color: rgba(255, 255, 255, 0.10) !important;
+            color: #FFE327 !important;
+        }
+    }
 }
 
 // -----------------------------------------------------------------------------
@@ -250,5 +278,31 @@ body.o_web_client {
     .badge.bg-danger {
         background-color: #F52A95 !important;
         color: #FFFFFF !important;
+    }
+
+    .o_form_view .o_address_format {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.35rem 0.5rem;
+        align-items: center;
+
+        .o_address_street,
+        .o_address_country {
+            width: 100%;
+        }
+
+        .o_address_zip {
+            flex: 1 1 70%;
+        }
+
+        .o_address_state {
+            flex: 1 1 42%;
+            min-width: 0;
+        }
+
+        .o_address_city {
+            flex: 1 1 52%;
+            min-width: 0;
+        }
     }
 }
